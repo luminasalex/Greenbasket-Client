@@ -5,12 +5,13 @@ import { Card } from "@/components/ui/card";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
+import { isHttpImageUrl } from "@/lib/image-url"
 
 interface Category {
   id: string;
   name: string;
   slug: string;
-  image: string;
+  image?: string;
   productCount: number;
 }
 
@@ -87,13 +88,20 @@ export function CategoriesSection() {
               key={category.id}
               className="hover:shadow-lg transition-shadow flex flex-col h-full"
             >
-              <Image
-                src={category.image}
-                alt={category.name}
-                width={400}
-                height={250}
-                className="aspect-square w-full h-48 object-cover rounded-t-md"
-              />
+              {isHttpImageUrl(category.image) ? (
+                <Image
+                  src={category.image}
+                  alt={category.name}
+                  width={400}
+                  height={250}
+                  unoptimized
+                  className="aspect-square w-full h-48 object-cover rounded-t-md"
+                />
+              ) : (
+                <div className="h-48 rounded-t-md bg-gray-100 flex items-center justify-center text-gray-400">
+                  No image
+                </div>
+              )}
 
               <div className="p-4 flex-1">
                 <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">

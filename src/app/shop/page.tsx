@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { isHttpImageUrl } from "@/lib/image-url";
 
 interface Product {
   id: string;
@@ -196,6 +197,9 @@ export default function ShopPage() {
         {/* Product Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {state.products.map((product) => {
+            const imageUrl = Array.isArray(product.images)
+              ? product.images.find(isHttpImageUrl)
+              : undefined;
             const displayPrice = product.discountPrice
               ? `$${product.discountPrice.toFixed(2)} ${
                   product.comparePrice
@@ -209,12 +213,13 @@ export default function ShopPage() {
                 key={product.id}
                 className="hover:shadow-lg transition-shadow"
               >
-                {product.images && product.images.length > 0 ? (
+                {imageUrl ? (
                   <Image
-                    src={product.images[0] || "/placeholder-product.svg"}
+                    src={imageUrl}
                     alt={product.name}
                     width={400}
                     height={250}
+                    unoptimized
                     className="aspect-square w-full h-48 object-cover rounded-t-md"
                   />
                 ) : (

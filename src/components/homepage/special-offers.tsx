@@ -4,6 +4,7 @@ import * as React from "react";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
+import { isHttpImageUrl } from "@/lib/image-url"
 
 interface Offer {
   id: string;
@@ -11,7 +12,7 @@ interface Offer {
   description: string;
   discount: number;
   expires: string;
-  image: string;
+  image?: string;
 }
 
 interface SpecialOffersState {
@@ -82,7 +83,7 @@ export function SpecialOffers() {
                 : "Special offer",
             discount: 15, // placeholder discount percentage
             expires: "Ends soon",
-            image: product.images?.[0] || "/placeholder-product.svg",
+            image: product.images?.find(isHttpImageUrl),
           }));
         setOffers(featured);
         setIsLoading(false);
@@ -129,13 +130,20 @@ export function SpecialOffers() {
                 key={offer.id}
                 className="hover:shadow-lg transition-shadow"
               >
-                <Image
-                  src={offer.image}
-                  alt={offer.title}
-                  width={400}
-                  height={200}
-                  className="aspect-square w-full h-48 object-cover rounded-t-md"
-                />
+                {offer.image ? (
+                  <Image
+                    src={offer.image}
+                    alt={offer.title}
+                    width={400}
+                    height={200}
+                    unoptimized
+                    className="aspect-square w-full h-48 object-cover rounded-t-md"
+                  />
+                ) : (
+                  <div className="h-48 rounded-t-md bg-gray-100 flex items-center justify-center text-gray-400">
+                    No image
+                  </div>
+                )}
 
                 <div className="p-4">
                   <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">

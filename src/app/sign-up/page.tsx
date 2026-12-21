@@ -2,15 +2,22 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import Image from "next/image";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
+import { isHttpImageUrl } from "@/lib/image-url";
 
 type PublicRole = "customer" | "store_manager";
 
 const signUpSchema = z.object({
   name: z.string().min(1, "Name is required"),
   email: z.string().email("Invalid email address"),
+  image: z
+    .string()
+    .trim()
+    .min(1, "Avatar image URL is required")
+    .refine(isHttpImageUrl, "Avatar URL must be a valid HTTP or HTTPS URL"),
   password: z
     .string()
     .min(8, "Password must be at least 8 characters")
@@ -26,9 +33,10 @@ export default function SignUpPage() {
   const [form, setForm] = useState<{
     name: string;
     email: string;
+    image: string;
     password: string;
     role: PublicRole;
-  }>({ name: "", email: "", password: "", role: "customer" });
+  }>({ name: "", email: "", image: "", password: "", role: "customer" });
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -139,6 +147,37 @@ export default function SignUpPage() {
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               disabled={loading}
             />
+          </div>
+
+          <div>
+            <label
+              htmlFor="avatar-image-url"
+              className="block text-sm font-medium text-gray-700 mb-1"
+            >
+              Avatar image URL
+            </label>
+            <input
+              id="avatar-image-url"
+              type="url"
+              name="image"
+              autoComplete="url"
+              placeholder="https://example.com/avatar.jpg"
+              required
+              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none disabled:opacity-60"
+              value={form.image}
+              onChange={(e) => setForm({ ...form, image: e.target.value })}
+              disabled={loading}
+            />
+            {isHttpImageUrl(form.image) && (
+              <Image
+                src={form.image}
+                alt="Avatar preview"
+                width={64}
+                height={64}
+                unoptimized
+                className="mt-2 h-16 w-16 rounded-full object-cover"
+              />
+            )}
           </div>
 
           <div>
