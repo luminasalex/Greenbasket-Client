@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react"
 import { motion } from "framer-motion"
 
@@ -17,7 +19,6 @@ import { motion } from "framer-motion"
  */
 export function HeroSlider() {
   const [activeSlide, setActiveSlide] = React.useState(0)
-  const [isLoading, setIsLoading] = React.useState(true)
 
   // Auto-rotate slides
   React.useEffect(() => {
@@ -51,17 +52,6 @@ export function HeroSlider() {
       background: "bg-gradient-to-r from-purple-500 to-violet-600",
     },
   ]
-
-  if (isLoading) {
-    return (
-      <div className="h-64 sm:h-80 rounded-2xl overflow-hidden bg-gray-100">
-        <div className="flex h-full w-full items-center justify-center">
-          <div className="animate-pulse w-24 h-12 bg-gray-200 rounded">
-          </div>
-        </div>
-      </div>
-    )
-  }
 
   // activeSlide is clamped to 0-2 by the useEffect, so slides[activeSlide] is always defined
   const slide = slides[activeSlide]!

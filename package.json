@@ -2,6 +2,7 @@
   "name": "greenbasket-client",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "GreenBasket Next.js 16 frontend for the online grocery marketplace",
   "scripts": {
     "dev": "next dev",
