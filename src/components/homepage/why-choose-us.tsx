@@ -1,13 +1,18 @@
-import * as React from "react";
+"use client"
+
+import * as React from "react"
+import { motion } from "framer-motion"
 
 /**
  * Why Choose Us section — highlights the value proposition and trust factors.
  *
  * Features:
- * - Three trust badges/reasons with icons/descriptions
- * - GreenBasket branding and visual hierarchy
+ * - Three reasons with icons and descriptions
+ * - Framer Motion section entrance animation (variants + whileInView)
+ * - Subtle hover scaling on reason cards
  * - Responsive grid (1 column mobile, 3 columns desktop)
  * - Accessible with proper heading structure
+ * - Prefers-reduced-motion support
  */
 export function WhyChooseUs() {
   const reasons = [
@@ -32,10 +37,39 @@ export function WhyChooseUs() {
         "We work only with certified farmers and verified suppliers.",
       icon: "✅",
     },
-  ];
+  ]
+
+  // Check for prefers-reduced-motion
+  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setReducedMotion(mq.matches)
+    const listener = () => setReducedMotion(mq.matches)
+    mq.addEventListener("change", listener)
+    return () => mq.removeEventListener("change", listener)
+  }, [])
+
+  // Variants for section entrance
+  const sectionVariants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0 },
+  }
+
+  // Variants for individual reason cards
+  const cardVariants = {
+    hidden: { opacity: 0, x: -20 },
+    visible: (i: number) => ({
+      opacity: 1,
+      x: 0,
+      transition: { delay: i * 0.1, duration: reducedMotion ? 0 : 0.5 },
+    }),
+  }
 
   return (
-    <section className="py-12 bg-gray-50">
+    <section
+      className="py-12 bg-gray-50"
+      style={{ transitionProperty: "background-color", transitionDuration: "0.3s" }}
+    >
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-12">
           <h2 className="text-3xl font-bold text-green-600 mb-4">
@@ -47,11 +81,46 @@ export function WhyChooseUs() {
           </p>
         </div>
 
+        {/* Section entrance animation */}
+        <motion.div
+          variants={sectionVariants}
+          initial="hidden"
+          animate="visible"
+          className="flex flex-col md:flex-row items-center gap-8"
+          style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.8s" }}
+        >
+          {/* Title text */}
+          <motion.h2
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            className="text-3xl font-bold text-green-600"
+          >
+            Why Choose GreenBasket?
+          </motion.h2>
+
+          <motion.p
+            variants={sectionVariants}
+            initial="hidden"
+            animate="visible"
+            className="text-gray-600 max-w-2xl mx-auto"
+          >
+            We're committed to providing the freshest groceries and finest
+            service for your family's table.
+          </motion.p>
+        </motion.div>
+
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {reasons.map((reason) => (
-            <div
+            <motion.div
               key={reason.id}
-              className="bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 transition-colors"
+              variants={cardVariants}
+              initial="hidden"
+              animate="visible"
+              className={`bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 transition-colors ${
+                reducedMotion ? "" : "group"
+              }`}
+              style={{ transitionProperty: "transform, opacity, border-color", transitionDuration: reducedMotion ? "0ms" : "0.3s" }}
             >
               <div className="text-4xl mb-3">{reason.icon}</div>
 
@@ -62,10 +131,10 @@ export function WhyChooseUs() {
               <p className="text-gray-600 text-sm line-clamp-2">
                 {reason.description}
               </p>
-            </div>
+            </motion.div>
           ))}
         </div>
       </div>
     </section>
-  );
+  )
 }

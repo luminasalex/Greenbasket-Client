@@ -1,44 +1,55 @@
-"use client";
+"use client"
 
-import * as React from "react";
-import { Card } from "@/components/ui/card";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { useState } from "react";
+import * as React from "react"
+import { motion, AnimatePresence } from "framer-motion"
+import { Card } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Button } from "@/components/ui/button"
+import { useState } from "react"
 
 /**
  * Newsletter Section — email signup for updates and promotions.
  *
  * Features:
  * - Email input with proper validation
- * - Subscribe button with disabled state
- * - Success message on submit
- * - Loading state during form submission
+ * - Subscribe button with disabled/loading state
+ * - Framer Motion form entrance animation
+ * - Success message with checkmark animation
  * - Responsive layout
  * - Accessible form controls with labels
- * - Integrates with Better Auth newsletter flow (placeholder)
+ * - Prefers-reduced-motion support
  */
 export function NewsletterSection() {
-  const [email, setEmail] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [showSuccess, setShowSuccess] = useState(false);
+  const [email, setEmail] = useState("")
+  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [showSuccess, setShowSuccess] = useState(false)
+
+  // Check for prefers-reduced-motion
+  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
+    setReducedMotion(mq.matches)
+    const listener = () => setReducedMotion(mq.matches)
+    mq.addEventListener("change", listener)
+    return () => mq.removeEventListener("change", listener)
+  }, [])
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setIsSubmitting(true);
+    e.preventDefault()
+    setIsSubmitting(true)
 
     try {
       // In full implementation, this would hit a newsletter endpoint.
       // For now, simulate a successful submission.
-      await new Promise((resolve) => setTimeout(resolve, 1000));
-      setShowSuccess(true);
-      setEmail("");
+      await new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : 1000))
+      setShowSuccess(true)
+      setEmail("")
     } catch (err) {
-      console.error("Newsletter signup failed:", err);
+      console.error("Newsletter signup failed:", err)
     } finally {
-      setIsSubmitting(false);
+      setIsSubmitting(false)
     }
-  };
+  }
 
   if (showSuccess) {
     return (
@@ -58,7 +69,7 @@ export function NewsletterSection() {
           </div>
         </div>
       </section>
-    );
+    )
   }
 
   return (
@@ -72,27 +83,49 @@ export function NewsletterSection() {
           onSubmit={handleSubmit}
           className="bg-white rounded-2xl p-6 border border-gray-100 max-w-md mx-auto"
         >
-          <div className="mb-4">
-            <Input
-              type="email"
-              placeholder="Enter your email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              disabled={isSubmitting}
-              className="w-full py-3 px-4 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-green-400"
-              required
-            />
-          </div>
-
-          <Button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full py-3 px-6 font-medium text-white transition-colors"
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, y: 20 },
+              visible: { opacity: 1, y: 0 },
+            }}
+            initial="hidden"
+            animate="visible"
+            className="mb-4"
+            style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.5s" }}
           >
-            {isSubmitting ? "Subscribing..." : "Subscribe"}
-          </Button>
+            <div className="mb-4">
+              <Input
+                type="email"
+                placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                disabled={isSubmitting}
+                className="w-full py-3 px-4 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-green-400"
+                required
+              />
+            </div>
+          </motion.div>
+
+          <motion.div
+            variants={{
+              hidden: { opacity: 0, scale: 0.95 },
+              visible: { opacity: 1, scale: 1 },
+            }}
+            initial="hidden"
+            animate="visible"
+            className="mt-4"
+            style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.3s" }}
+          >
+            <Button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full py-3 px-6 font-medium text-white transition-colors"
+            >
+              {isSubmitting ? "Subscribing..." : "Subscribe"}
+            </Button>
+          </motion.div>
         </form>
       </div>
     </section>
-  );
+  )
 }
