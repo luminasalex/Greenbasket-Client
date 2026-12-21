@@ -1,0 +1,138 @@
+import * as React from "react";
+import { Menu } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetFooter,
+  SheetTrigger,
+  SheetClose,
+} from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/useAuth";
+import { authClient } from "@/lib/auth";
+
+export function Navbar() {
+  const { user, isAuthenticated, loading } = useAuth();
+
+  if (loading) {
+    return (
+      <div className="h-12 w-full flex items-center justify-center">
+        Loading...
+      </div>
+    );
+  }
+
+  return (
+    <nav className="bg-white border-b border-border px-4 sm:px-6 h-16 flex items-center justify-between sm:flex-row sm:items-center">
+      <div className="flex items-center gap-3">
+        <span className="text-xl font-bold text-green-600">GreenBasket</span>
+      </div>
+
+      <div className="hidden sm:flex items-center gap-6">
+        <a
+          href="/"
+          className="text-gray-600 hover:text-green-600 transition-colors"
+        >
+          Home
+        </a>
+        <a
+          href="/shop"
+          className="text-gray-600 hover:text-green-600 transition-colors"
+        >
+          Shop
+        </a>
+
+        {isAuthenticated ? (
+          <>
+            <a
+              href="/account/orders"
+              className="text-gray-600 hover:text-green-600 transition-colors"
+            >
+              My orders
+            </a>
+            <a
+              href="/account/addresses"
+              className="text-gray-600 hover:text-green-600 transition-colors"
+            >
+              Addresses
+            </a>
+            <button
+              onClick={async () => {
+                await authClient.signOut();
+                window.location.href = "/sign-in";
+              }}
+              className="text-gray-600 hover:text-red-500 transition-colors"
+            >
+              Sign out
+            </button>
+          </>
+        ) : (
+          <>
+            <a
+              href="/sign-in"
+              className="text-gray-600 hover:text-green-600 transition-colors"
+            >
+              Sign in
+            </a>
+            <a
+              href="/sign-up"
+              className="text-gray-600 hover:text-green-600 transition-colors"
+            >
+              Sign up
+            </a>
+          </>
+        )}
+      </div>
+
+      {/* Mobile menu button */}
+      <Sheet>
+        <SheetTrigger asChild>
+          <button className="sm:hidden p-2">
+            <Menu className="h-6 w-6" />
+          </button>
+        </SheetTrigger>
+
+        <SheetContent className="w-full sm:max-w-sm bg-white shadow-lg pt-6">
+          <SheetHeader>
+            <span className="text-xl font-bold text-green-600">
+              GreenBasket
+            </span>
+          </SheetHeader>
+
+          <SheetFooter className="pt-4 justify-end space-x-2">
+            {isAuthenticated ? (
+              <>
+                <button
+                  onClick={async () => {
+                    await authClient.signOut();
+                    window.location.href = "/sign-in";
+                  }}
+                  className="text-red-600 hover:text-red-800"
+                >
+                  Sign out
+                </button>
+              </>
+            ) : (
+              <>
+                <a
+                  href="/sign-in"
+                  className="block py-2 px-4 hover:bg-gray-100"
+                >
+                  Sign in
+                </a>
+                <a
+                  href="/sign-up"
+                  className="block py-2 px-4 hover:bg-gray-100"
+                >
+                  Sign up
+                </a>
+              </>
+            )}
+
+            <SheetClose className="hidden sm:block">Close</SheetClose>
+          </SheetFooter>
+        </SheetContent>
+      </Sheet>
+    </nav>
+  );
+}
