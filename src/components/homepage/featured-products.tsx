@@ -170,7 +170,7 @@ export function FeaturedProducts() {
             return (
               <AnimatePresence
                 key={product.id}
-                mode="out-in"
+                mode="sync"
                 transition={{
                   type: "tween",
                   duration: reducedMotion ? 0 : 0.4,

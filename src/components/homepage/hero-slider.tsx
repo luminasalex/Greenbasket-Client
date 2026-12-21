@@ -2,10 +2,6 @@
 
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
-import { useRouter } from "next/navigation"
-import { useEffect } from "react"
 
 interface Slide {
   title: string
@@ -20,18 +16,18 @@ interface Slide {
  * Features:
  * - Auto-rotation every 6 seconds
  * - Manual slide navigation (dots)
- * - Responsive (1 slide on mobile, 3 on desktop via CSS)
+ * - Responsive (1 slide on mobile, 3 on desktop)
  * - Accessible with aria labels
  * - Prefers-reduced-motion support
  * - GreenBasket branding colors
- * - Uses motion AnimatePreserveOrder for smooth slide transitions
+ * - Uses AnimatePresence for slide transition management
  */
 export function HeroSlider() {
   const [activeSlide, setActiveSlide] = React.useState(0)
   const router = useRouter()
 
   // Auto-rotate slides
-  useEffect(() => {
+  React.useEffect(() => {
     const interval = setInterval(() => {
       setActiveSlide((prev) => (prev >= 2 ? 0 : prev + 1))
     }, 6000)
@@ -65,10 +61,9 @@ export function HeroSlider() {
 
   const slide = slides[activeSlide]!
 
-  // Determine if reduced motion is preferred (checked on mount)
+  // Check for prefers-reduced-motion
   const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-
-  useEffect(() => {
+  React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     setReducedMotion(mq.matches)
     const listener = () => setReducedMotion(mq.matches)
@@ -76,28 +71,21 @@ export function HeroSlider() {
     return () => mq.removeEventListener("change", listener)
   }, [])
 
-  // Slide transition transitionConfig
-  const slideTransition = {
-    type: "tween",
-    duration: reducedMotion ? 0 : 0.6,
-    ease: "easeOut",
-  }
-
-  // Delay based on slide index
-  const delayChildren = reducedMotion ? 0 : activeSlide * 0.1
+  // Slide transition based on reduced motion
+  const transitionConfig = reducedMotion
+    ? { duration: 0 }
+    : { type: "tween", duration: 0.6, ease: "easeOut" }
 
   return (
     <div
       className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg"
-      style={{ transitionProperty: "height, transform", transitionDuration: reducedMotion ? "0ms" : "700ms" }}
     >
-      <AnimatePresence mode="out-in" exitBeforeEnter>
+      <AnimatePresence mode="sync" exitBeforeEnter>
         {slides.map((slide, idx) => (
           <motion.div
             key={idx}
             className="absolute inset-0"
             style={{ background: slide.background }}
-            opacity={activeSlide === idx ? 1 : 0}
             transition={idx === activeSlide ? undefined : { duration: 0 }}
           >
             <div className="absolute inset-0 flex flex-col p-6">
@@ -123,11 +111,7 @@ export function HeroSlider() {
           <div
             key={i}
             className={`p-2 rounded-full bg-white/20 transition-colors ${
-              activeSlide === i
-                ? "white"
-                : reducedMotion
-                  ? "rgba(255, 255, 255, 0.2)"
-                  : "rgba(255, 255, 255, 0.2)"
+              activeSlide === i ? "white" : "rgba(255, 255, 255, 0.2)"
             }`}
             aria-label={`Slide ${i + 1}`}
           />
