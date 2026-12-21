@@ -1,7 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion";
 
 /**
  * Why Choose Us section — highlights the value proposition and trust factors.
@@ -15,6 +14,9 @@ import { motion } from "framer-motion"
  * - Prefers-reduced-motion support
  */
 export function WhyChooseUs() {
+  const prefersReducedMotion = useReducedMotion();
+  const reducedMotion = prefersReducedMotion ?? false;
+
   const reasons = [
     {
       id: 1,
@@ -37,25 +39,17 @@ export function WhyChooseUs() {
         "We work only with certified farmers and verified suppliers.",
       icon: "✅",
     },
-  ]
+  ];
 
-  // Check for prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReducedMotion(mq.matches)
-    const listener = () => setReducedMotion(mq.matches)
-    mq.addEventListener("change", listener)
-    return () => mq.removeEventListener("change", listener)
-  }, [])
-
-  // Determine animation duration based on reduced motion
-  const baseDuration = reducedMotion ? 0 : 0.5
+  const baseDuration = reducedMotion ? 0 : 0.5;
 
   return (
     <section
       className="py-12 bg-gray-50"
-      style={{ transitionProperty: "background-color", transitionDuration: "0.3s" }}
+      style={{
+        transitionProperty: "background-color",
+        transitionDuration: "0.3s",
+      }}
     >
       <div className="max-w-7xl mx-auto px-4">
         <div className="text-center mb-12">
@@ -63,51 +57,26 @@ export function WhyChooseUs() {
             Why Choose GreenBasket?
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            We're committed to providing the freshest groceries and finest
-            service for your family's table.
+            We&apos;re committed to providing the freshest groceries and finest
+            service for your family&apos;s table.
           </p>
         </div>
 
-        {/* Section entrance animation using motion animation prop */}
         <motion.div
-          animate={{
-            opacity: reducedMotion ? 1 : 1,
-            y: reducedMotion ? 0 : 0,
-            transition: {
-              duration: baseDuration,
-            },
-          }}
-          style={{
-            transitionProperty: "opacity, transform",
-            transitionDuration: reducedMotion ? "0ms" : "0.8s",
-          }}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.2 }}
+          transition={{ duration: baseDuration }}
         >
-          <h2 className="text-3xl font-bold text-green-600">
-            Why Choose GreenBasket?
-          </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
-            We're committed to providing the freshest groceries and finest
-            service for your family's table.
-          </p>
-        </motion.div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {reasons.map((reason) => (
             <motion.div
-              animate={{
-                opacity: reducedMotion ? 1 : 1,
-                x: reducedMotion ? 0 : 0,
-                transition: {
-                  duration: baseDuration,
-                },
-              }}
+              key={reason.id}
+              whileHover={reducedMotion ? undefined : { scale: 1.02 }}
+              transition={{ duration: reducedMotion ? 0 : 0.2 }}
               className={`bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 transition-colors ${
                 reducedMotion ? "" : "group"
               }`}
-              style={{
-                transitionProperty: "transform, opacity, border-color",
-                transitionDuration: reducedMotion ? "0ms" : "0.3s",
-              }}
             >
               <div className="text-4xl mb-3">{reason.icon}</div>
 
@@ -120,8 +89,8 @@ export function WhyChooseUs() {
               </p>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
       </div>
     </section>
-  )
+  );
 }
