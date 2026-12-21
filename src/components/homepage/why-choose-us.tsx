@@ -41,7 +41,7 @@ export function WhyChooseUs() {
 
   // Check for prefers-reduced-motion
   const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  useEffect(() => {
+  React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     setReducedMotion(mq.matches)
     const listener = () => setReducedMotion(mq.matches)
@@ -56,14 +56,17 @@ export function WhyChooseUs() {
   }
 
   // Variants for individual reason cards
-  const cardVariants = {
+  const cardVariants = (
+    i: number,
+    rm: boolean | null,
+  ) => ({
     hidden: { opacity: 0, x: -20 },
-    visible: (i: number) => ({
+    visible: {
       opacity: 1,
       x: 0,
-      transition: { delay: i * 0.1, duration: reducedMotion ? 0 : 0.5 },
-    }),
-  }
+      transition: { delay: i * 0.1, duration: rm ? 0 : 0.5 },
+    },
+  })
 
   return (
     <section
@@ -87,7 +90,10 @@ export function WhyChooseUs() {
           initial="hidden"
           animate="visible"
           className="flex flex-col md:flex-row items-center gap-8"
-          style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.8s" }}
+          style={{
+            transitionProperty: "opacity, transform",
+            transitionDuration: reducedMotion ? "0ms" : "0.8s",
+          }}
         >
           {/* Title text */}
           <motion.h2
@@ -120,7 +126,10 @@ export function WhyChooseUs() {
               className={`bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 transition-colors ${
                 reducedMotion ? "" : "group"
               }`}
-              style={{ transitionProperty: "transform, opacity, border-color", transitionDuration: reducedMotion ? "0ms" : "0.3s" }}
+              style={{
+                transitionProperty: "transform, opacity, border-color",
+                transitionDuration: reducedMotion ? "0ms" : "0.3s",
+              }}
             >
               <div className="text-4xl mb-3">{reason.icon}</div>
 

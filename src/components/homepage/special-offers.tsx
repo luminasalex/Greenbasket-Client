@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
+import { useEffect } from "react"
 
 interface Offer {
   id: string
@@ -22,21 +23,24 @@ interface SpecialOffersState {
 }
 
 // Offer card animation variants
-const offerCardVariants = {
+const offerCardVariants = (
+  i: number,
+  rm: boolean | null,
+) => ({
   hidden: { opacity: 0, y: 20, scale: 0.95 },
-  visible: (i: number) => ({
+  visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
       type: "spring",
-      duration: reducedMotion ? 0 : 0.6,
+      duration: rm ? 0 : 0.6,
       delay: i * 0.1,
       stiffness: 300,
       damping: 30,
     },
-  }),
-}
+  },
+})
 
 /**
  * Special Offers section — displays time-limited deals and promotions.
@@ -57,7 +61,7 @@ export function SpecialOffers() {
 
   // Check for prefers-reduced-motion
   const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  useEffect(() => {
+  React.useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
     setReducedMotion(mq.matches)
     const listener = () => setReducedMotion(mq.matches)
@@ -66,7 +70,7 @@ export function SpecialOffers() {
   }, [])
 
   // Fetch offers from backend
-  useEffect(() => {
+  React.useEffect(() => {
     async function fetchOffers() {
       try {
         setIsLoading(true)
@@ -146,7 +150,7 @@ export function SpecialOffers() {
           {offers.map((offer, idx) => (
             <AnimatePresence
               key={offer.id}
-              mode="out-in"
+              mode="sync"
               transition={{
                 type: "spring",
                 duration: reducedMotion ? 0 : 0.6,
