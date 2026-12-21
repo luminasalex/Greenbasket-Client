@@ -64,9 +64,12 @@ export default function SignInPage() {
       const callbackUrl = new URLSearchParams(window.location.search).get(
         "callbackUrl",
       );
+      const callbackTarget = callbackUrl
+        ? new URL(callbackUrl, window.location.origin)
+        : null;
       const redirectTo =
-        callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")
-          ? callbackUrl
+        callbackTarget?.origin === window.location.origin
+          ? `${callbackTarget.pathname}${callbackTarget.search}${callbackTarget.hash}`
           : "/dashboard";
       await new Promise((resolve) => setTimeout(resolve, 800));
       router.replace(redirectTo);
