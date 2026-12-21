@@ -7,6 +7,7 @@ import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
 import { toast } from "@/components/ui/use-toast"
+import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 
 interface Product {
   _id: string
@@ -16,7 +17,7 @@ interface Product {
   comparePrice?: number
   discountPrice?: number
   stock: number
-  images: string[]
+  images: ImageUrl[]
   isFeatured: boolean
   unit: string
   description?: string
@@ -33,11 +34,7 @@ export default function ProductDetailPage() {
   const { user, isAuthenticated } = useAuth()
 
   useEffect(() => {
-    if (!id) {
-      setError("Product ID is required")
-      setIsLoading(false)
-      return
-    }
+    if (!id) return
 
     async function fetchProduct() {
       setIsLoading(true)
@@ -87,26 +84,28 @@ export default function ProductDetailPage() {
     fetchProduct()
   }, [id])
 
+  if (!id || error) {
+    const errorMessage = error ?? "Product ID is required"
+
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <div className="p-8 rounded-2xl bg-white shadow-xl">
+          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
+          <p className="text-gray-600">{errorMessage}</p>
+          <Button onClick={() => window.history.back()} variant="outline">
+            Go Back
+          </Button>
+        </div>
+      </div>
+    )
+  }
+
   if (isLoading) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="p-8 rounded-2xl bg-white shadow-xl">
           <div className="animate-pulse rounded-xl w-64 h-48 bg-gray-100 mb-6"></div>
           <p className="text-gray-600">Loading product details...</p>
-        </div>
-      </div>
-    )
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
-        <div className="p-8 rounded-2xl bg-white shadow-xl">
-          <h2 className="text-2xl font-bold text-red-600 mb-4">Error</h2>
-          <p className="text-gray-600">{error}</p>
-          <Button onClick={() => window.history.back()} variant="outline">
-            Go Back
-          </Button>
         </div>
       </div>
     )
@@ -128,8 +127,9 @@ export default function ProductDetailPage() {
     )
   }
 
-  // Determine thumbnail border class for the first image
-  const firstImageBorder = product.images && product.images.length > 0 ? "border-green-500" : ""
+  const imageUrls = Array.isArray(product.images)
+    ? product.images.filter(isHttpImageUrl)
+    : []
 
   // Build price display
   let priceElement
@@ -160,36 +160,37 @@ export default function ProductDetailPage() {
           <div>
             <h2 className="text-xl font-medium text-gray-600 mb-4">Product Images</h2>
             <div className="grid grid-cols-3 gap-2">
-              {product.images && product.images.length > 0 && product.images.map(function (img) {
+              {imageUrls.length > 0 ? imageUrls.map(function (img) {
                 return (
-                  <img
+                  <Image
                     key={img}
                     src={img}
                     alt={product.name}
                     width={400}
                     height={300}
+                    unoptimized
                     className="object-cover rounded-md hover:opacity-90 transition-opacity"
                   />
                 )
-              })}
-              {product.images && product.images.length < 3 && (
+              }) : (
                 <div className="col-span-3 rounded-md bg-gray-100 flex items-center justify-center h-48 text-gray-400">
-                  Add more images
+                  No image URLs available
                 </div>
               )}
             </div>
 
             {/* Product Thumbnails */}
             <div className="mt-4 grid grid-cols-3 gap-2">
-              {product.images && product.images.map(function (img, idx) {
-                const thumbBorderClass = idx === 0 && product.images.length > 0 ? "border-green-500" : ""
+              {imageUrls.map(function (img, idx) {
+                const thumbBorderClass = idx === 0 ? "border-green-500" : ""
                 return (
-                  <img
+                  <Image
                     key={idx}
                     src={img}
                     alt={product.name}
                     width={60}
                     height={60}
+                    unoptimized
                     className={"object-cover rounded-sm hover:opacity-70 cursor-pointer border-2 " + thumbBorderClass}
                   />
                 )

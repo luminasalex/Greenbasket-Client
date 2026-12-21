@@ -5,13 +5,13 @@ import { Card } from "@/components/ui/card";
 import Image from "next/image";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Badge } from "@/components/ui/badge";
-import { isHttpImageUrl } from "@/lib/image-url"
+import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 
 interface Category {
   id: string;
   name: string;
   slug: string;
-  image?: string;
+  image?: ImageUrl;
   productCount: number;
 }
 

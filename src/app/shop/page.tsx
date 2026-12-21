@@ -7,7 +7,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
-import { isHttpImageUrl } from "@/lib/image-url";
+import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url";
 
 interface Product {
   id: string;
@@ -17,7 +17,7 @@ interface Product {
   comparePrice?: number;
   discountPrice?: number;
   stock: number;
-  images: string[];
+  images: ImageUrl[];
   isFeatured: boolean;
   unit: string;
   category?: {

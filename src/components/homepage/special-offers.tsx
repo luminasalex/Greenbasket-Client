@@ -4,7 +4,7 @@ import * as React from "react";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { isHttpImageUrl } from "@/lib/image-url"
+import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 
 interface Offer {
   id: string;
@@ -12,7 +12,7 @@ interface Offer {
   description: string;
   discount: number;
   expires: string;
-  image?: string;
+  image?: ImageUrl;
 }
 
 interface SpecialOffersState {
@@ -27,7 +27,7 @@ interface ProductFromAPI {
   comparePrice?: number;
   discountPrice?: number;
   stock: number;
-  images: string[];
+  images: ImageUrl[];
   isFeatured: boolean;
   unit: string;
 }

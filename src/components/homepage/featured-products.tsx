@@ -5,7 +5,7 @@ import { Card } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
-import { isHttpImageUrl } from "@/lib/image-url"
+import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 
 interface Product {
   id: string;
@@ -15,7 +15,7 @@ interface Product {
   comparePrice?: number;
   discountPrice?: number;
   stock: number;
-  images: string[];
+  images: ImageUrl[];
   isFeatured: boolean;
   unit: string;
 }

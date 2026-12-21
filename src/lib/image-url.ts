@@ -1,5 +1,7 @@
 const HTTP_IMAGE_URL_PATTERN = /^https?:\/\//i;
 
+export type ImageUrl = string;
+
 export function isHttpImageUrl(value: unknown): value is string {
   if (
     typeof value !== "string" ||
