@@ -36,12 +36,12 @@ cp .env.local.example .env.local
 
 ### Scripts
 
-| Script | Description |
-|--------|-------------|
-| `npm run dev` | Start development server |
-| `npm run build` | Build for production |
-| `npm start` | Start production server |
-| `npm run lint` | Run ESLint |
+| Script               | Description                  |
+| -------------------- | ---------------------------- |
+| `npm run dev`        | Start development server     |
+| `npm run build`      | Build for production         |
+| `npm start`          | Start production server      |
+| `npm run lint`       | Run ESLint                   |
 | `npm run type-check` | Run TypeScript type checking |
 
 ### Project Structure

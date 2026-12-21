@@ -1,9 +1,9 @@
-import type { Metadata } from 'next';
-import './globals.css';
+import type { Metadata } from "next";
+import "./globals.css";
 
 export const metadata: Metadata = {
-  title: 'GreenBasket',
-  description: 'Online Grocery Marketplace',
+  title: "GreenBasket",
+  description: "Online Grocery Marketplace",
 };
 
 export default function RootLayout({
