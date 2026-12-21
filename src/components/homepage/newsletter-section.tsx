@@ -72,6 +72,9 @@ export function NewsletterSection() {
     )
   }
 
+  // Determine animation duration based on reduced motion
+  const baseDuration = reducedMotion ? 0 : 0.5
+
   return (
     <section className="py-12 bg-gray-50">
       <div className="max-w-2xl mx-auto px-4">
@@ -84,12 +87,13 @@ export function NewsletterSection() {
           className="bg-white rounded-2xl p-6 border border-gray-100 max-w-md mx-auto"
         >
           <motion.div
-            variants={{
-              hidden: { opacity: 0, y: 20 },
-              visible: { opacity: 1, y: 0 },
+            animate={{
+              opacity: reducedMotion ? 1 : 1,
+              y: reducedMotion ? 0 : 0,
+              transition: {
+                duration: baseDuration,
+              },
             }}
-            initial="hidden"
-            animate="visible"
             className="mb-4"
             style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.5s" }}
           >
@@ -107,12 +111,13 @@ export function NewsletterSection() {
           </motion.div>
 
           <motion.div
-            variants={{
-              hidden: { opacity: 0, scale: 0.95 },
-              visible: { opacity: 1, scale: 1 },
+            animate={{
+              opacity: reducedMotion ? 1 : 1,
+              scale: reducedMotion ? 1 : 1,
+              transition: {
+                duration: baseDuration,
+              },
             }}
-            initial="hidden"
-            animate="visible"
             className="mt-4"
             style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.3s" }}
           >

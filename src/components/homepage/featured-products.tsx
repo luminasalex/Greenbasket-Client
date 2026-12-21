@@ -100,16 +100,8 @@ export function FeaturedProducts() {
     return () => mq.removeEventListener("change", listener)
   }, [])
 
-  // Define card variants based on reducedMotion
-  const cardVariants = reducedMotion
-    ? {
-        hidden: { opacity: 0 },
-        visible: { opacity: 1 },
-      }
-    : {
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { type: "tween", duration: 0.4, ease: "easeOut" } },
-      }
+  // Determine animation duration based on reduced motion
+  const baseDuration = reducedMotion ? 0 : 0.4
 
   if (isLoading) {
     return (
@@ -177,9 +169,14 @@ export function FeaturedProducts() {
               <AnimatePresence mode="sync">
                 <motion.div
                   className="card bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow"
-                  variants={cardVariants}
-                  initial="hidden"
-                  animate="visible"
+                  animate={{
+                    opacity: reducedMotion ? 1 : 1,
+                    transition: {
+                      duration: baseDuration,
+                      type: reducedMotion ? undefined : "tween",
+                      ease: reducedMotion ? undefined : "easeOut",
+                    },
+                  }}
                 >
                   {imageUrl ? (
                     <Image

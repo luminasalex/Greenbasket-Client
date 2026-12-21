@@ -49,17 +49,8 @@ export function WhyChooseUs() {
     return () => mq.removeEventListener("change", listener)
   }, [])
 
-  // Define variants based on reducedMotion
-  const sectionVariants = reducedMotion
-    ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
-    : { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }
-
-  const cardVariants = reducedMotion
-    ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
-    : {
-        hidden: { opacity: 0, x: -20 },
-        visible: { opacity: 1, x: 0, transition: { duration: 0.5 } },
-      }
+  // Determine animation duration based on reduced motion
+  const baseDuration = reducedMotion ? 0 : 0.5
 
   return (
     <section
@@ -77,45 +68,39 @@ export function WhyChooseUs() {
           </p>
         </div>
 
-        {/* Section entrance animation */}
+        {/* Section entrance animation using motion animation prop */}
         <motion.div
-          variants={sectionVariants}
-          initial="hidden"
-          animate="visible"
-          className="flex flex-col md:flex-row items-center gap-8"
+          animate={{
+            opacity: reducedMotion ? 1 : 1,
+            y: reducedMotion ? 0 : 0,
+            transition: {
+              duration: baseDuration,
+            },
+          }}
           style={{
             transitionProperty: "opacity, transform",
             transitionDuration: reducedMotion ? "0ms" : "0.8s",
           }}
         >
-          {/* Title text */}
-          <motion.h2
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            className="text-3xl font-bold text-green-600"
-          >
+          <h2 className="text-3xl font-bold text-green-600">
             Why Choose GreenBasket?
-          </motion.h2>
-
-          <motion.p
-            variants={sectionVariants}
-            initial="hidden"
-            animate="visible"
-            className="text-gray-600 max-w-2xl mx-auto"
-          >
+          </h2>
+          <p className="text-gray-600 max-w-2xl mx-auto">
             We're committed to providing the freshest groceries and finest
             service for your family's table.
-          </motion.p>
+          </p>
         </motion.div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {reasons.map((reason) => (
             <motion.div
-              key={reason.id}
-              variants={cardVariants}
-              initial="hidden"
-              animate="visible"
+              animate={{
+                opacity: reducedMotion ? 1 : 1,
+                x: reducedMotion ? 0 : 0,
+                transition: {
+                  duration: baseDuration,
+                },
+              }}
               className={`bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 transition-colors ${
                 reducedMotion ? "" : "group"
               }`}

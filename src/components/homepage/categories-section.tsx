@@ -26,7 +26,7 @@ interface CategoriesSectionState {
  *
  * Features:
  * - Category cards with images and product counts
- * - Framer Motion card entrance animation (staggered)
+ * - Framer Motion card entrance animation
  * - Hover lift interaction on cards
  * - Links to category-specific shop pages
  * - Skeleton loading state
@@ -77,30 +77,8 @@ export function CategoriesSection() {
     fetchCategories()
   }, [])
 
-  // Define card variants based on reducedMotion
-  const getCardVariants = () => {
-    if (reducedMotion) {
-      return {
-        hidden: { opacity: 0 },
-        visible: { opacity: 1 },
-      }
-    }
-    return {
-      hidden: { opacity: 0, y: 20 },
-      visible: {
-        opacity: 1,
-        y: 0,
-        transition: {
-          type: "spring",
-          duration: 0.5,
-          stiffness: 300,
-          damping: 30,
-        },
-      }
-    }
-  }
-
-  const cardVariants = getCardVariants()
+  // Determine animation duration based on reduced motion
+  const baseDuration = reducedMotion ? 0 : 0.5
 
   if (isLoading) {
     return (
@@ -136,10 +114,13 @@ export function CategoriesSection() {
           {categories.map((category) => (
             <AnimatePresence mode="sync">
               <motion.div
+                animate={{
+                  opacity: 1,
+                  transition: {
+                    duration: baseDuration,
+                  },
+                }}
                 className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
-                variants={cardVariants}
-                initial="hidden"
-                animate="visible"
               >
                 {isHttpImageUrl(category.image) ? (
                   <Image

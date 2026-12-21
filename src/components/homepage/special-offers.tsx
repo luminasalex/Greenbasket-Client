@@ -22,22 +22,9 @@ interface SpecialOffersState {
   isLoading: boolean
 }
 
-// Offer card animation variants based on reducedMotion
-const getOfferCardVariants = (reducedMotion: boolean | null) => ({
-  hidden: { opacity: 0, y: 20, scale: 0.95 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    scale: 1,
-    transition: {
-      type: reducedMotion ? "spring" : "spring",
-      duration: reducedMotion ? 0 : 0.6,
-      delay: 0,
-      stiffness: 300,
-      damping: 30,
-    },
-  },
-})
+// Determine animation duration based on reduced motion
+const getBaseDuration = (reducedMotion: boolean | null) =>
+  reducedMotion ? 0 : 0.6
 
 /**
  * Special Offers section — displays time-limited deals and promotions.
@@ -148,12 +135,14 @@ export function SpecialOffers() {
             <AnimatePresence mode="sync">
               <motion.div
                 className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
-                variants={getOfferCardVariants(reducedMotion)}
-                initial="hidden"
-                animate="visible"
-                style={{
-                  transitionProperty: "transform, opacity, box-shadow",
-                  transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
+                animate={{
+                  opacity: 1,
+                  transition: {
+                    duration: getBaseDuration(reducedMotion),
+                    type: reducedMotion ? undefined : "spring",
+                    stiffness: 300,
+                    damping: 30,
+                  },
                 }}
               >
                 {offer.image ? (
