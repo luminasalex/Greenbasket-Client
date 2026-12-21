@@ -6,6 +6,7 @@ import { useParams } from "next/navigation"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
+import { api } from "@/lib/api"
 import { toast } from "@/components/ui/use-toast"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 

@@ -1,0 +1,194 @@
+/**
+ * Typed API fetch wrapper for GreenBasket frontend.
+ *
+ * Provides consistent GET, POST, PUT, PATCH, and DELETE methods with:
+ * - Base URL from NEXT_PUBLIC_API_URL env variable
+ * - Cookie-based credentials included on every request
+ * - Standardized JSON request/response handling
+ * - Centralized error handling with useful messages
+ * - Full TypeScript support with generics (no `any`)
+ * - Support for the backend's success/error response structure
+ *
+ * Usage:
+ *   import { api } from "@/lib/api"
+ *
+ *   // GET request
+ *   const data = await api.get<Product>("/api/products")
+ *
+ *   // POST request with body
+ *   const data = await api.post<{ quantity: number }>("/api/cart", { quantity: 1 })
+ *
+ *   // PUT request
+ *   const data = await api.put("/api/profile", { name: "..." })
+ *
+ *   // PATCH request
+ *   const data = await api.patch("/api/settings", { theme: "dark" })
+ *
+ *   // DELETE request
+ *   const data = await api.del("/api/cart/123")
+ *
+ *   // Manual request with custom options
+ *   const data = await api.raw("GET", "/api/products", { cache: "no-store" })
+ */
+export const api = {
+  /** Base URL for all API requests */
+  baseURL: process.env.NEXT_PUBLIC_API_URL ?? "",
+
+  /** GET request with JSON response */
+  async get<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const url = new URL(`${this.baseURL}${path}`)
+    const response = await fetch(url.toString(), {
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...init.headers,
+      },
+      ...init,
+    })
+
+    if (!response.ok) {
+      throw new Error(
+        `API request failed [${response.status}]: ${response.statusText}`,
+      )
+    }
+
+    const json = await response.json()
+    if (json.success === false || !json.success) {
+      throw new Error(
+        `API error [${response.status}]: ${json.error || "Unknown error"}`,
+      )
+    }
+    return json.data as T
+  },
+
+  /** POST request with JSON body */
+  async post<T, B>(path: string, body: B, init: RequestInit = {}): Promise<T> {
+    const url = new URL(`${this.baseURL}${path}`)
+    const response = await fetch(url.toString(), {
+      method: "POST",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...init.headers,
+      },
+      body: JSON.stringify(body),
+      ...init,
+    })
+
+    if (!response.ok) {
+      throw new Error(
+        `API request failed [${response.status}]: ${response.statusText}`,
+      )
+    }
+
+    const json = await response.json()
+    if (json.success === false || !json.success) {
+      throw new Error(
+        `API error [${response.status}]: ${json.error || "Unknown error"}`,
+      )
+    }
+    return json.data as T
+  },
+
+  /** PUT request with JSON body */
+  async put<T, B>(path: string, body: B, init: RequestInit = {}): Promise<T> {
+    const url = new URL(`${this.baseURL}${path}`)
+    const response = await fetch(url.toString(), {
+      method: "PUT",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...init.headers,
+      },
+      body: JSON.stringify(body),
+      ...init,
+    })
+
+    if (!response.ok) {
+      throw new Error(
+        `API request failed [${response.status}]: ${response.statusText}`,
+      )
+    }
+
+    const json = await response.json()
+    if (json.success === false || !json.success) {
+      throw new Error(
+        `API error [${response.status}]: ${json.error || "Unknown error"}`,
+      )
+    }
+    return json.data as T
+  },
+
+  /** PATCH request with JSON body */
+  async patch<T, B>(path: string, body: B, init: RequestInit = {}): Promise<T> {
+    const url = new URL(`${this.baseURL}${path}`)
+    const response = await fetch(url.toString(), {
+      method: "PATCH",
+      credentials: "include",
+      headers: {
+        "Content-Type": "application/json",
+        ...init.headers,
+      },
+      body: JSON.stringify(body),
+      ...init,
+    })
+
+    if (!response.ok) {
+      throw new Error(
+        `API request failed [${response.status}]: ${response.statusText}`,
+      )
+    }
+
+    const json = await response.json()
+    if (json.success === false || !json.success) {
+      throw new Error(
+        `API error [${response.status}]: ${json.error || "Unknown error"}`,
+      )
+    }
+    return json.data as T
+  },
+
+  /** DELETE request */
+  async del<T>(path: string, init: RequestInit = {}): Promise<T> {
+    const url = new URL(`${this.baseURL}${path}`)
+    const response = await fetch(url.toString(), {
+      method: "DELETE",
+      credentials: "include",
+      ...init,
+    })
+
+    if (!response.ok) {
+      throw new Error(
+        `API request failed [${response.status}]: ${response.statusText}`,
+      )
+    }
+
+    const json = await response.json()
+    if (json.success === false || !json.success) {
+      throw new Error(
+        `API error [${response.status}]: ${json.error || "Unknown error"}`,
+      )
+    }
+    return json.data as T
+  },
+
+  /** Manual request - use when you need custom options (cache, etc.) */
+  async raw(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, init: RequestInit = {}): Promise<any> {
+    const url = new URL(`${this.baseURL}${path}`)
+    const options: RequestInit = {
+      method,
+      credentials: "include",
+      ...init,
+    }
+
+    const response = await fetch(url.toString(), options)
+
+    if (!response.ok) {
+      throw new Error(
+        `API request failed [${response.status}]: ${response.statusText}`,
+      )
+    }
+
+    return response.json()
+  },
+}

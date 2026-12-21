@@ -7,6 +7,7 @@ import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { api } from "@/lib/api";
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url";
 
 interface Product {
@@ -41,20 +42,18 @@ export default function ShopPage() {
     async function loadProducts() {
       setState((prev) => ({ ...prev, isLoading: true }));
       try {
-        const url = new URL(`${process.env.NEXT_PUBLIC_API_URL}/api/products`);
         const params = new URLSearchParams();
         if (state.selectedCategory)
           params.append("category", state.selectedCategory);
         if (state.sortBy) params.append("sortBy", state.sortBy);
         params.append("page", String(state.page));
 
-        const res = await fetch(url.toString(), { cache: "no-store" });
+        const data = await api.get<{
+          products: Product[]
+          categories: string[]
+          total: number
+        }>(`/api/products${params.toString() ? `?${params.toString()}` : ""}`)
 
-        if (!res.ok) {
-          throw new Error(`Products fetch failed: ${res.status}`);
-        }
-
-        const data = await res.json();
         setState((prev) => ({
           ...prev,
           products: data.products ?? [],
