@@ -268,7 +268,7 @@ export default function ShopPage() {
               <Card key={product.id} className="hover:shadow-lg transition-shadow">
                 {product.images && product.images.length > 0 ? (
                   <Image
-                    src={product.images[0]}
+                    src={product.images[0] || "/placeholder-product.svg"}
                     alt={product.name}
                     width={400}
                     height={250}
