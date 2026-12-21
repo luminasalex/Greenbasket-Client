@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
     try {
       // Triggers the backend `sendResetPassword` email flow. The backend logs
       // the reset URL (email transport is not yet wired in this stage).
-      await authClient.sendResetPassword({
+      await authClient.requestPasswordReset({
         email: parsed.data,
       });
       setSuccess(

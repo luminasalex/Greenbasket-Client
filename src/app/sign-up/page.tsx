@@ -15,9 +15,7 @@ const signUpSchema = z.object({
     .string()
     .min(8, "Password must be at least 8 characters")
     .max(128, "Password is too long"),
-  role: z.enum(["customer", "store_manager"] as const, {
-    errorMap: () => ({ message: "Select a valid role" }),
-  }),
+  role: z.enum(["customer", "store_manager"] as const),
 });
 
 const ROLES: PublicRole[] = ["customer", "store_manager"];
@@ -56,13 +54,14 @@ export default function SignUpPage() {
     try {
       // `role` is an untrusted client input; the backend validates it server-side
       // and only allows `customer` or `store_manager` (never `admin`) during
-      // public registration.
-      await authClient.signUp.email({
-        name: parsed.data.name,
-        email: parsed.data.email,
-        password: parsed.data.password,
-        role: parsed.data.role,
-      });
+      // public registration. The client type for `signUp.email` does not declare
+      // `role` (additional fields come from `z.record` on the server), so we
+      // intersect the body type with the role to satisfy TypeScript while still
+      // sending it to the backend for server-side validation.
+      type SignUpInput = Parameters<typeof authClient.signUp.email>[0] & {
+        role?: PublicRole;
+      };
+      await authClient.signUp.email(parsed.data as SignUpInput);
       setSuccess("Account created successfully. Redirecting to sign in...");
       await new Promise((resolve) => setTimeout(resolve, 800));
       router.push("/sign-in");
