@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
@@ -22,7 +22,7 @@ const ROLES: PublicRole[] = ["customer", "store_manager"];
 
 export default function SignUpPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading: sessionLoading } = useAuth();
   const [form, setForm] = useState<{
     name: string;
     email: string;
@@ -33,10 +33,18 @@ export default function SignUpPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Already authenticated? Redirect to dashboard.
-  if (isAuthenticated) {
-    router.push("/dashboard");
-    return null;
+  useEffect(() => {
+    if (!sessionLoading && isAuthenticated && !success) {
+      router.replace("/dashboard");
+    }
+  }, [isAuthenticated, router, sessionLoading, success]);
+
+  if (sessionLoading || (isAuthenticated && !success)) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <p role="status">Checking your session...</p>
+      </main>
+    );
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -52,22 +60,26 @@ export default function SignUpPage() {
 
     setLoading(true);
     try {
-      // `role` is an untrusted client input; the backend validates it server-side
-      // and only allows `customer` or `store_manager` (never `admin`) during
-      // public registration. The client type for `signUp.email` does not declare
-      // `role` (additional fields come from `z.record` on the server), so we
-      // intersect the body type with the role to satisfy TypeScript while still
-      // sending it to the backend for server-side validation.
+      // The backend independently enforces the public role allowlist.
       type SignUpInput = Parameters<typeof authClient.signUp.email>[0] & {
         role?: PublicRole;
       };
-      await authClient.signUp.email(parsed.data as SignUpInput);
-      setSuccess("Account created successfully. Redirecting to sign in...");
+      const result = await authClient.signUp.email(parsed.data as SignUpInput);
+      if (result.error) {
+        setError(
+          result.error.message || "Failed to create account. Please try again.",
+        );
+        return;
+      }
+
+      setSuccess("Account created successfully. Redirecting...");
       await new Promise((resolve) => setTimeout(resolve, 800));
-      router.push("/sign-in");
+      router.replace("/dashboard");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to create account. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to create account. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -77,7 +89,9 @@ export default function SignUpPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Create account</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">
+          Create account
+        </h1>
         <p className="text-gray-600 mb-6">Join GreenBasket today</p>
 
         {success && (
@@ -86,7 +100,10 @@ export default function SignUpPage() {
           </div>
         )}
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100"
+          >
             {error}
           </div>
         )}
@@ -175,7 +192,10 @@ export default function SignUpPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Already have an account?{" "}
-          <a href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
+          <a
+            href="/sign-in"
+            className="font-medium text-green-600 hover:text-green-500"
+          >
             Sign in
           </a>
         </p>

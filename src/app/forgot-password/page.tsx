@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
@@ -12,16 +12,24 @@ const forgotPasswordSchema = z.object({
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading: sessionLoading } = useAuth();
   const [email, setEmail] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Already authenticated? Redirect to dashboard.
-  if (isAuthenticated) {
-    router.push("/dashboard");
-    return null;
+  useEffect(() => {
+    if (!sessionLoading && isAuthenticated && !success) {
+      router.replace("/dashboard");
+    }
+  }, [isAuthenticated, router, sessionLoading, success]);
+
+  if (sessionLoading || (isAuthenticated && !success)) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <p role="status">Checking your session...</p>
+      </main>
+    );
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -37,17 +45,23 @@ export default function ForgotPasswordPage() {
 
     setLoading(true);
     try {
-      // Triggers the backend `sendResetPassword` email flow. The backend logs
-      // the reset URL (email transport is not yet wired in this stage).
-      await authClient.requestPasswordReset({
-        email: parsed.data,
-      });
+      const result = await authClient.requestPasswordReset(parsed.data);
+      if (result.error) {
+        setError(
+          result.error.message ||
+            "Failed to send reset email. Please try again.",
+        );
+        return;
+      }
+
       setSuccess(
-        "If an account exists for this email, a password reset link has been sent."
+        "If an account exists for this email, a password reset link has been sent.",
       );
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to send reset email. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to send reset email. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -57,16 +71,26 @@ export default function ForgotPasswordPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Forgot password</h1>
-        <p className="text-gray-600 mb-6">Enter your email to reset your password</p>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">
+          Forgot password
+        </h1>
+        <p className="text-gray-600 mb-6">
+          Enter your email to reset your password
+        </p>
 
         {success && (
-          <div className="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm border border-green-100">
+          <div
+            role="status"
+            className="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm border border-green-100"
+          >
             {success}
           </div>
         )}
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100"
+          >
             {error}
           </div>
         )}
@@ -98,7 +122,10 @@ export default function ForgotPasswordPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Remember your password?{" "}
-          <a href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
+          <a
+            href="/sign-in"
+            className="font-medium text-green-600 hover:text-green-500"
+          >
             Sign in
           </a>
         </p>

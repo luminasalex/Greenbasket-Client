@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
@@ -20,11 +20,28 @@ const resetPasswordSchema = z
   });
 
 export default function ResetPasswordPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+          <p role="status">Loading password reset...</p>
+        </main>
+      }
+    >
+      <ResetPasswordForm />
+    </Suspense>
+  );
+}
+
+function ResetPasswordForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading: sessionLoading } = useAuth();
   const token = searchParams.get("token") ?? "";
-  const [form, setForm] = useState<{ newPassword: string; confirmPassword: string }>({
+  const [form, setForm] = useState<{
+    newPassword: string;
+    confirmPassword: string;
+  }>({
     newPassword: "",
     confirmPassword: "",
   });
@@ -32,22 +49,35 @@ export default function ResetPasswordPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Already authenticated? Redirect to dashboard.
-  if (isAuthenticated) {
-    router.push("/dashboard");
-    return null;
+  useEffect(() => {
+    if (!sessionLoading && isAuthenticated && !success) {
+      router.replace("/dashboard");
+    }
+  }, [isAuthenticated, router, sessionLoading, success]);
+
+  if (sessionLoading || (isAuthenticated && !success)) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <p role="status">Checking your session...</p>
+      </main>
+    );
   }
 
   if (!token) {
     return (
       <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
         <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-          <h1 className="text-2xl font-bold text-gray-900 mb-1">Reset password</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mb-1">
+            Reset password
+          </h1>
           <p className="text-gray-600 mb-6">
             No reset token provided. Please request a new password reset link.
           </p>
           <p className="mt-4 text-center">
-            <a href="/forgot-password" className="font-medium text-green-600 hover:text-green-500">
+            <a
+              href="/forgot-password"
+              className="font-medium text-green-600 hover:text-green-500"
+            >
               Request reset link
             </a>
           </p>
@@ -69,16 +99,25 @@ export default function ResetPasswordPage() {
 
     setLoading(true);
     try {
-      await authClient.resetPassword({
+      const result = await authClient.resetPassword({
         newPassword: parsed.data.newPassword,
         token,
       });
+      if (result.error) {
+        setError(
+          result.error.message || "Failed to reset password. Please try again.",
+        );
+        return;
+      }
+
       setSuccess("Password reset successfully. Redirecting to sign in...");
       await new Promise((resolve) => setTimeout(resolve, 800));
-      router.push("/sign-in");
+      router.replace("/sign-in");
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to reset password. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to reset password. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -88,16 +127,24 @@ export default function ResetPasswordPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Reset password</h1>
+        <h1 className="text-2xl font-bold text-gray-900 mb-1">
+          Reset password
+        </h1>
         <p className="text-gray-600 mb-6">Enter your new password</p>
 
         {success && (
-          <div className="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm border border-green-100">
+          <div
+            role="status"
+            className="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm border border-green-100"
+          >
             {success}
           </div>
         )}
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100"
+          >
             {error}
           </div>
         )}
@@ -113,7 +160,9 @@ export default function ResetPasswordPage() {
               required
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none disabled:opacity-60"
               value={form.newPassword}
-              onChange={(e) => setForm({ ...form, newPassword: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, newPassword: e.target.value })
+              }
               disabled={loading}
             />
           </div>
@@ -128,7 +177,9 @@ export default function ResetPasswordPage() {
               required
               className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none disabled:opacity-60"
               value={form.confirmPassword}
-              onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
+              onChange={(e) =>
+                setForm({ ...form, confirmPassword: e.target.value })
+              }
               disabled={loading}
             />
           </div>
@@ -144,7 +195,10 @@ export default function ResetPasswordPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Remember your password?{" "}
-          <a href="/sign-in" className="font-medium text-green-600 hover:text-green-500">
+          <a
+            href="/sign-in"
+            className="font-medium text-green-600 hover:text-green-500"
+          >
             Sign in
           </a>
         </p>

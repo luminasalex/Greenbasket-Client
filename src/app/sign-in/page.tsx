@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
@@ -13,7 +13,7 @@ const signInSchema = z.object({
 
 export default function SignInPage() {
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, loading: sessionLoading } = useAuth();
   const [form, setForm] = useState<{ email: string; password: string }>({
     email: "",
     password: "",
@@ -22,10 +22,18 @@ export default function SignInPage() {
   const [success, setSuccess] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  // Already authenticated? Redirect to dashboard.
-  if (isAuthenticated) {
-    router.push("/dashboard");
-    return null;
+  useEffect(() => {
+    if (!sessionLoading && isAuthenticated && !success) {
+      router.replace("/dashboard");
+    }
+  }, [isAuthenticated, router, sessionLoading, success]);
+
+  if (sessionLoading || (isAuthenticated && !success)) {
+    return (
+      <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
+        <p role="status">Checking your session...</p>
+      </main>
+    );
   }
 
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -41,16 +49,32 @@ export default function SignInPage() {
 
     setLoading(true);
     try {
-      await authClient.signIn.email({
+      const result = await authClient.signIn.email({
         email: parsed.data.email,
         password: parsed.data.password,
       });
+      if (result.error) {
+        setError(
+          result.error.message || "Failed to sign in. Please try again.",
+        );
+        return;
+      }
+
       setSuccess("Signed in successfully. Redirecting...");
+      const callbackUrl = new URLSearchParams(window.location.search).get(
+        "callbackUrl",
+      );
+      const redirectTo =
+        callbackUrl?.startsWith("/") && !callbackUrl.startsWith("//")
+          ? callbackUrl
+          : "/dashboard";
       await new Promise((resolve) => setTimeout(resolve, 800));
-      router.push("/dashboard");
+      router.replace(redirectTo);
     } catch (err) {
       setError(
-        err instanceof Error ? err.message : "Failed to sign in. Please try again."
+        err instanceof Error
+          ? err.message
+          : "Failed to sign in. Please try again.",
       );
     } finally {
       setLoading(false);
@@ -69,7 +93,10 @@ export default function SignInPage() {
           </div>
         )}
         {error && (
-          <div className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100">
+          <div
+            role="alert"
+            className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100"
+          >
             {error}
           </div>
         )}
@@ -118,13 +145,19 @@ export default function SignInPage() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Don&apos;t have an account?{" "}
-          <a href="/sign-up" className="font-medium text-green-600 hover:text-green-500">
+          <a
+            href="/sign-up"
+            className="font-medium text-green-600 hover:text-green-500"
+          >
             Sign up
           </a>
         </p>
         <p className="mt-2 text-center text-sm text-gray-600">
           Forgot your password?{" "}
-          <a href="/forgot-password" className="font-medium text-green-600 hover:text-green-500">
+          <a
+            href="/forgot-password"
+            className="font-medium text-green-600 hover:text-green-500"
+          >
             Reset it
           </a>
         </p>
