@@ -1,10 +1,10 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { useState } from "react"
+import * as React from "react";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
 
 /**
  * Newsletter Section — email signup for updates and promotions.
@@ -19,26 +19,26 @@ import { useState } from "react"
  * - Integrates with Better Auth newsletter flow (placeholder)
  */
 export function NewsletterSection() {
-  const [email, setEmail] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+    e.preventDefault();
+    setIsSubmitting(true);
 
     try {
       // In full implementation, this would hit a newsletter endpoint.
       // For now, simulate a successful submission.
-      await new Promise((resolve) => setTimeout(resolve, 1000))
-      setShowSuccess(true)
-      setEmail("")
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+      setShowSuccess(true);
+      setEmail("");
     } catch (err) {
-      console.error("Newsletter signup failed:", err)
+      console.error("Newsletter signup failed:", err);
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   if (showSuccess) {
     return (
@@ -58,7 +58,7 @@ export function NewsletterSection() {
           </div>
         </div>
       </section>
-    )
+    );
   }
 
   return (
@@ -94,5 +94,5 @@ export function NewsletterSection() {
         </form>
       </div>
     </section>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import * as React from "react"
+import * as React from "react";
 
 /**
  * Why Choose Us section — highlights the value proposition and trust factors.
@@ -32,7 +32,7 @@ export function WhyChooseUs() {
         "We work only with certified farmers and verified suppliers.",
       icon: "✅",
     },
-  ]
+  ];
 
   return (
     <section className="py-12 bg-gray-50">
@@ -42,8 +42,8 @@ export function WhyChooseUs() {
             Why Choose GreenBasket?
           </h2>
           <p className="text-gray-600 max-w-2xl mx-auto">
-            We're committed to providing the freshest groceries and finest service
-            for your family's table.
+            We're committed to providing the freshest groceries and finest
+            service for your family's table.
           </p>
         </div>
 
@@ -67,5 +67,5 @@ export function WhyChooseUs() {
         </div>
       </div>
     </section>
-  )
+  );
 }

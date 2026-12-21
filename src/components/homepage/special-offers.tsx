@@ -1,37 +1,40 @@
 "use client";
 
-import * as React from "react"
-import { Card } from "@/components/ui/card"
-import Image from "next/image"
-import { Button } from "@/components/ui/button"
+import * as React from "react";
+import { Card } from "@/components/ui/card";
+import Image from "next/image";
+import { Button } from "@/components/ui/button";
 
 interface Offer {
-  id: string
-  title: string
-  description: string
-  discount: number
-  expires: string
-  image: string
+  id: string;
+  title: string;
+  description: string;
+  discount: number;
+  expires: string;
+  image: string;
 }
 
 interface SpecialOffersState {
-  offers: Offer[]
-  isLoading: boolean}
+  offers: Offer[];
+  isLoading: boolean;
+}
 interface ProductFromAPI {
-  id: string
-  name: string
-  slug: string
-  price: number
-  comparePrice?: number
-  discountPrice?: number
-  stock: number
-  images: string[]
-  isFeatured: boolean
-  unit: string}
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  comparePrice?: number;
+  discountPrice?: number;
+  stock: number;
+  images: string[];
+  isFeatured: boolean;
+  unit: string;
+}
 interface FeaturedProductsState {
-  products: ProductFromAPI[]
-  isLoading: boolean
-  error: Error | null}
+  products: ProductFromAPI[];
+  isLoading: boolean;
+  error: Error | null;
+}
 
 /**
  * Special Offers section — displays time-limited deals and promotions.
@@ -45,25 +48,28 @@ interface FeaturedProductsState {
  * - GreenBasket branding and accessible design
  */
 export function SpecialOffers() {
-  const [offers, setOffers] = React.useState<Offer[]>([])
-  const [isLoading, setIsLoading] = React.useState(true)
+  const [offers, setOffers] = React.useState<Offer[]>([]);
+  const [isLoading, setIsLoading] = React.useState(true);
 
   // Fetch offers from backend
   React.useEffect(() => {
     async function fetchOffers() {
       try {
-        setIsLoading(true)
+        setIsLoading(true);
         // In a full implementation, this would hit a dedicated offers endpoint.
         // For now, fetch products and derive featured/discounted items.
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
-          cache: "no-store",
-        })
+        const res = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
+          {
+            cache: "no-store",
+          },
+        );
 
         if (!res.ok) {
-          throw new Error(`Offers fetch failed: ${res.status}`)
+          throw new Error(`Offers fetch failed: ${res.status}`);
         }
 
-        const data = await res.json()
+        const data = await res.json();
         // Mark first few products as "on offer" for demonstration
         const featured: Offer[] = (data.data ?? [])
           .slice(0, 3)
@@ -77,17 +83,17 @@ export function SpecialOffers() {
             discount: 15, // placeholder discount percentage
             expires: "Ends soon",
             image: product.images?.[0] || "/placeholder-product.svg",
-          }))
-        setOffers(featured)
-        setIsLoading(false)
+          }));
+        setOffers(featured);
+        setIsLoading(false);
       } catch (err) {
-        console.error("Failed to fetch special offers:", err)
-        setIsLoading(false)
+        console.error("Failed to fetch special offers:", err);
+        setIsLoading(false);
       }
     }
 
-    fetchOffers()
-  }, [])
+    fetchOffers();
+  }, []);
 
   if (isLoading) {
     return (
@@ -95,27 +101,34 @@ export function SpecialOffers() {
         <div className="h-48 rounded-md bg-gray-100 w-full" />
         <div className="h-48 rounded-md bg-gray-100 w-full" />
       </div>
-    )
+    );
   }
 
   if (offers.length === 0) {
     return (
       <div className="py-12 text-center">
         <h3 className="text-xl font-semibold mb-4">Special Offers</h3>
-        <p className="text-gray-600 mb-6">No special offers available at this time.</p>
+        <p className="text-gray-600 mb-6">
+          No special offers available at this time.
+        </p>
       </div>
-    )
+    );
   }
 
   return (
     <section className="py-12">
       <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">Special Offers</h2>
+        <h2 className="text-3xl font-bold text-green-600 mb-8">
+          Special Offers
+        </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {offers.map((offer) => {
             return (
-              <Card key={offer.id} className="hover:shadow-lg transition-shadow">
+              <Card
+                key={offer.id}
+                className="hover:shadow-lg transition-shadow"
+              >
                 <Image
                   src={offer.image}
                   alt={offer.title}
@@ -144,10 +157,10 @@ export function SpecialOffers() {
                   </div>
                 </div>
               </Card>
-            )
+            );
           })}
         </div>
       </div>
     </section>
-  )
+  );
 }

@@ -1,7 +1,7 @@
 "use client";
 
-import * as React from "react"
-import { motion } from "framer-motion"
+import * as React from "react";
+import { motion } from "framer-motion";
 
 /**
  * Hero Slider — 3 slides with Framer Motion transitions.
@@ -18,16 +18,16 @@ import { motion } from "framer-motion"
  * placeholder content with skeleton loading support.
  */
 export function HeroSlider() {
-  const [activeSlide, setActiveSlide] = React.useState(0)
+  const [activeSlide, setActiveSlide] = React.useState(0);
 
   // Auto-rotate slides
   React.useEffect(() => {
     const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev >= 2 ? 0 : prev + 1))
-    }, 6000)
+      setActiveSlide((prev) => (prev >= 2 ? 0 : prev + 1));
+    }, 6000);
 
-    return () => clearInterval(interval)
-  }, [])
+    return () => clearInterval(interval);
+  }, []);
 
   const slides = [
     {
@@ -51,15 +51,13 @@ export function HeroSlider() {
       cta: "Get Started",
       background: "bg-gradient-to-r from-purple-500 to-violet-600",
     },
-  ]
+  ];
 
   // activeSlide is clamped to 0-2 by the useEffect, so slides[activeSlide] is always defined
-  const slide = slides[activeSlide]!
+  const slide = slides[activeSlide]!;
 
   return (
-    <div
-      className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg transform transition-transform duration-700 hover:scale-[101%]"
-    >
+    <div className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg transform transition-transform duration-700 hover:scale-[101%]">
       <div
         className="absolute inset-0"
         key={activeSlide}
@@ -86,10 +84,13 @@ export function HeroSlider() {
           <div
             key={i}
             className="p-2 rounded-full bg-white/20 transition-colors"
-            style={{ backgroundColor: activeSlide === i ? "white" : "rgba(255, 255, 255, 0.2)" }}
+            style={{
+              backgroundColor:
+                activeSlide === i ? "white" : "rgba(255, 255, 255, 0.2)",
+            }}
           />
         ))}
       </div>
     </div>
-  )
+  );
 }
