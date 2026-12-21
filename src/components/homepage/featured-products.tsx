@@ -63,11 +63,6 @@ function getProductImageUrl(product: Product): string | undefined {
   return validImage || product.images[0]
 }
 
-function getDelayIndex(idx: number): number {
-  // Stagger delay: first product has 0ms, second has 100ms, third has 200ms, etc.
-  return idx * 100
-}
-
 export function FeaturedProducts() {
   const router = useRouter()
   const [products, setProducts] = React.useState<Product[]>([])
@@ -104,6 +99,17 @@ export function FeaturedProducts() {
     mq.addEventListener("change", listener)
     return () => mq.removeEventListener("change", listener)
   }, [])
+
+  // Define card variants based on reducedMotion
+  const cardVariants = reducedMotion
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1 },
+      }
+    : {
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0, transition: { type: "tween", duration: 0.4, ease: "easeOut" } },
+      }
 
   if (isLoading) {
     return (
@@ -157,7 +163,7 @@ export function FeaturedProducts() {
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product, idx) => {
+          {products.map((product) => {
             const imageUrl = getProductImageUrl(product)
             const displayPrice = product.discountPrice
               ? `$${product.discountPrice.toFixed(2)} ${
@@ -168,21 +174,12 @@ export function FeaturedProducts() {
               : `$${product.price.toFixed(2)}`
 
             return (
-              <AnimatePresence
-                key={product.id}
-                mode="sync"
-                transition={{
-                  type: "tween",
-                  duration: reducedMotion ? 0 : 0.4,
-                  ease: "easeOut",
-                }}
-              >
+              <AnimatePresence mode="sync">
                 <motion.div
                   className="card bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow"
-                  style={{
-                    transitionProperty: "transform, box-shadow",
-                    transitionDuration: reducedMotion ? "0ms" : "0.3s",
-                  }}
+                  variants={cardVariants}
+                  initial="hidden"
+                  animate="visible"
                 >
                   {imageUrl ? (
                     <Image

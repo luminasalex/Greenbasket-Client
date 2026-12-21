@@ -8,7 +8,7 @@ import { motion } from "framer-motion"
  *
  * Features:
  * - Three reasons with icons and descriptions
- * - Framer Motion section entrance animation (variants + whileInView)
+ * - Framer Motion section entrance animation
  * - Subtle hover scaling on reason cards
  * - Responsive grid (1 column mobile, 3 columns desktop)
  * - Accessible with proper heading structure
@@ -49,24 +49,17 @@ export function WhyChooseUs() {
     return () => mq.removeEventListener("change", listener)
   }, [])
 
-  // Variants for section entrance
-  const sectionVariants = {
-    hidden: { opacity: 0, y: 20 },
-    visible: { opacity: 1, y: 0 },
-  }
+  // Define variants based on reducedMotion
+  const sectionVariants = reducedMotion
+    ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
+    : { hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0 } }
 
-  // Variants for individual reason cards
-  const cardVariants = (
-    i: number,
-    rm: boolean | null,
-  ) => ({
-    hidden: { opacity: 0, x: -20 },
-    visible: {
-      opacity: 1,
-      x: 0,
-      transition: { delay: i * 0.1, duration: rm ? 0 : 0.5 },
-    },
-  })
+  const cardVariants = reducedMotion
+    ? { hidden: { opacity: 0 }, visible: { opacity: 1 } }
+    : {
+        hidden: { opacity: 0, x: -20 },
+        visible: { opacity: 1, x: 0, transition: { duration: 0.5 } },
+      }
 
   return (
     <section

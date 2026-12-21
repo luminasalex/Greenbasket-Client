@@ -64,16 +64,8 @@ export function HeroSlider() {
     return () => mq.removeEventListener("change", listener)
   }, [])
 
-  // Define variants based on reducedMotion
-  const slideVariants = reducedMotion
-    ? {
-        hidden: { opacity: 0 },
-        visible: { opacity: 1 },
-      }
-    : {
-        hidden: { opacity: 0, y: 20 },
-        visible: { opacity: 1, y: 0, transition: { type: "tween", duration: 0.6, ease: "easeOut" } },
-      }
+  // Determine animation duration based on reduced motion
+  const baseDuration = reducedMotion ? 0 : 0.6
 
   return (
     <div
@@ -85,8 +77,12 @@ export function HeroSlider() {
             key={idx}
             className="absolute inset-0"
             style={{ background: slide.background }}
-            opacity={activeSlide === idx ? 1 : 0}
-            transition={idx === activeSlide ? undefined : { duration: 0 }}
+            animate={reducedMotion ? "opacity" : "opacity"}
+            transition={{
+              duration: baseDuration,
+              type: reducedMotion ? undefined : "tween",
+              ease: reducedMotion ? undefined : "easeOut",
+            }}
           >
             <div className="absolute inset-0 flex flex-col p-6">
               <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">

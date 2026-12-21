@@ -22,20 +22,17 @@ interface SpecialOffersState {
   isLoading: boolean
 }
 
-// Offer card animation variants
-const offerCardVariants = (
-  i: number,
-  rm: boolean | null,
-) => ({
+// Offer card animation variants based on reducedMotion
+const getOfferCardVariants = (reducedMotion: boolean | null) => ({
   hidden: { opacity: 0, y: 20, scale: 0.95 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
     transition: {
-      type: "spring",
-      duration: rm ? 0 : 0.6,
-      delay: i * 0.1,
+      type: reducedMotion ? "spring" : "spring",
+      duration: reducedMotion ? 0 : 0.6,
+      delay: 0,
       stiffness: 300,
       damping: 30,
     },
@@ -47,7 +44,7 @@ const offerCardVariants = (
  *
  * Features:
  * - Card layout with product image, discount badge, and CTA
- * - Framer Motion card entrance animations (staggered spring)
+ * - Framer Motion card entrance animations
  * - Hover lift interaction on cards
  * - Countdown timing until offer expires
  * - Skeleton loading state
@@ -147,20 +144,11 @@ export function SpecialOffers() {
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {offers.map((offer, idx) => (
-            <AnimatePresence
-              key={offer.id}
-              mode="sync"
-              transition={{
-                type: "spring",
-                duration: reducedMotion ? 0 : 0.6,
-                stiffness: 300,
-                damping: 30,
-              }}
-            >
+          {offers.map((offer) => (
+            <AnimatePresence mode="sync">
               <motion.div
                 className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
-                variants={offerCardVariants}
+                variants={getOfferCardVariants(reducedMotion)}
                 initial="hidden"
                 animate="visible"
                 style={{

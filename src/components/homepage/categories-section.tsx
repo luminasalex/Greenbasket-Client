@@ -77,24 +77,30 @@ export function CategoriesSection() {
     fetchCategories()
   }, [])
 
-  // Card animation variants with stagger
-  const cardVariants = (
-    i: number,
-    rm: boolean | null,
-  ) => ({
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: {
-        type: "spring",
-        duration: rm ? 0 : 0.5,
-        delay: i * 0.1,
-        stiffness: 300,
-        damping: 30,
-      },
-    },
-  })
+  // Define card variants based on reducedMotion
+  const getCardVariants = () => {
+    if (reducedMotion) {
+      return {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1 },
+      }
+    }
+    return {
+      hidden: { opacity: 0, y: 20 },
+      visible: {
+        opacity: 1,
+        y: 0,
+        transition: {
+          type: "spring",
+          duration: 0.5,
+          stiffness: 300,
+          damping: 30,
+        },
+      }
+    }
+  }
+
+  const cardVariants = getCardVariants()
 
   if (isLoading) {
     return (
@@ -127,20 +133,13 @@ export function CategoriesSection() {
         <h2 className="text-3xl font-bold text-green-600 mb-8">Categories</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((category, idx) => (
-            <AnimatePresence
-              key={category.id}
-              mode="sync"
-            >
+          {categories.map((category) => (
+            <AnimatePresence mode="sync">
               <motion.div
                 className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
                 variants={cardVariants}
                 initial="hidden"
                 animate="visible"
-                style={{
-                  transitionProperty: "transform, opacity, box-shadow",
-                  transitionTimingFunction: "cubic-bezier(0.4, 0, 0.2, 1)",
-                }}
               >
                 {isHttpImageUrl(category.image) ? (
                   <Image
