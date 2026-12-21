@@ -1,8 +1,7 @@
 import * as React from "react"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
-import { Skeleton } from "@/components/ui/skeleton"
 import Image from "next/image"
+import { Button } from "@/components/ui/button"
 
 interface Offer {
   id: string
@@ -12,6 +11,25 @@ interface Offer {
   expires: string
   image: string
 }
+
+interface SpecialOffersState {
+  offers: Offer[]
+  isLoading: boolean}
+interface ProductFromAPI {
+  id: string
+  name: string
+  slug: string
+  price: number
+  comparePrice?: number
+  discountPrice?: number
+  stock: number
+  images: string[]
+  isFeatured: boolean
+  unit: string}
+interface FeaturedProductsState {
+  products: ProductFromAPI[]
+  isLoading: boolean
+  error: Error | null}
 
 /**
  * Special Offers section — displays time-limited deals and promotions.
@@ -34,7 +52,7 @@ export function SpecialOffers() {
       try {
         setIsLoading(true)
         // In a full implementation, this would hit a dedicated offers endpoint.
-        // For now, we fetch products and filter for featured/discounted items.
+        // For now, fetch products and derive featured/discounted items.
         const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
           cache: "no-store",
         })
@@ -45,14 +63,19 @@ export function SpecialOffers() {
 
         const data = await res.json()
         // Mark first few products as "on offer" for demonstration
-        const featured = (data.data ?? []).slice(0, 3).map((product) => ({
-          id: product.id || product.slug,
-          title: product.name,
-          description: `${product.discountPrice !== undefined ? `Save $${(product.comparePrice ?? product.price) - product.discountPrice}` : "Special offer"}`,
-          discount: 15, // placeholder discount percentage
-          expires: "Ends soon",
-          image: product.images?.[0] || "/placeholder-product.svg",
-        }))
+        const featured: Offer[] = (data.data ?? [])
+          .slice(0, 3)
+          .map((product: ProductFromAPI) => ({
+            id: product.id,
+            title: product.name,
+            description:
+              product.discountPrice !== undefined
+                ? `Save $${(product.comparePrice ?? product.price) - product.discountPrice}`
+                : "Special offer",
+            discount: 15, // placeholder discount percentage
+            expires: "Ends soon",
+            image: product.images?.[0] || "/placeholder-product.svg",
+          }))
         setOffers(featured)
         setIsLoading(false)
       } catch (err) {
@@ -67,8 +90,8 @@ export function SpecialOffers() {
   if (isLoading) {
     return (
       <div className="grid grid-cols-1 gap-4 py-12">
-        <Skeleton className="h-48 rounded-md bg-gray-100 w-full" />
-        <Skeleton className="h-48 rounded-md bg-gray-100 w-full" />
+        <div className="h-48 rounded-md bg-gray-100 w-full" />
+        <div className="h-48 rounded-md bg-gray-100 w-full" />
       </div>
     )
   }
@@ -77,9 +100,7 @@ export function SpecialOffers() {
     return (
       <div className="py-12 text-center">
         <h3 className="text-xl font-semibold mb-4">Special Offers</h3>
-        <p className="text-gray-600 mb-6">
-          No special offers available at this time.
-        </p>
+        <p className="text-gray-600 mb-6">No special offers available at this time.</p>
       </div>
     )
   }
@@ -90,48 +111,39 @@ export function SpecialOffers() {
         <h2 className="text-3xl font-bold text-green-600 mb-8">Special Offers</h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {offers.map((offer) => (
-            <Card
-              key={offer.id}
-              className="hover:shadow-lg transition-shadow flex flex-col h-full"
-            >
-              {offer.image ? (
+          {offers.map((offer) => {
+            return (
+              <Card key={offer.id} className="hover:shadow-lg transition-shadow">
                 <Image
                   src={offer.image}
                   alt={offer.title}
                   width={400}
                   height={200}
                   className="aspect-square w-full h-48 object-cover rounded-t-md"
-                )
-              ) : (
-                <div
-                  className="aspect-square w-full h-48 bg-gray-200 rounded-t-md flex items-center justify-center text-gray-400"
-                >
-                  No image
+                />
+
+                <div className="p-4">
+                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
+                    {offer.title}
+                  </h3>
+
+                  <p className="text-xs text-gray-500 line-clamp-1 mb-2">
+                    {offer.description}
+                  </p>
+
+                  <div className="mt-3 flex items-baseline justify-between">
+                    <span className="text-lg font-bold text-green-600">
+                      -{offer.discount}% Off
+                    </span>
+
+                    <span className="text-xs text-gray-500">
+                      {offer.expires}
+                    </span>
+                  </div>
                 </div>
-              )}
-
-              <div className="p-4 flex-1">
-                <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
-                  {offer.title}
-                </h3>
-
-                <p className="text-xs text-gray-500 line-clamp-1 mb-2">
-                  {offer.description}
-                </p>
-
-                <div className="mt-3 flex items-baseline justify-between">
-                  <span className="text-lg font-bold text-green-600">
-                    -{offer.discount}% Off
-                  </span>
-
-                  <span className="text-xs text-gray-500">
-                    {offer.expires}
-                  </span>
-                </div>
-              </div>
-            </Card>
-          ))}
+              </Card>
+            )
+          })}
         </div>
       </div>
     </section>

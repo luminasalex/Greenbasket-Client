@@ -1,6 +1,7 @@
 import * as React from "react"
 import { Card } from "@/components/ui/card"
 import Image from "next/image"
+import { Skeleton } from "@/components/ui/skeleton"
 import { Badge } from "@/components/ui/badge"
 
 interface Category {
@@ -101,9 +102,7 @@ export function CategoriesSection() {
                     {category.productCount} {category.productCount === 1 ? "product" : "products"}
                   </span>
 
-                  <Badge variant="outline" size="small">
-                    Shop
-                  </Badge>
+                  <Badge variant="outline">Shop</Badge>
                 </div>
               </div>
             </Card>

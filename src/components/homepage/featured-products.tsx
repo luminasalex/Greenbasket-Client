@@ -1,10 +1,8 @@
 import * as React from "react"
 import { Card } from "@/components/ui/card"
-import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
-
-import { useToast } from "@/components/ui/use-toast"
 import Image from "next/image"
+import { Button } from "@/components/ui/button"
 
 interface Product {
   id: string
@@ -16,59 +14,64 @@ interface Product {
   stock: number
   images: string[]
   isFeatured: boolean
-  unit: string
+  unit: string}
+interface FeaturedProductsState {
+  products: Product[]
+  isLoading: boolean
+  error: Error | null}
+
+async function loadFeaturedProducts(
+  apiUrl: string,
+  setProducts: React.Dispatch<React.SetStateAction<Product[]>>,
+  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>,
+  setError: React.Dispatch<React.SetStateAction<Error | null>>
+) {
+  try {
+    setProducts([])
+    setIsLoading(true)
+    setError(null)
+    const res = await fetch(`${apiUrl}/api/products`, { cache: "no-store" })
+
+    if (!res.ok) {
+      throw new Error(`Products fetch failed: ${res.status}`)
+    }
+
+    const data = await res.json()
+    setProducts(data.data ?? [])
+  } catch (err) {
+    console.error("Failed to fetch featured products:", err)
+    setError(
+      err instanceof Error ? err : new Error("Unknown error fetching products")
+    )
+  } finally {
+    setIsLoading(false)
+  }
 }
 
-/**
- * Featured Products section — shows a curated selection of products.
- *
- * Features:
- * - Fetches products from the backend API
- * - Card component with product image, name, price, and action buttons
- * - Skeleton loading state while data fetches
- * - Empty state when no products available
- * - Error boundary with retry
- * - Responsive grid (1 column mobile, 3 columns desktop)
- * - Framer Motion staggered entrance animations
- */
 export function FeaturedProducts() {
   const [products, setProducts] = React.useState<Product[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [error, setError] = React.useState<Error | null>(null)
 
-  // Fetch products from backend
   React.useEffect(() => {
-    async function fetchProducts() {
-      try {
-        setIsLoading(true)
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, {
-          cache: "no-store",
-        })
-
-        if (!res.ok) {
-          throw new Error(`Products fetch failed: ${res.status}`)
-        }
-
-        const data = await res.json()
-        setProducts(data.data ?? [])
-        setIsLoading(false)
-      } catch (err) {
-        console.error("Failed to fetch featured products:", err)
-        setError(
-          err instanceof Error ? err : new Error("Unknown error fetching products")
-        )
-        setIsLoading(false)
-      }
-    }
-
-    fetchProducts()
+    loadFeaturedProducts(
+      process.env.NEXT_PUBLIC_API_URL ?? "",
+      setProducts,
+      setIsLoading,
+      setError
+    )
   }, [])
 
   // Handle error retry
   const retry = async () => {
     setIsLoading(true)
     setError(null)
-    await fetchProducts()
+    await loadFeaturedProducts(
+      process.env.NEXT_PUBLIC_API_URL ?? "",
+      setProducts,
+      setIsLoading,
+      setError
+    )
   }
 
   if (isLoading) {
@@ -115,7 +118,7 @@ export function FeaturedProducts() {
               product.discountPrice
                 ? `$${product.discountPrice.toFixed(2)} ${
                     product.comparePrice
-                      ? `<s>$${product.comparePrice.toFixed(2)}</s>`
+                      ? `$${product.comparePrice.toFixed(2)}`
                       : ""
                   }`
                 : `$${product.price.toFixed(2)}`
@@ -124,7 +127,7 @@ export function FeaturedProducts() {
               <Card key={product.id} className="hover:shadow-lg transition-shadow">
                 {product.images && product.images.length > 0 ? (
                   <Image
-                    src={product.images[0]}
+                    src={product.images[0] || "/placeholder-product.svg"}
                     alt={product.name}
                     width={400}
                     height={250}
@@ -154,11 +157,7 @@ export function FeaturedProducts() {
                   </div>
 
                   <div className="mt-3 flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 py-2 text-sm"
-                    >
+                    <Button variant="outline" size="sm" className="flex-1 py-2 text-sm">
                       Quick View
                     </Button>
                   </div>

@@ -1,13 +1,12 @@
 import * as React from "react"
 import { motion } from "framer-motion"
-import { Sheet } from "@/components/ui/sheet"
 
 /**
  * Hero Slider — 3 slides with Framer Motion transitions.
  *
  * Features:
  * - Auto-rotation every 6 seconds
- * - Manual slide navigation (dots/arrows)
+ * - Manual slide navigation (dots)
  * - Responsive (1 slide on mobile, 3 on desktop)
  * - Accessible with aria labels
  * - GreenBasket branding colors
@@ -64,46 +63,40 @@ export function HeroSlider() {
     )
   }
 
+  // activeSlide is clamped to 0-2 by the useEffect, so slides[activeSlide] is always defined
+  const slide = slides[activeSlide]!
+
   return (
     <div
       className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg transform transition-transform duration-700 hover:scale-[101%]"
     >
-      <motion.div
+      <div
         className="absolute inset-0"
         key={activeSlide}
-        style={{ background: slides[activeSlide].background }}
-        animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        style={{ background: slide.background }}
       >
         <div className="absolute inset-0 flex flex-col p-6">
           <h2 className="text-3xl sm:text-4xl font-bold text-white mb-4">
-            {slides[activeSlide].title}
+            {slide.title}
           </h2>
           <p className="text-white/80 text-lg sm:text-xl mb-6">
-            {slides[activeSlide].description}
+            {slide.description}
           </p>
           <div className="flex gap-3">
-            <motion.button
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="bg-white text-green-600 font-medium px-6 py-3 rounded transition-all"
-            >
-              {slides[activeSlide].cta}
-            </motion.button>
+            <button className="bg-white text-green-600 font-medium px-6 py-3 rounded transition-all">
+              {slide.cta}
+            </button>
           </div>
         </div>
-      </motion.div>
+      </div>
 
       {/* Slide navigation dots */}
       <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
         {Array.from({ length: 3 }, (_, i) => (
-          <motion.div
+          <div
             key={i}
-            className={
-              `p-2 rounded-full bg-white/20 transition-colors ${
-                activeSlide === i ? "bg-white" : "bg-white/30"
-              }`}
-            }
+            className="p-2 rounded-full bg-white/20 transition-colors"
+            style={{ backgroundColor: activeSlide === i ? "white" : "rgba(255, 255, 255, 0.2)" }}
           />
         ))}
       </div>

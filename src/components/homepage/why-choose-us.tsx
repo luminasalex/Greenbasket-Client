@@ -1,14 +1,10 @@
 import * as React from "react"
-import { StatsCard } from "@/components/dashboard/stats-card"
-import { Badge } from "@/components/ui/badge"
-import { useToast } from "@/components/ui/use-toast"
 
 /**
  * Why Choose Us section — highlights the value proposition and trust factors.
  *
  * Features:
  * - Three trust badges/reasons with icons/descriptions
- * - Stats cards for key metrics (countries, customers, delivery)
  * - GreenBasket branding and visual hierarchy
  * - Responsive grid (1 column mobile, 3 columns desktop)
  * - Accessible with proper heading structure
