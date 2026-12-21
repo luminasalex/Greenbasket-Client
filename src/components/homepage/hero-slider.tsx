@@ -3,13 +3,6 @@
 import * as React from "react"
 import { motion, AnimatePresence } from "framer-motion"
 
-interface Slide {
-  title: string
-  description: string
-  cta: string
-  background: string
-}
-
 /**
  * Hero Slider — 3 slides with Framer Motion shared layouts and transitions.
  *
@@ -35,7 +28,7 @@ export function HeroSlider() {
     return () => clearInterval(interval)
   }, [])
 
-  const slides: Slide[] = [
+  const slides = [
     {
       title: "Fresh Grocery, Daily",
       description:
@@ -71,21 +64,28 @@ export function HeroSlider() {
     return () => mq.removeEventListener("change", listener)
   }, [])
 
-  // Slide transition based on reduced motion
-  const transitionConfig = reducedMotion
-    ? { duration: 0 }
-    : { type: "tween", duration: 0.6, ease: "easeOut" }
+  // Define variants based on reducedMotion
+  const slideVariants = reducedMotion
+    ? {
+        hidden: { opacity: 0 },
+        visible: { opacity: 1 },
+      }
+    : {
+        hidden: { opacity: 0, y: 20 },
+        visible: { opacity: 1, y: 0, transition: { type: "tween", duration: 0.6, ease: "easeOut" } },
+      }
 
   return (
     <div
       className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg"
     >
-      <AnimatePresence mode="sync" exitBeforeEnter>
+      <AnimatePresence mode="sync">
         {slides.map((slide, idx) => (
           <motion.div
             key={idx}
             className="absolute inset-0"
             style={{ background: slide.background }}
+            opacity={activeSlide === idx ? 1 : 0}
             transition={idx === activeSlide ? undefined : { duration: 0 }}
           >
             <div className="absolute inset-0 flex flex-col p-6">

@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import { useState } from "react"
+import { useEffect } from "react"
 
 /**
  * Newsletter Section — email signup for updates and promotions.

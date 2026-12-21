@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card"
 import Image from "next/image"
 import { Badge } from "@/components/ui/badge"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
+import { useEffect } from "react"
 
 interface Category {
   id: string
@@ -77,20 +78,23 @@ export function CategoriesSection() {
   }, [])
 
   // Card animation variants with stagger
-  const cardVariants = {
+  const cardVariants = (
+    i: number,
+    rm: boolean | null,
+  ) => ({
     hidden: { opacity: 0, y: 20 },
-    visible: (i: number) => ({
+    visible: {
       opacity: 1,
       y: 0,
       transition: {
         type: "spring",
-        duration: reducedMotion ? 0 : 0.5,
+        duration: rm ? 0 : 0.5,
         delay: i * 0.1,
         stiffness: 300,
         damping: 30,
       },
-    }),
-  }
+    },
+  })
 
   if (isLoading) {
     return (
@@ -126,13 +130,7 @@ export function CategoriesSection() {
           {categories.map((category, idx) => (
             <AnimatePresence
               key={category.id}
-              mode="out-in"
-              transition={{
-                type: "spring",
-                duration: reducedMotion ? 0 : 0.5,
-                stiffness: 300,
-                damping: 30,
-              }}
+              mode="sync"
             >
               <motion.div
                 className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
