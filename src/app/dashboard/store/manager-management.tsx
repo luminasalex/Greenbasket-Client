@@ -844,12 +844,13 @@ function ProductsPanel() {
                 value={filterDraft.search}
                 maxLength={200}
                 placeholder="Search product names"
-                onChange={(event) =>
+                onChange={(event) => {
+                  const search = event.currentTarget.value;
                   setFilterDraft((current) => ({
                     ...current,
-                    search: event.currentTarget.value,
-                  }))
-                }
+                    search,
+                  }));
+                }}
               />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">
@@ -857,13 +858,14 @@ function ProductsPanel() {
               <select
                 className={`w-full ${SELECT_CLASS}`}
                 value={filterDraft.isActive}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const isActive = event.currentTarget
+                    .value as ManagerProductFilters["isActive"];
                   setFilterDraft((current) => ({
                     ...current,
-                    isActive: event.currentTarget
-                      .value as ManagerProductFilters["isActive"],
-                  }))
-                }
+                    isActive,
+                  }));
+                }}
               >
                 <option value="">All statuses</option>
                 <option value="true">Active</option>
@@ -875,13 +877,14 @@ function ProductsPanel() {
               <select
                 className={`w-full ${SELECT_CLASS}`}
                 value={filterDraft.unit}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const unit = event.currentTarget
+                    .value as ManagerProductFilters["unit"];
                   setFilterDraft((current) => ({
                     ...current,
-                    unit: event.currentTarget
-                      .value as ManagerProductFilters["unit"],
-                  }))
-                }
+                    unit,
+                  }));
+                }}
               >
                 <option value="">All units</option>
                 {PRODUCT_UNITS.map((unit) => (
@@ -898,12 +901,13 @@ function ProductsPanel() {
                 min="0"
                 step="0.01"
                 value={filterDraft.minPrice}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const minPrice = event.currentTarget.value;
                   setFilterDraft((current) => ({
                     ...current,
-                    minPrice: event.currentTarget.value,
-                  }))
-                }
+                    minPrice,
+                  }));
+                }}
               />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">
@@ -913,12 +917,13 @@ function ProductsPanel() {
                 min="0"
                 step="0.01"
                 value={filterDraft.maxPrice}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const maxPrice = event.currentTarget.value;
                   setFilterDraft((current) => ({
                     ...current,
-                    maxPrice: event.currentTarget.value,
-                  }))
-                }
+                    maxPrice,
+                  }));
+                }}
               />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">
@@ -928,12 +933,13 @@ function ProductsPanel() {
                 min="0"
                 step="1"
                 value={filterDraft.minStock}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const minStock = event.currentTarget.value;
                   setFilterDraft((current) => ({
                     ...current,
-                    minStock: event.currentTarget.value,
-                  }))
-                }
+                    minStock,
+                  }));
+                }}
               />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">
@@ -943,12 +949,13 @@ function ProductsPanel() {
                 min="0"
                 step="1"
                 value={filterDraft.maxStock}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const maxStock = event.currentTarget.value;
                   setFilterDraft((current) => ({
                     ...current,
-                    maxStock: event.currentTarget.value,
-                  }))
-                }
+                    maxStock,
+                  }));
+                }}
               />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">
@@ -956,13 +963,14 @@ function ProductsPanel() {
               <select
                 className={`w-full ${SELECT_CLASS}`}
                 value={filterDraft.isFeatured}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const isFeatured = event.currentTarget
+                    .value as ManagerProductFilters["isFeatured"];
                   setFilterDraft((current) => ({
                     ...current,
-                    isFeatured: event.currentTarget
-                      .value as ManagerProductFilters["isFeatured"],
-                  }))
-                }
+                    isFeatured,
+                  }));
+                }}
               >
                 <option value="">All products</option>
                 <option value="true">Featured</option>
@@ -1619,12 +1627,13 @@ function OrdersPanel() {
                 value={filterDraft.orderId}
                 maxLength={24}
                 placeholder="24-character ID"
-                onChange={(event) =>
+                onChange={(event) => {
+                  const orderId = event.currentTarget.value;
                   setFilterDraft((current) => ({
                     ...current,
-                    orderId: event.currentTarget.value,
-                  }))
-                }
+                    orderId,
+                  }));
+                }}
               />
             </label>
             <label className="space-y-1 text-sm font-medium text-slate-700">
@@ -1632,13 +1641,14 @@ function OrdersPanel() {
               <select
                 className={`w-full ${SELECT_CLASS}`}
                 value={filterDraft.status}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const status = event.currentTarget
+                    .value as ManagerOrderFilters["status"];
                   setFilterDraft((current) => ({
                     ...current,
-                    status: event.currentTarget
-                      .value as ManagerOrderFilters["status"],
-                  }))
-                }
+                    status,
+                  }));
+                }}
               >
                 <option value="">All statuses</option>
                 {Object.entries(ORDER_STATUS_LABELS).map(([status, label]) => (
@@ -1653,13 +1663,14 @@ function OrdersPanel() {
               <select
                 className={`w-full ${SELECT_CLASS}`}
                 value={filterDraft.paymentStatus}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const paymentStatus = event.currentTarget
+                    .value as ManagerOrderFilters["paymentStatus"];
                   setFilterDraft((current) => ({
                     ...current,
-                    paymentStatus: event.currentTarget
-                      .value as ManagerOrderFilters["paymentStatus"],
-                  }))
-                }
+                    paymentStatus,
+                  }));
+                }}
               >
                 <option value="">All payment states</option>
                 {Object.entries(PAYMENT_STATUS_LABELS).map(
@@ -1676,13 +1687,14 @@ function OrdersPanel() {
               <select
                 className={`w-full ${SELECT_CLASS}`}
                 value={filterDraft.paymentProvider}
-                onChange={(event) =>
+                onChange={(event) => {
+                  const paymentProvider = event.currentTarget
+                    .value as ManagerOrderFilters["paymentProvider"];
                   setFilterDraft((current) => ({
                     ...current,
-                    paymentProvider: event.currentTarget
-                      .value as ManagerOrderFilters["paymentProvider"],
-                  }))
-                }
+                    paymentProvider,
+                  }));
+                }}
               >
                 <option value="">All providers</option>
                 {Object.entries(PAYMENT_PROVIDER_LABELS).map(
