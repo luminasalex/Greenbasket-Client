@@ -9,8 +9,8 @@ import {
   parseHomepageProducts,
   type HomepageProduct,
 } from "@/lib/homepage-products"
+import { formatCurrency } from "@/lib/cart-checkout"
 
-const CURRENCY = "$" // Confirm the currency symbol for this store.
 const API_URL = process.env.NEXT_PUBLIC_API_URL
 
 interface Offer {
@@ -69,7 +69,7 @@ export function SpecialOffers() {
             return {
               id: p.id,
               title: p.name,
-              description: `Save ${CURRENCY}${savings.toFixed(2)}`,
+              description: `Save ${formatCurrency(savings)}`,
               discount: Math.max(1, Math.round((savings / p.comparePrice) * 100)),
               href: `/products/${p.slug}`,
               image: p.images?.find(isHttpImageUrl),

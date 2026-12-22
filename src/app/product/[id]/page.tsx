@@ -9,6 +9,7 @@ import { useAuth } from "@/hooks/useAuth"
 import { api } from "@/lib/api"
 import { toast } from "@/components/ui/use-toast"
 import {
+  formatCurrency,
   getApiErrorMessage,
   type CartMutationResponse,
 } from "@/lib/cart-checkout"
@@ -192,17 +193,19 @@ export default function ProductDetailPage() {
     priceElement = (
       <>
         <s className="text-lg text-gray-400 line-through">
-          ${product.comparePrice?.toFixed(2) || ""}</s>
-        
+          {product.comparePrice !== undefined
+            ? formatCurrency(product.comparePrice)
+            : ""}
+        </s>
         <span className="text-3xl font-bold text-green-600">
-          ${product.discountPrice.toFixed(2)}
+          {formatCurrency(product.discountPrice)}
         </span>
       </>
     )
   } else {
     priceElement = (
       <span className="text-3xl font-bold text-green-600">
-        ${product.price.toFixed(2)}
+        {formatCurrency(product.price)}
       </span>
     )
   }

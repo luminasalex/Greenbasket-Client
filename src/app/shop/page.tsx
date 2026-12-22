@@ -13,6 +13,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { toast } from "@/components/ui/use-toast";
 import {
+  formatCurrency,
   getApiErrorMessage,
   type CartMutationResponse,
 } from "@/lib/cart-checkout";
@@ -258,13 +259,7 @@ export default function ShopPage() {
             const imageUrl = Array.isArray(product.images)
               ? product.images.find(isHttpImageUrl)
               : undefined;
-            const displayPrice = product.discountPrice
-              ? `$${product.discountPrice.toFixed(2)} ${
-                  product.comparePrice
-                    ? `$${product.comparePrice.toFixed(2)}`
-                    : ""
-                }`
-              : `$${product.price.toFixed(2)}`;
+            const displayPrice = product.discountPrice ?? product.price;
 
             return (
               <Card
@@ -301,8 +296,14 @@ export default function ShopPage() {
 
                     <div className="mt-3 flex items-baseline gap-1">
                       <span className="text-lg font-bold text-green-600">
-                        {displayPrice}
+                        {formatCurrency(displayPrice)}
                       </span>
+                      {product.discountPrice !== undefined &&
+                        product.comparePrice !== undefined && (
+                          <span className="text-sm text-gray-400 line-through">
+                            {formatCurrency(product.comparePrice)}
+                          </span>
+                        )}
                     </div>
                   </div>
                 </Link>

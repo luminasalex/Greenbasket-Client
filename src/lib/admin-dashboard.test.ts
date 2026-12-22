@@ -184,7 +184,7 @@ test("builds safe filter URLs and validates admin API response records", () => {
     userId: "user-id",
     storeId: "store-id",
     amount: 25,
-    currency: "USD",
+    currency: "BDT",
     status: "pending",
     provider: "cod",
     createdAt: "2026-12-22T00:00:00.000Z",

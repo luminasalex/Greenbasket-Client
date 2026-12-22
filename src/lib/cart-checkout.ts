@@ -128,9 +128,9 @@ export interface SummaryEstimate {
 
 export function formatCurrency(amount: number): string {
   const safeAmount = Number.isFinite(amount) ? amount : 0;
-  return new Intl.NumberFormat("en-US", {
+  return new Intl.NumberFormat("en-BD", {
     style: "currency",
-    currency: "USD",
+    currency: "BDT",
     minimumFractionDigits: 2,
     maximumFractionDigits: 2,
   }).format(safeAmount);
@@ -174,7 +174,7 @@ export async function fetchActiveProductsMap(): Promise<
 
 /**
  * Compute a display-only estimate matching the backend order pricing rules
- * (5% tax after discount, $5.00 shipping fee per store).
+ * (5% tax after discount, ৳5.00 shipping fee per store).
  *
  * Never send these values to the backend. The backend always recalculates and
  * persists authoritative totals during checkout.

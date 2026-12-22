@@ -11,6 +11,7 @@ import { toast } from "@/components/ui/use-toast"
 import { useAuth } from "@/hooks/useAuth"
 import { api } from "@/lib/api"
 import {
+  formatCurrency,
   getApiErrorMessage,
   type CartMutationResponse,
 } from "@/lib/cart-checkout"
@@ -20,12 +21,7 @@ import {
   type HomepageProduct,
 } from "@/lib/homepage-products"
 
-const CURRENCY = "$" // Confirm the currency symbol for this store.
 const API_URL = process.env.NEXT_PUBLIC_API_URL
-
-function formatPrice(amount: number) {
-  return `${CURRENCY}${amount.toFixed(2)}`
-}
 
 // Returns the price to charge, plus the original price if the item is on sale.
 function getPrices(p: HomepageProduct): { current: number; original?: number } {
@@ -226,11 +222,11 @@ export function FeaturedProducts() {
 
                     <div className="mt-3 flex items-baseline gap-2">
                       <span className="text-lg font-bold text-green-600">
-                        {formatPrice(current)}
+                        {formatCurrency(current)}
                       </span>
                       {original !== undefined && (
                         <span className="text-sm text-gray-400 line-through">
-                          {formatPrice(original)}
+                          {formatCurrency(original)}
                         </span>
                       )}
                     </div>
