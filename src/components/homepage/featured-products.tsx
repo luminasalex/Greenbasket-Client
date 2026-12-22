@@ -1,11 +1,19 @@
 "use client"
 
 import * as React from "react"
+import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { motion, useReducedMotion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
+import { toast } from "@/components/ui/use-toast"
+import { useAuth } from "@/hooks/useAuth"
+import { api } from "@/lib/api"
+import {
+  getApiErrorMessage,
+  type CartMutationResponse,
+} from "@/lib/cart-checkout"
 import { isHttpImageUrl } from "@/lib/image-url"
 import {
   parseHomepageProducts,
@@ -34,10 +42,15 @@ function getPrices(p: HomepageProduct): { current: number; original?: number } {
 export function FeaturedProducts() {
   const router = useRouter()
   const reducedMotion = useReducedMotion()
+  const { isAuthenticated, loading: authLoading } = useAuth()
   const [products, setProducts] = React.useState<HomepageProduct[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [hasError, setHasError] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
+  const [cartAction, setCartAction] = React.useState<{
+    productId: string;
+    type: "add" | "buy";
+  } | null>(null)
 
   React.useEffect(() => {
     if (!API_URL) {
@@ -81,6 +94,38 @@ export function FeaturedProducts() {
     fetchProducts()
     return () => controller.abort()
   }, [attempt])
+
+  const handleCartAction = async (product: HomepageProduct, buyNow: boolean) => {
+    if (!isAuthenticated) {
+      const callbackUrl = `/product/${encodeURIComponent(product.slug)}`
+      router.push(`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`)
+      return
+    }
+
+    setCartAction({ productId: product.id, type: buyNow ? "buy" : "add" })
+    try {
+      await api.post<
+        CartMutationResponse,
+        { productId: string; quantity: number }
+      >("/api/carts", { productId: product.id, quantity: 1 })
+      if (buyNow) {
+        router.push("/cart")
+      } else {
+        toast({
+          title: "Added to cart",
+          description: `${product.name} was added to your cart.`,
+        })
+      }
+    } catch (err) {
+      toast({
+        title: "Unable to add product",
+        description: getApiErrorMessage(err, "Please try again."),
+        variant: "destructive",
+      })
+    } finally {
+      setCartAction(null)
+    }
+  }
 
   const heading = (
     <h2 className="text-3xl font-bold text-green-600 mb-8">Featured Products</h2>
@@ -151,52 +196,83 @@ export function FeaturedProducts() {
                 whileHover={reducedMotion ? undefined : { y: -4 }}
                 className="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
               >
-                {imageUrl ? (
-                  <Image
-                    src={imageUrl}
-                    alt={product.name}
-                    width={400}
-                    height={250}
-                    unoptimized
-                    className="w-full h-48 object-cover"
-                  />
-                ) : (
-                  <div className="h-48 w-full bg-gray-200" />
-                )}
-
-                <div className="p-4 flex flex-col flex-1">
-                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
-                    {product.name}
-                  </h3>
-
-                  {product.unit && (
-                    <p className="text-sm text-gray-500 line-clamp-1">{product.unit}</p>
+                <Link
+                  href={`/product/${encodeURIComponent(product.slug)}`}
+                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-600"
+                >
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      alt={product.name}
+                      width={400}
+                      height={250}
+                      unoptimized
+                      className="w-full h-48 object-cover"
+                    />
+                  ) : (
+                    <div className="h-48 w-full bg-gray-200" />
                   )}
 
-                  <div className="mt-3 flex items-baseline gap-2">
-                    <span className="text-lg font-bold text-green-600">
-                      {formatPrice(current)}
-                    </span>
-                    {original !== undefined && (
-                      <span className="text-sm text-gray-400 line-through">
-                        {formatPrice(original)}
-                      </span>
+                  <div className="p-4">
+                    <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
+                      {product.name}
+                    </h3>
+
+                    {product.unit && (
+                      <p className="text-sm text-gray-500 line-clamp-1">
+                        {product.unit}
+                      </p>
                     )}
-                  </div>
 
+                    <div className="mt-3 flex items-baseline gap-2">
+                      <span className="text-lg font-bold text-green-600">
+                        {formatPrice(current)}
+                      </span>
+                      {original !== undefined && (
+                        <span className="text-sm text-gray-400 line-through">
+                          {formatPrice(original)}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </Link>
+
+                <div className="mt-auto px-4 pb-4">
                   {outOfStock && (
-                    <p className="mt-2 text-xs font-medium text-red-600">Out of stock</p>
+                    <p className="mb-2 text-xs font-medium text-red-600">
+                      Out of stock
+                    </p>
                   )}
 
-                  <div className="mt-auto pt-3">
+                  <div className="grid grid-cols-2 gap-2">
                     <Button
                       type="button"
                       variant="outline"
-                      size="sm"
-                      className="w-full"
-                      onClick={() => router.push(`/products/${product.slug}`)}
+                      onClick={() => handleCartAction(product, false)}
+                      disabled={
+                        authLoading ||
+                        cartAction?.productId === product.id ||
+                        outOfStock
+                      }
                     >
-                      Quick View
+                      {cartAction?.productId === product.id &&
+                      cartAction.type === "add"
+                        ? "Adding..."
+                        : "Add to Cart"}
+                    </Button>
+                    <Button
+                      type="button"
+                      onClick={() => handleCartAction(product, true)}
+                      disabled={
+                        authLoading ||
+                        cartAction?.productId === product.id ||
+                        outOfStock
+                      }
+                    >
+                      {cartAction?.productId === product.id &&
+                      cartAction.type === "buy"
+                        ? "Adding..."
+                        : "Buy Now"}
                     </Button>
                   </div>
                 </div>

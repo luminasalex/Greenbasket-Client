@@ -114,6 +114,8 @@ test("validates product API records and builds create/edit payloads safely", () 
   const createPayload = buildManagerProductPayload(parsed, false);
 
   assert.equal(updatePayload.slug, "fresh-apples");
+  assert.deepEqual(updatePayload.images, product.images);
+  assert.deepEqual(createPayload.images, product.images);
   assert.equal("stock" in updatePayload, false);
   assert.equal(createPayload.stock, 99);
   assert.equal(

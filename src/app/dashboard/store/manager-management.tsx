@@ -340,6 +340,39 @@ function ProductEditor({
                 </span>
               )}
             </label>
+            <label className="space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
+              Product image URLs
+              <textarea
+                className={TEXTAREA_CLASS}
+                value={values.imageUrlsText}
+                placeholder="https://example.com/product-image.jpg"
+                rows={3}
+                onChange={(event) =>
+                  updateValue("imageUrlsText", event.currentTarget.value)
+                }
+                aria-invalid={Boolean(fieldErrors.imageUrlsText)}
+                aria-describedby={
+                  fieldErrors.imageUrlsText
+                    ? "product-image-help product-image-error"
+                    : "product-image-help"
+                }
+              />
+              <span
+                id="product-image-help"
+                className="block text-xs font-normal text-slate-500"
+              >
+                Add one public HTTP(S) image URL per line. The first image
+                appears in the customer catalog and product page.
+              </span>
+              {fieldErrors.imageUrlsText && (
+                <span
+                  id="product-image-error"
+                  className="block text-xs text-red-700"
+                >
+                  {fieldErrors.imageUrlsText}
+                </span>
+              )}
+            </label>
             <label className="space-y-1.5 text-sm font-medium text-slate-700">
               Price
               <Input
@@ -449,30 +482,6 @@ function ProductEditor({
               {fieldErrors.categoryId && (
                 <span className="block text-xs text-red-700">
                   {fieldErrors.categoryId}
-                </span>
-              )}
-            </label>
-            <label className="space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
-              Image URLs (one HTTP(S) URL per line)
-              <textarea
-                className={TEXTAREA_CLASS}
-                value={values.imageUrlsText}
-                rows={3}
-                onChange={(event) =>
-                  updateValue("imageUrlsText", event.currentTarget.value)
-                }
-                aria-invalid={Boolean(fieldErrors.imageUrlsText)}
-                aria-describedby="product-image-help"
-              />
-              <span
-                id="product-image-help"
-                className="block text-xs font-normal text-slate-500"
-              >
-                Uploads are not supported. Each URL must use HTTP or HTTPS.
-              </span>
-              {fieldErrors.imageUrlsText && (
-                <span className="block text-xs text-red-700">
-                  {fieldErrors.imageUrlsText}
                 </span>
               )}
             </label>

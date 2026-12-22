@@ -2,12 +2,16 @@
 
 import * as React from "react"
 import { useEffect, useState } from "react"
-import { useParams } from "next/navigation"
+import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import { Button } from "@/components/ui/button"
 import { useAuth } from "@/hooks/useAuth"
 import { api } from "@/lib/api"
 import { toast } from "@/components/ui/use-toast"
+import {
+  getApiErrorMessage,
+  type CartMutationResponse,
+} from "@/lib/cart-checkout"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 
 interface Product {
@@ -29,10 +33,13 @@ interface Product {
 
 export default function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
+  const router = useRouter()
   const [product, setProduct] = useState<Product | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
-  const { user, isAuthenticated } = useAuth()
+  const [quantity, setQuantity] = useState("1")
+  const [cartAction, setCartAction] = useState<"add" | "buy" | null>(null)
+  const { isAuthenticated, loading: authLoading } = useAuth()
 
   useEffect(() => {
     if (!id) return
@@ -126,6 +133,53 @@ export default function ProductDetailPage() {
         </div>
       </div>
     )
+  }
+
+  const handleCartAction = async (buyNow: boolean) => {
+    if (!isAuthenticated) {
+      const callbackUrl = `/product/${encodeURIComponent(id)}`
+      router.push(`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`)
+      return
+    }
+
+    const requestedQuantity = Number(quantity)
+    if (
+      !Number.isSafeInteger(requestedQuantity) ||
+      requestedQuantity < 1 ||
+      requestedQuantity > product.stock
+    ) {
+      toast({
+        title: "Invalid quantity",
+        description: `Enter a quantity from 1 to ${product.stock}.`,
+        variant: "destructive",
+      })
+      return
+    }
+
+    setCartAction(buyNow ? "buy" : "add")
+    try {
+      await api.post<
+        CartMutationResponse,
+        { productId: string; quantity: number }
+      >("/api/carts", { productId: product._id, quantity: requestedQuantity })
+
+      if (buyNow) {
+        router.push("/cart")
+      } else {
+        toast({
+          title: "Added to cart",
+          description: `${product.name} was added to your cart.`,
+        })
+      }
+    } catch (err) {
+      toast({
+        title: "Unable to add product",
+        description: getApiErrorMessage(err, "Please try again."),
+        variant: "destructive",
+      })
+    } finally {
+      setCartAction(null)
+    }
   }
 
   const imageUrls = Array.isArray(product.images)
@@ -238,11 +292,11 @@ export default function ProductDetailPage() {
               </div>
             )}
 
-            {/* Add to Cart Button */}
+            {/* Cart actions */}
             <div className="mt-8">
-              <h3 className="text-sm font-medium text-gray-600 mb-3">Add to Cart</h3>
+              <h3 className="text-sm font-medium text-gray-600 mb-3">Choose quantity</h3>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-4">
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Quantity
@@ -250,35 +304,32 @@ export default function ProductDetailPage() {
                   <input
                     type="number"
                     min="1"
-                    value="1"
+                    max={product.stock}
+                    step="1"
+                    value={quantity}
+                    onChange={(event) => setQuantity(event.target.value)}
                     className="w-full py-2 px-3 rounded-md border border-gray-300 focus:outline-none focus:ring-2 focus:ring-green-400"
                   />
                 </div>
 
-                <div>
+                <div className="grid grid-cols-2 gap-3">
                   <Button
                     variant="default"
-                    size="lg"
-                    onClick={() => {
-                      if (!isAuthenticated) {
-                        toast({
-                          title: "Sign in required",
-                          description: "Please sign in to add items to your cart.",
-                          variant: "destructive",
-                        })
-                        return
-                      }
-
-                      // TODO: Integrate with existing cart API
-                      toast({
-                        title: "Coming Soon",
-                        description:
-                          "Add to cart functionality will be available after sign in.",
-
-                      })
-                    }}
+                    onClick={() => handleCartAction(false)}
+                    disabled={
+                      authLoading || cartAction !== null || product.stock <= 0
+                    }
                   >
-                    Add to Cart
+                    {cartAction === "add" ? "Adding..." : "Add to Cart"}
+                  </Button>
+                  <Button
+                    variant="outline"
+                    onClick={() => handleCartAction(true)}
+                    disabled={
+                      authLoading || cartAction !== null || product.stock <= 0
+                    }
+                  >
+                    {cartAction === "buy" ? "Adding..." : "Buy Now"}
                   </Button>
                 </div>
               </div>

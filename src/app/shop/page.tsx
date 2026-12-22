@@ -2,16 +2,24 @@
 
 import * as React from "react";
 import { useState, useEffect } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { FeaturedProducts } from "@/components/homepage/featured-products";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
+import { toast } from "@/components/ui/use-toast";
+import {
+  getApiErrorMessage,
+  type CartMutationResponse,
+} from "@/lib/cart-checkout";
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url";
 
 interface Product {
-  id: string;
+  _id: string;
   name: string;
   slug: string;
   price: number;
@@ -27,6 +35,12 @@ interface Product {
 }
 
 export default function ShopPage() {
+  const router = useRouter();
+  const { isAuthenticated, loading: authLoading } = useAuth();
+  const [cartAction, setCartAction] = useState<{
+    productId: string;
+    type: "add" | "buy";
+  } | null>(null);
   const [state, setState] = useState({
     products: [] as Product[],
     categories: [] as string[],
@@ -101,52 +115,97 @@ export default function ShopPage() {
     setState((prev) => ({ ...prev, page: newPage }));
   };
 
+  const handleCartAction = async (product: Product, buyNow: boolean) => {
+    if (!isAuthenticated) {
+      const callbackUrl = `/product/${encodeURIComponent(product.slug)}`;
+      router.push(`/sign-in?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+      return;
+    }
+
+    setCartAction({ productId: product._id, type: buyNow ? "buy" : "add" });
+    try {
+      await api.post<
+        CartMutationResponse,
+        { productId: string; quantity: number }
+      >("/api/carts", { productId: product._id, quantity: 1 });
+      if (buyNow) {
+        router.push("/cart");
+      } else {
+        toast({
+          title: "Added to cart",
+          description: `${product.name} was added to your cart.`,
+        });
+      }
+    } catch (err) {
+      toast({
+        title: "Unable to add product",
+        description: getApiErrorMessage(err, "Please try again."),
+        variant: "destructive",
+      });
+    } finally {
+      setCartAction(null);
+    }
+  };
+
+  const featuredProductsSection = <FeaturedProducts />;
+
   if (state.isLoading) {
     return (
-      <div className="py-12">
-        <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
+      <>
+        {featuredProductsSection}
+        <div className="py-12">
+          <div className="max-w-7xl mx-auto px-4">
+            <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Skeleton className="h-48 col-span-1 sm:col-span-2 col-span-2" />
-            <Skeleton className="h-48 col-span-2 sm:col-span-2 col-span-2" />
-            <Skeleton className="h-48 col-span-3 sm:col-span-3 col-span-3" />
-            <Skeleton className="h-48 col-span-3 sm:col-span-3 col-span-3" />
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <Skeleton className="h-48 col-span-1 sm:col-span-2 col-span-2" />
+              <Skeleton className="h-48 col-span-2 sm:col-span-2 col-span-2" />
+              <Skeleton className="h-48 col-span-3 sm:col-span-3 col-span-3" />
+              <Skeleton className="h-48 col-span-3 sm:col-span-3 col-span-3" />
+            </div>
           </div>
         </div>
-      </div>
+      </>
     );
   }
 
   if (state.error) {
     return (
-      <div className="py-12 text-center">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
-        <p className="text-gray-600 mb-6">
-          Unable to load products at this time.
-        </p>
-        <Button onClick={() => window.location.reload()} variant="outline">
-          Retry
-        </Button>
-      </div>
+      <>
+        {featuredProductsSection}
+        <div className="py-12 text-center">
+          <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
+          <p className="text-gray-600 mb-6">
+            Unable to load products at this time.
+          </p>
+          <Button onClick={() => window.location.reload()} variant="outline">
+            Retry
+          </Button>
+        </div>
+      </>
     );
   }
 
   if (state.products.length === 0) {
     return (
-      <div className="py-12 text-center">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
-        <p className="text-gray-600 mb-6">
-          No products found. Try adjusting your filters.
-        </p>
-      </div>
+      <>
+        {featuredProductsSection}
+        <div className="py-12 text-center">
+          <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
+          <p className="text-gray-600 mb-6">
+            No products found. Try adjusting your filters.
+          </p>
+        </div>
+      </>
     );
   }
 
   return (
-    <section className="py-12">
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
+    <>
+      {featuredProductsSection}
+      <section className="py-12">
+        <div className="max-w-7xl mx-auto px-4">
+          <h2 className="text-3xl font-bold text-green-600 mb-8">Shop</h2>
 
         {/* Filters Section */}
         <div className="mb-8 rounded-2xl border border-gray-100 p-6">
@@ -209,48 +268,72 @@ export default function ShopPage() {
 
             return (
               <Card
-                key={product.id}
-                className="hover:shadow-lg transition-shadow"
+                key={product._id}
+                className="overflow-hidden hover:shadow-lg transition-shadow"
               >
-                {imageUrl ? (
-                  <Image
-                    src={imageUrl}
-                    alt={product.name}
-                    width={400}
-                    height={250}
-                    unoptimized
-                    className="aspect-square w-full h-48 object-cover rounded-t-md"
-                  />
-                ) : (
-                  <div className="aspect-square w-full h-48 bg-gray-200 rounded-t-md flex items-center justify-center text-gray-400">
-                    No image
+                <Link
+                  href={`/product/${encodeURIComponent(product.slug)}`}
+                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-600"
+                >
+                  {imageUrl ? (
+                    <Image
+                      src={imageUrl}
+                      alt={product.name}
+                      width={400}
+                      height={250}
+                      unoptimized
+                      className="aspect-square w-full h-48 object-cover"
+                    />
+                  ) : (
+                    <div className="aspect-square w-full h-48 bg-gray-200 flex items-center justify-center text-gray-400">
+                      No image
+                    </div>
+                  )}
+
+                  <div className="p-4">
+                    <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-2">
+                      {product.name}
+                    </h3>
+
+                    <p className="text-sm text-gray-500 line-clamp-1">
+                      {product.unit}
+                    </p>
+
+                    <div className="mt-3 flex items-baseline gap-1">
+                      <span className="text-lg font-bold text-green-600">
+                        {displayPrice}
+                      </span>
+                    </div>
                   </div>
-                )}
-
-                <div className="p-4">
-                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-2">
-                    {product.name}
-                  </h3>
-
-                  <p className="text-sm text-gray-500 line-clamp-1">
-                    {product.unit}
-                  </p>
-
-                  <div className="mt-3 flex items-baseline gap-1">
-                    <span className="text-lg font-bold text-green-600">
-                      {displayPrice}
-                    </span>
-                  </div>
-
-                  <div className="mt-3 flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="flex-1 py-2 text-sm"
-                    >
-                      Quick View
-                    </Button>
-                  </div>
+                </Link>
+                <div className="grid grid-cols-2 gap-2 px-4 pb-4">
+                  <Button
+                    variant="outline"
+                    onClick={() => handleCartAction(product, false)}
+                    disabled={
+                      authLoading ||
+                      cartAction?.productId === product._id ||
+                      product.stock <= 0
+                    }
+                  >
+                    {cartAction?.productId === product._id &&
+                    cartAction.type === "add"
+                      ? "Adding..."
+                      : "Add to Cart"}
+                  </Button>
+                  <Button
+                    onClick={() => handleCartAction(product, true)}
+                    disabled={
+                      authLoading ||
+                      cartAction?.productId === product._id ||
+                      product.stock <= 0
+                    }
+                  >
+                    {cartAction?.productId === product._id &&
+                    cartAction.type === "buy"
+                      ? "Adding..."
+                      : "Buy Now"}
+                  </Button>
                 </div>
               </Card>
             );
@@ -287,7 +370,8 @@ export default function ShopPage() {
             </Button>
           </div>
         )}
-      </div>
-    </section>
+        </div>
+      </section>
+    </>
   );
 }
