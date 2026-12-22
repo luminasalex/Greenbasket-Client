@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
@@ -41,6 +41,11 @@ import {
   type PaymentProvider,
   type ProductSummary,
 } from "@/lib/cart-checkout";
+import {
+  createSandboxPaymentFlow,
+  saveSandboxPaymentFlow,
+} from "@/lib/payment-flow";
+import { initiateSandboxPayment } from "@/lib/payment-api";
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -59,6 +64,7 @@ export default function CheckoutPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const submissionStarted = useRef(false);
 
   const loadCheckoutData = useCallback(async () => {
     setIsLoading(true);
@@ -142,13 +148,16 @@ export default function CheckoutPage() {
     !isSubmitting;
 
   const handlePlaceOrder = async () => {
+    if (submissionStarted.current) return;
     if (!selectedAddressId) {
       setSubmitError("Please select a delivery address before placing order.");
       return;
     }
 
+    submissionStarted.current = true;
     setIsSubmitting(true);
     setSubmitError(null);
+    let orderIds: string[] = [];
     try {
       // Never send prices, discounts, tax, or totals — backend is authoritative.
       const result = await api.post<
@@ -159,7 +168,7 @@ export default function CheckoutPage() {
         addressId: selectedAddressId,
       });
 
-      const orderIds = (result.orders ?? [])
+      orderIds = (result.orders ?? [])
         .map((order) => order._id)
         .filter((id): id is string => Boolean(id));
 
@@ -167,16 +176,41 @@ export default function CheckoutPage() {
         throw new Error("Order was placed but no order ID was returned.");
       }
 
-      router.push(
-        `/checkout/success?orderIds=${encodeURIComponent(orderIds.join(","))}`,
-      );
+      if (paymentProvider === "cod") {
+        router.push(
+          `/checkout/success?orderIds=${encodeURIComponent(orderIds.join(","))}`,
+        );
+        return;
+      }
+
+      const flow = createSandboxPaymentFlow(orderIds);
+      saveSandboxPaymentFlow(window.sessionStorage, flow);
+      try {
+        const initiation = await initiateSandboxPayment(flow.activeOrderId);
+        saveSandboxPaymentFlow(window.sessionStorage, {
+          ...flow,
+          transactionId: initiation.transactionId,
+        });
+        window.location.assign(initiation.checkoutUrl);
+      } catch {
+        router.push(
+          `/checkout/payment/failure?orderId=${encodeURIComponent(flow.activeOrderId)}&reason=initiation`,
+        );
+      }
     } catch (err) {
+      if (orderIds.length > 0 && paymentProvider === "sslcommerz") {
+        router.push(
+          `/checkout/payment/failure?orderId=${encodeURIComponent(orderIds[0]!)}&reason=initiation`,
+        );
+        return;
+      }
       setSubmitError(
         getApiErrorMessage(
           err,
           "Could not place your order. Please verify your cart and try again.",
         ),
       );
+      submissionStarted.current = false;
       setIsSubmitting(false);
     }
   };
@@ -289,7 +323,9 @@ export default function CheckoutPage() {
                         address in your account before placing an order.
                       </p>
                       <Button variant="outline" size="sm" asChild>
-                        <Link href="/account/addresses">Add Delivery Address</Link>
+                        <Link href="/account/addresses">
+                          Add Delivery Address
+                        </Link>
                       </Button>
                     </div>
                   ) : (
@@ -349,6 +385,7 @@ export default function CheckoutPage() {
                 <CardContent className="space-y-3">
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setPaymentProvider("cod")}
                     className={`w-full text-left rounded-lg border p-4 flex items-start gap-3 transition-colors ${
                       paymentProvider === "cod"
@@ -374,6 +411,7 @@ export default function CheckoutPage() {
 
                   <button
                     type="button"
+                    disabled={isSubmitting}
                     onClick={() => setPaymentProvider("sslcommerz")}
                     className={`w-full text-left rounded-lg border p-4 flex items-start gap-3 transition-colors ${
                       paymentProvider === "sslcommerz"
@@ -390,9 +428,8 @@ export default function CheckoutPage() {
                         <Badge variant="secondary">Sandbox / Test Mode</Badge>
                       </div>
                       <p className="text-xs text-gray-600 mt-1">
-                        Online payment option in Sandbox/Test Mode. No live
-                        payment is initiated or charged — your order will be
-                        recorded with a pending sandbox payment status.
+                        Online payment option in Sandbox/Test Mode only. Live
+                        payments are not supported.
                       </p>
                     </div>
                   </button>
@@ -534,7 +571,9 @@ export default function CheckoutPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="animate-spin" />
-                      Placing Order...
+                      {paymentProvider === "sslcommerz"
+                        ? "Starting Sandbox Payment..."
+                        : "Placing Order..."}
                     </>
                   ) : paymentProvider === "sslcommerz" ? (
                     "Place Order (Sandbox / Test Mode)"

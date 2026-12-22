@@ -8,6 +8,7 @@ import {
   Clock3,
   Package,
   RefreshCw,
+  Sparkles,
   ShoppingBag,
   ShoppingCart,
   UserRound,
@@ -482,7 +483,13 @@ export default function CustomerDashboardPage() {
         >
           Quick links
         </h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <QuickLink
+            href="/ai-assistant"
+            label="AI grocery assistant"
+            description="Get grocery and meal-planning help"
+            icon={Sparkles}
+          />
           <QuickLink
             href="/cart"
             label="Shopping cart"
