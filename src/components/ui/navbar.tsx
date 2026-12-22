@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Menu } from "lucide-react";
+import { Menu, ShoppingCart } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -42,6 +42,13 @@ export function Navbar() {
           className="text-gray-600 hover:text-green-600 transition-colors"
         >
           Shop
+        </a>
+        <a
+          href="/cart"
+          className="inline-flex items-center gap-1.5 text-gray-600 hover:text-green-600 transition-colors"
+        >
+          <ShoppingCart className="h-4 w-4" />
+          Cart
         </a>
 
         {isAuthenticated ? (
@@ -102,6 +109,13 @@ export function Navbar() {
           </SheetHeader>
 
           <SheetFooter className="pt-4 justify-end space-x-2">
+            <a
+              href="/cart"
+              className="inline-flex items-center gap-1.5 py-2 px-4 text-gray-700 hover:bg-gray-100 rounded"
+            >
+              <ShoppingCart className="h-4 w-4" />
+              Cart
+            </a>
             {isAuthenticated ? (
               <>
                 <button
