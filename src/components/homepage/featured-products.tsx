@@ -7,29 +7,20 @@ import { motion, useReducedMotion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isHttpImageUrl } from "@/lib/image-url"
+import {
+  parseHomepageProducts,
+  type HomepageProduct,
+} from "@/lib/homepage-products"
 
 const CURRENCY = "$" // Confirm the currency symbol for this store.
 const API_URL = process.env.NEXT_PUBLIC_API_URL
-
-interface Product {
-  id: string
-  name: string
-  slug: string
-  price: number
-  comparePrice?: number
-  discountPrice?: number
-  stock: number
-  images: string[]
-  isFeatured: boolean
-  unit: string
-}
 
 function formatPrice(amount: number) {
   return `${CURRENCY}${amount.toFixed(2)}`
 }
 
 // Returns the price to charge, plus the original price if the item is on sale.
-function getPrices(p: Product): { current: number; original?: number } {
+function getPrices(p: HomepageProduct): { current: number; original?: number } {
   if (
     p.discountPrice !== undefined &&
     p.comparePrice !== undefined &&
@@ -43,7 +34,7 @@ function getPrices(p: Product): { current: number; original?: number } {
 export function FeaturedProducts() {
   const router = useRouter()
   const reducedMotion = useReducedMotion()
-  const [products, setProducts] = React.useState<Product[]>([])
+  const [products, setProducts] = React.useState<HomepageProduct[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
   const [hasError, setHasError] = React.useState(false)
   const [attempt, setAttempt] = React.useState(0)
@@ -51,6 +42,7 @@ export function FeaturedProducts() {
   React.useEffect(() => {
     if (!API_URL) {
       console.error("NEXT_PUBLIC_API_URL is not set")
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setHasError(true)
       setIsLoading(false)
       return
@@ -60,26 +52,33 @@ export function FeaturedProducts() {
     setIsLoading(true)
     setHasError(false)
 
-    fetch(`${API_URL}/api/products`, {
-      cache: "no-store",
-      signal: controller.signal,
-    })
-      .then((res) => {
+    async function fetchProducts() {
+      try {
+        const res = await fetch(`${API_URL}/api/products`, {
+          cache: "no-store",
+          signal: controller.signal,
+        })
         if (!res.ok) throw new Error(`Products fetch failed: ${res.status}`)
-        return res.json() as Promise<{ data?: Product[] }>
-      })
-      .then((body) => {
-        setProducts((body.data ?? []).filter((p) => p.isFeatured))
-      })
-      .catch((err) => {
+
+        const body: unknown = await res.json()
+        const list = parseHomepageProducts(body)
+        if (!list) {
+          throw new Error(
+            "Unexpected products response shape. Expected a products list in the API data.",
+          )
+        }
+
+        setProducts(list.filter((p) => p.isFeatured))
+      } catch (err) {
         if (controller.signal.aborted) return
         console.error("Failed to fetch featured products:", err)
         setHasError(true)
-      })
-      .finally(() => {
+      } finally {
         if (!controller.signal.aborted) setIsLoading(false)
-      })
+      }
+    }
 
+    fetchProducts()
     return () => controller.abort()
   }, [attempt])
 
@@ -136,7 +135,7 @@ export function FeaturedProducts() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
           {products.map((product, index) => {
-            const imageUrl = product.images.find(isHttpImageUrl)
+            const imageUrl = product.images?.find(isHttpImageUrl)
             const { current, original } = getPrices(product)
             const outOfStock = product.stock <= 0
 
@@ -170,7 +169,9 @@ export function FeaturedProducts() {
                     {product.name}
                   </h3>
 
-                  <p className="text-sm text-gray-500 line-clamp-1">{product.unit}</p>
+                  {product.unit && (
+                    <p className="text-sm text-gray-500 line-clamp-1">{product.unit}</p>
+                  )}
 
                   <div className="mt-3 flex items-baseline gap-2">
                     <span className="text-lg font-bold text-green-600">

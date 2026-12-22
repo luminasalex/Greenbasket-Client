@@ -1,12 +1,14 @@
 "use client"
 
 import * as React from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Card } from "@/components/ui/card"
+import Link from "next/link"
 import Image from "next/image"
-import { Badge } from "@/components/ui/badge"
+import { motion, useReducedMotion } from "framer-motion"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
-import { useEffect } from "react"
+
+const API_URL = process.env.NEXT_PUBLIC_API_URL
 
 interface Category {
   id: string
@@ -16,144 +18,144 @@ interface Category {
   productCount: number
 }
 
-interface CategoriesSectionState {
-  categories: Category[]
-  isLoading: boolean
-}
-
 /**
- * Categories Section — displays product categories with links to shop pages.
- *
- * Features:
- * - Category cards with images and product counts
- * - Framer Motion card entrance animation
- * - Hover lift interaction on cards
- * - Links to category-specific shop pages
- * - Skeleton loading state
- * - Empty state when no categories available
- * - Responsive grid (3 columns desktop, 2 tablet, 1 mobile)
- * - Accessible with proper link text and aria labels
- * - Prefers-reduced-motion support
+ * Categories section: a responsive grid of category cards linking to shop pages.
  */
 export function CategoriesSection() {
+  const reducedMotion = useReducedMotion()
   const [categories, setCategories] = React.useState<Category[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
+  const [hasError, setHasError] = React.useState(false)
+  const [attempt, setAttempt] = React.useState(0)
 
-  // Check for prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReducedMotion(mq.matches)
-    const listener = () => setReducedMotion(mq.matches)
-    mq.addEventListener("change", listener)
-    return () => mq.removeEventListener("change", listener)
-  }, [])
-
-  // Fetch categories from backend
-  useEffect(() => {
-    async function fetchCategories() {
-      try {
-        setIsLoading(true)
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/categories`,
-          {
-            cache: "no-store",
-          },
-        )
-
-        if (!res.ok) {
-          throw new Error(`Categories fetch failed: ${res.status}`)
-        }
-
-        const data = await res.json()
-        setCategories(data.data ?? [])
-        setIsLoading(false)
-      } catch (err) {
-        console.error("Failed to fetch categories:", err)
-        setIsLoading(false)
-      }
+  React.useEffect(() => {
+    if (!API_URL) {
+      console.error("NEXT_PUBLIC_API_URL is not set")
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setHasError(true)
+      setIsLoading(false)
+      return
     }
 
-    fetchCategories()
-  }, [])
+    const controller = new AbortController()
+    setIsLoading(true)
+    setHasError(false)
 
-  // Determine animation duration based on reduced motion
-  const baseDuration = reducedMotion ? 0 : 0.5
+    fetch(`${API_URL}/api/categories`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Categories fetch failed: ${res.status}`)
+        return res.json() as Promise<{ data?: Category[] }>
+      })
+      .then((body) => {
+        setCategories(body.data ?? [])
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return
+        console.error("Failed to fetch categories:", err)
+        setHasError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false)
+      })
+
+    return () => controller.abort()
+  }, [attempt])
+
+  const heading = (
+    <h2 className="text-3xl font-bold text-green-600 mb-8">Categories</h2>
+  )
 
   if (isLoading) {
     return (
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 py-12">
-            <div className="h-48 rounded-md bg-gray-100 w-full" />
-            <div className="h-48 rounded-md bg-gray-100 w-full" />
-            <div className="h-48 rounded-md bg-gray-100 w-full" />
+          {heading}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-64 rounded-2xl" />
+            <Skeleton className="h-64 rounded-2xl" />
           </div>
         </div>
       </section>
     )
   }
 
-  if (categories.length === 0) {
+  if (hasError) {
     return (
-      <section className="py-12 text-center bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-xl font-semibold mb-4">Categories</h3>
-          <p className="text-gray-600 mb-6">No categories available right now.</p>
+      <section className="py-12 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          {heading}
+          <p className="text-gray-600 mb-6">Unable to load categories right now.</p>
+          <Button onClick={() => setAttempt((n) => n + 1)} variant="outline">
+            Retry
+          </Button>
         </div>
       </section>
     )
   }
 
+  if (categories.length === 0) {
+    return null
+  }
+
   return (
     <section className="py-12 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">Categories</h2>
+        {heading}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {categories.map((category) => (
-            <AnimatePresence mode="sync">
+          {categories.map((category, index) => {
+            const img = category.image
+            const count = category.productCount
+
+            return (
               <motion.div
-                animate={{
-                  opacity: 1,
-                  transition: {
-                    duration: baseDuration,
-                  },
+                key={category.id}
+                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.4,
+                  delay: reducedMotion ? 0 : index * 0.06,
                 }}
-                className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
+                whileHover={reducedMotion ? undefined : { y: -4 }}
+                className="rounded-2xl bg-white shadow-sm hover:shadow-lg transition-shadow overflow-hidden"
               >
-                {isHttpImageUrl(category.image) ? (
-                  <Image
-                    src={category.image}
-                    alt={category.name}
-                    width={400}
-                    height={250}
-                    unoptimized
-                    className="aspect-square w-full h-48 object-cover rounded-t-md"
-                  />
-                ) : (
-                  <div
-                    className="h-48 rounded-t-md bg-gray-100 flex items-center justify-center text-gray-400"
-                  />
-                )}
+                <Link
+                  href={`/shop/${category.slug}`}
+                  className="flex h-full flex-col rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
+                >
+                  {img && isHttpImageUrl(img) ? (
+                    <Image
+                      src={img}
+                      alt={category.name}
+                      width={400}
+                      height={250}
+                      unoptimized
+                      className="h-48 w-full object-cover"
+                    />
+                  ) : (
+                    <div className="h-48 w-full bg-gray-100" />
+                  )}
 
-                <div className="p-4 flex-1">
-                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
-                    {category.name}
-                  </h3>
+                  <div className="flex flex-1 flex-col p-4">
+                    <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-2">
+                      {category.name}
+                    </h3>
 
-                  <div className="mt-2 flex items-baseline justify-between">
-                    <span className="text-sm text-gray-500">
-                      {category.productCount}{" "}
-                      {category.productCount === 1 ? "product" : "products"}
-                    </span>
-
-                    <Badge variant="outline">Shop</Badge>
+                    <div className="mt-auto flex items-baseline justify-between">
+                      <span className="text-sm text-gray-500">
+                        {count} {count === 1 ? "product" : "products"}
+                      </span>
+                      <span className="text-sm font-medium text-green-600">Shop →</span>
+                    </div>
                   </div>
-                </div>
+                </Link>
               </motion.div>
-            </AnimatePresence>
-          ))}
+            )
+          })}
         </div>
       </div>
     </section>

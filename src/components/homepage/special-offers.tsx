@@ -1,27 +1,24 @@
 "use client"
 
 import * as React from "react"
-import { motion, useReducedMotion } from "framer-motion"
+import Link from "next/link"
 import Image from "next/image"
+import { motion, useReducedMotion } from "framer-motion"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
+import {
+  parseHomepageProducts,
+  type HomepageProduct,
+} from "@/lib/homepage-products"
 
 const CURRENCY = "$" // Confirm the currency symbol for this store.
-
-interface Product {
-  id: string
-  name: string
-  price: number
-  comparePrice?: number
-  discountPrice?: number
-  images?: string[]
-}
+const API_URL = process.env.NEXT_PUBLIC_API_URL
 
 interface Offer {
   id: string
   title: string
   description: string
   discount: number
-  expires?: string
+  href: string
   image?: ImageUrl
 }
 
@@ -31,24 +28,37 @@ export function SpecialOffers() {
   const reducedMotion = useReducedMotion()
 
   React.useEffect(() => {
+    if (!API_URL) {
+      console.error("NEXT_PUBLIC_API_URL is not set")
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setIsLoading(false)
+      return
+    }
+
     const controller = new AbortController()
 
     async function fetchOffers() {
       try {
-        const res = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
-          { signal: controller.signal },
-        )
-        if (!res.ok) {
-          throw new Error(`Offers fetch failed: ${res.status}`)
+        const res = await fetch(`${API_URL}/api/products`, {
+          cache: "no-store",
+          signal: controller.signal,
+        })
+        if (!res.ok) throw new Error(`Offers fetch failed: ${res.status}`)
+
+        const body: unknown = await res.json()
+        const products = parseHomepageProducts(body)
+        if (!products) {
+          console.error(
+            "Unexpected products response shape. Expected a products list in the API data.",
+            body,
+          )
+          return
         }
 
-        const data: { data?: Product[] } = await res.json()
-
         // Only show products with a real discount.
-        const discounted: Offer[] = (data.data ?? [])
+        const discounted: Offer[] = products
           .filter(
-            (p): p is Product & { comparePrice: number; discountPrice: number } =>
+            (p): p is HomepageProduct & { comparePrice: number; discountPrice: number } =>
               p.comparePrice !== undefined &&
               p.discountPrice !== undefined &&
               p.discountPrice < p.comparePrice,
@@ -59,8 +69,9 @@ export function SpecialOffers() {
             return {
               id: p.id,
               title: p.name,
-              description: `Save ${CURRENCY}${savings}`,
-              discount: Math.round((savings / p.comparePrice) * 100),
+              description: `Save ${CURRENCY}${savings.toFixed(2)}`,
+              discount: Math.max(1, Math.round((savings / p.comparePrice) * 100)),
+              href: `/products/${p.slug}`,
               image: p.images?.find(isHttpImageUrl),
             }
           })
@@ -116,38 +127,39 @@ export function SpecialOffers() {
               whileHover={reducedMotion ? undefined : { y: -4 }}
               className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
             >
-              {offer.image ? (
-                <Image
-                  src={offer.image}
-                  alt={offer.title}
-                  width={400}
-                  height={200}
-                  unoptimized
-                  className="w-full h-48 object-cover"
-                />
-              ) : (
-                <div className="h-48 bg-gray-100" />
-              )}
+              <Link
+                href={offer.href}
+                className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
+              >
+                {offer.image ? (
+                  <Image
+                    src={offer.image}
+                    alt={offer.title}
+                    width={400}
+                    height={200}
+                    unoptimized
+                    className="w-full h-48 object-cover"
+                  />
+                ) : (
+                  <div className="h-48 bg-gray-100" />
+                )}
 
-              <div className="p-4">
-                <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
-                  {offer.title}
-                </h3>
+                <div className="flex flex-1 flex-col p-4">
+                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
+                    {offer.title}
+                  </h3>
 
-                <p className="text-xs text-gray-500 line-clamp-1 mb-2">
-                  {offer.description}
-                </p>
+                  <p className="text-xs text-gray-500 line-clamp-1 mb-2">
+                    {offer.description}
+                  </p>
 
-                <div className="mt-3 flex items-baseline justify-between">
-                  <span className="text-lg font-bold text-green-600">
-                    -{offer.discount}% Off
-                  </span>
-
-                  {offer.expires && (
-                    <span className="text-xs text-gray-500">{offer.expires}</span>
-                  )}
+                  <div className="mt-auto pt-3 flex items-baseline justify-between">
+                    <span className="text-lg font-bold text-green-600">
+                      -{offer.discount}% Off
+                    </span>
+                  </div>
                 </div>
-              </div>
+              </Link>
             </motion.div>
           ))}
         </div>
