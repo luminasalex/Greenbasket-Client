@@ -9,7 +9,6 @@ import {
   RefreshCw,
   ShoppingCart,
   Store,
-  Users,
 } from "lucide-react";
 import {
   Card,
@@ -88,10 +87,12 @@ function StatCard({
       <CardContent className="flex items-start justify-between gap-4 p-5">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-600">{label}</p>
-          <p className="mt-2 text-2xl font-semibold text-slate-950">{value}</p>
+          <p className="mt-2 break-words text-xl font-semibold tabular-nums text-slate-950 sm:text-2xl">
+            {value}
+          </p>
           <p className="mt-1 text-xs text-slate-500">{detail}</p>
         </div>
-        <span className="rounded-lg bg-emerald-50 p-3 text-emerald-700">
+        <span className="shrink-0 rounded-lg bg-emerald-50 p-3 text-emerald-700">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </CardContent>
@@ -101,7 +102,8 @@ function StatCard({
 
 function LoadingCards() {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status">
+      <span className="sr-only">Loading platform statistics...</span>
       {Array.from({ length: 4 }, (_, index) => (
         <Card key={index}>
           <CardContent className="space-y-3 p-5">
@@ -124,6 +126,8 @@ function TablePagination({
   totalPages: number;
   onPageChange: (page: number) => void;
 }) {
+  if (totalPages <= 1) return null;
+
   return (
     <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
       <p className="text-sm text-slate-600" aria-live="polite">
@@ -155,7 +159,10 @@ function TablePagination({
 
 function EmptyTable({ message }: { message: string }) {
   return (
-    <div className="px-4 py-10 text-center text-sm text-slate-500">
+    <div
+      role="status"
+      className="px-4 py-10 text-center text-sm text-slate-500"
+    >
       {message}
     </div>
   );
@@ -198,8 +205,19 @@ function UserSummaryTable({
 
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left text-sm">
+      <div
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        role="region"
+        aria-label="User role and status summary table"
+        tabIndex={0}
+      >
+        <table
+          className="w-full min-w-[36rem] text-left text-sm"
+          aria-describedby="user-summary-note"
+        >
+          <caption className="sr-only">
+            Profile counts grouped by role, account status, and approval status
+          </caption>
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">
@@ -236,8 +254,10 @@ function UserSummaryTable({
         onPageChange={onPageChange}
       />
       <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-        This authorized API returns role and status totals, not individual user
-        records.
+        <span id="user-summary-note">
+          This authorized API returns role and status totals, not individual
+          user records.
+        </span>
       </p>
     </>
   );
@@ -252,7 +272,7 @@ function PaymentSummaryTable({
   page: number;
   onPageChange: (page: number) => void;
 }) {
-  if (state.status === "loading") return <TableLoading columns={3} />;
+  if (state.status === "loading") return <TableLoading columns={4} />;
   if (state.status === "error")
     return <ResourceError message={state.message} />;
 
@@ -265,8 +285,19 @@ function PaymentSummaryTable({
 
   return (
     <>
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[36rem] text-left text-sm">
+      <div
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        role="region"
+        aria-label="Payment summary table"
+        tabIndex={0}
+      >
+        <table
+          className="w-full min-w-[36rem] text-left text-sm"
+          aria-describedby="payment-summary-note"
+        >
+          <caption className="sr-only">
+            Payment transaction totals grouped by status and provider
+          </caption>
           <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
             <tr>
               <th scope="col" className="px-4 py-3 font-medium">
@@ -309,8 +340,10 @@ function PaymentSummaryTable({
         onPageChange={onPageChange}
       />
       <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-        These are status/provider aggregates. Individual transaction records are
-        not exposed by the admin dashboard API.
+        <span id="payment-summary-note">
+          These are status/provider aggregates. Individual transaction records
+          are not exposed by the admin dashboard API.
+        </span>
       </p>
     </>
   );
@@ -346,13 +379,12 @@ function AdminProfile({
 }) {
   if (state.status === "loading") {
     return (
-      <Card>
-        <CardContent className="space-y-3 p-5">
-          <Skeleton className="h-5 w-32" />
-          <Skeleton className="h-4 w-48" />
-          <Skeleton className="h-4 w-36" />
-        </CardContent>
-      </Card>
+      <div className="space-y-3 px-6 pb-6" role="status">
+        <span className="sr-only">Loading admin profile...</span>
+        <Skeleton className="h-5 w-32" />
+        <Skeleton className="h-4 w-48" />
+        <Skeleton className="h-4 w-36" />
+      </div>
     );
   }
   if (state.status === "error")
@@ -367,27 +399,25 @@ function AdminProfile({
   ] as const;
 
   return (
-    <Card>
-      <CardContent className="p-5">
-        <dl className="divide-y divide-slate-100">
-          {rows.map(([label, value]) => (
-            <div
-              key={label}
-              className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-            >
-              <dt className="text-sm text-slate-500">{label}</dt>
-              <dd className="break-all text-sm font-medium text-slate-900">
-                {value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
-          The authenticated dashboard identity endpoint does not include profile
-          name or email.
-        </p>
-      </CardContent>
-    </Card>
+    <div className="px-6 pb-6">
+      <dl className="divide-y divide-slate-100">
+        {rows.map(([label, value]) => (
+          <div
+            key={label}
+            className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+          >
+            <dt className="text-sm text-slate-500">{label}</dt>
+            <dd className="break-all text-sm font-medium text-slate-900">
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
+        The authenticated dashboard identity endpoint does not include profile
+        name or email.
+      </p>
+    </div>
   );
 }
 
@@ -480,10 +510,13 @@ export default function AdminDashboardPage() {
         </p>
       </header>
 
-      <section aria-label="Platform statistics">
+      <section aria-labelledby="platform-statistics-heading">
         <div className="mb-4 flex items-center gap-2">
           <Boxes className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2
+            id="platform-statistics-heading"
+            className="text-lg font-semibold text-slate-900"
+          >
             Platform statistics
           </h2>
         </div>

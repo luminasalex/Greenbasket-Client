@@ -13,7 +13,6 @@ import {
   Package,
   ShoppingBag,
   UserRound,
-  X,
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
@@ -24,6 +23,14 @@ import {
 } from "@/lib/dashboard-routing";
 import { getApiErrorMessage } from "@/lib/cart-checkout";
 import { authClient } from "@/lib/auth";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 
 interface DashboardLayoutProps {
   children: React.ReactNode;
@@ -109,7 +116,10 @@ function DashboardProblem({
 }) {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
-      <section className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section
+        role="alert"
+        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+      >
         <AlertCircle className="h-6 w-6 text-amber-600" aria-hidden="true" />
         <h1 className="mt-4 text-xl font-semibold text-slate-900">{title}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
@@ -230,97 +240,84 @@ function DashboardShell({
       </aside>
 
       <div className="lg:pl-64">
-        <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
+        <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+            <div className="flex items-center gap-3">
+              <SheetTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Open dashboard navigation"
+                  className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                >
+                  <Menu className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </SheetTrigger>
+              <Link
+                href="/"
+                className="text-lg font-bold text-emerald-700 lg:hidden"
+              >
+                GreenBasket
+              </Link>
+              <span className="hidden text-sm font-medium text-slate-600 lg:inline">
+                {ROLE_LABELS[access]} workspace
+              </span>
+            </div>
             <button
               type="button"
-              onClick={() => setMobileMenuOpen(true)}
-              aria-label="Open dashboard navigation"
-              aria-expanded={mobileMenuOpen}
-              className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+              onClick={signOut}
+              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
             >
-              <Menu className="h-5 w-5" aria-hidden="true" />
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only sm:not-sr-only">Sign out</span>
             </button>
-            <Link
-              href="/"
-              className="text-lg font-bold text-emerald-700 lg:hidden"
+          </header>
+
+          {signOutError && (
+            <p
+              role="alert"
+              className="mx-4 mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-6 lg:mx-8"
             >
-              GreenBasket
-            </Link>
-            <span className="hidden text-sm font-medium text-slate-600 lg:inline">
-              {ROLE_LABELS[access]} workspace
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={signOut}
-            className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
-          >
-            <LogOut className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only sm:not-sr-only">Sign out</span>
-          </button>
-        </header>
+              {signOutError}
+            </p>
+          )}
 
-        {signOutError && (
-          <p className="mx-4 mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-6 lg:mx-8">
-            {signOutError}
-          </p>
-        )}
-
-        {mobileMenuOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden">
-            <button
-              type="button"
-              aria-label="Close dashboard navigation"
-              onClick={() => setMobileMenuOpen(false)}
-              className="absolute inset-0 bg-slate-950/40"
-            />
-            <aside className="relative flex h-full w-72 max-w-[85vw] flex-col bg-white shadow-xl">
-              <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5">
-                <div>
-                  <Link
-                    href="/"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="text-xl font-bold text-emerald-700"
-                  >
-                    GreenBasket
-                  </Link>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {ROLE_LABELS[access]} workspace
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  aria-label="Close dashboard navigation"
+          <SheetContent side="left" className="w-72 max-w-[85vw] p-0 lg:hidden">
+            <SheetHeader className="border-b border-slate-100 px-5 py-5 pr-14 text-left">
+              <SheetTitle asChild>
+                <Link
+                  href="/"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="rounded-md p-2 text-slate-600 hover:bg-slate-100"
+                  className="text-xl font-bold text-emerald-700"
                 >
-                  <X className="h-5 w-5" aria-hidden="true" />
-                </button>
-              </div>
-              <div className="flex-1 px-4 py-5">
-                <DashboardNavigation
-                  access={access}
-                  pathname={pathname}
-                  onNavigate={() => setMobileMenuOpen(false)}
-                />
-              </div>
-              <div className="border-t border-slate-100 p-4">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMobileMenuOpen(false);
-                    void signOut();
-                  }}
-                  className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Sign out
-                </button>
-              </div>
-            </aside>
-          </div>
-        )}
+                  GreenBasket
+                </Link>
+              </SheetTitle>
+              <SheetDescription>
+                {ROLE_LABELS[access]} dashboard navigation
+              </SheetDescription>
+            </SheetHeader>
+            <div className="flex-1 overflow-y-auto px-4 py-5">
+              <DashboardNavigation
+                access={access}
+                pathname={pathname}
+                onNavigate={() => setMobileMenuOpen(false)}
+              />
+            </div>
+            <div className="border-t border-slate-100 p-4">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  void signOut();
+                }}
+                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                Sign out
+              </button>
+            </div>
+          </SheetContent>
+        </Sheet>
 
         <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
           {children}
