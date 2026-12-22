@@ -1,3 +1,26 @@
+async function getHttpError(response: Response): Promise<Error> {
+  const fallback = `API request failed [${response.status}]: ${response.statusText}`;
+
+  if (response.headers.get("content-type")?.includes("application/json")) {
+    try {
+      const payload: unknown = await response.json();
+      if (
+        typeof payload === "object" &&
+        payload !== null &&
+        "error" in payload &&
+        typeof payload.error === "string" &&
+        payload.error.trim()
+      ) {
+        return new Error(`API error [${response.status}]: ${payload.error}`);
+      }
+    } catch {
+      return new Error(fallback);
+    }
+  }
+
+  return new Error(fallback);
+}
+
 /**
  * Typed API fetch wrapper for GreenBasket frontend.
  *
@@ -47,9 +70,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw new Error(
-        `API request failed [${response.status}]: ${response.statusText}`,
-      )
+      throw await getHttpError(response)
     }
 
     const json = await response.json()
@@ -76,9 +97,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw new Error(
-        `API request failed [${response.status}]: ${response.statusText}`,
-      )
+      throw await getHttpError(response)
     }
 
     const json = await response.json()
@@ -105,9 +124,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw new Error(
-        `API request failed [${response.status}]: ${response.statusText}`,
-      )
+      throw await getHttpError(response)
     }
 
     const json = await response.json()
@@ -134,9 +151,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw new Error(
-        `API request failed [${response.status}]: ${response.statusText}`,
-      )
+      throw await getHttpError(response)
     }
 
     const json = await response.json()
@@ -158,9 +173,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw new Error(
-        `API request failed [${response.status}]: ${response.statusText}`,
-      )
+      throw await getHttpError(response)
     }
 
     const json = await response.json()
@@ -184,9 +197,7 @@ export const api = {
     const response = await fetch(url.toString(), options)
 
     if (!response.ok) {
-      throw new Error(
-        `API request failed [${response.status}]: ${response.statusText}`,
-      )
+      throw await getHttpError(response)
     }
 
     return response.json()

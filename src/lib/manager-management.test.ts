@@ -7,6 +7,7 @@ import {
   buildManagerOrdersUrl,
   buildManagerProductPayload,
   buildManagerProductsUrl,
+  managerCategoryCatalogSchema,
   managerCategoryOptionsSchema,
   managerOrderRecordSchema,
   managerOrderProgress,
@@ -138,9 +139,15 @@ test("validates product API records and builds create/edit payloads safely", () 
 test("validates store category options for the product selector", () => {
   assert.deepEqual(
     managerCategoryOptionsSchema.parse([
-      { _id: "a".repeat(24), name: "Produce" },
+      { _id: "a".repeat(24), name: "Produce", slug: "produce" },
     ]),
-    [{ _id: "a".repeat(24), name: "Produce" }],
+    [{ _id: "a".repeat(24), name: "Produce", slug: "produce" }],
+  );
+  assert.deepEqual(
+    managerCategoryCatalogSchema.parse([
+      { slug: "fresh-produce", name: "Fresh Produce" },
+    ]),
+    [{ slug: "fresh-produce", name: "Fresh Produce" }],
   );
   assert.equal(
     managerCategoryOptionsSchema.safeParse([

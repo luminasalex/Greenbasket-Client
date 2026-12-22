@@ -29,6 +29,7 @@ import {
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/use-toast";
 import { api } from "@/lib/api";
 import { formatCurrency, getApiErrorMessage } from "@/lib/cart-checkout";
 import {
@@ -42,6 +43,8 @@ import {
   managerOrderProgress,
   managerOrderRecordSchema,
   managerOrdersPageSchema,
+  managerCategoryCatalogSchema,
+  managerCategoryOptionSchema,
   managerCategoryOptionsSchema,
   managerProductFormSchema,
   managerProductFiltersSchema,
@@ -52,6 +55,7 @@ import {
   MANAGER_ORDER_FLOW,
   type ManagerOrderFilters,
   type ManagerOrderRecord,
+  type ManagerCategoryCatalogOption,
   type ManagerCategoryOption,
   type ManagerProductFilters,
   type ManagerProductRecord,
@@ -238,21 +242,38 @@ function ProductEditor({
   const [requestError, setRequestError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [categoryState, setCategoryState] = useState<
-    ResourceState<ManagerCategoryOption[]>
+    ResourceState<{
+      categories: ManagerCategoryOption[];
+      catalog: ManagerCategoryCatalogOption[];
+    }>
   >({ status: "loading" });
   const [categoryAttempt, setCategoryAttempt] = useState(0);
+  const [categorySearch, setCategorySearch] = useState("");
+  const [addingCategorySlug, setAddingCategorySlug] = useState<string | null>(
+    null,
+  );
 
   useEffect(() => {
     let cancelled = false;
-    api
-      .get<unknown>("/api/manager/categories", { cache: "no-store" })
-      .then((response) => {
-        const result = managerCategoryOptionsSchema.safeParse(response);
-        if (!result.success) {
+    Promise.all([
+      api.get<unknown>("/api/manager/categories", { cache: "no-store" }),
+      api.get<unknown>("/api/manager/categories/catalog", {
+        cache: "no-store",
+      }),
+    ])
+      .then(([categoriesResponse, catalogResponse]) => {
+        const categories = managerCategoryOptionsSchema.safeParse(
+          categoriesResponse,
+        );
+        const catalog = managerCategoryCatalogSchema.safeParse(catalogResponse);
+        if (!categories.success || !catalog.success) {
           throw new Error("Unexpected categories response from the server.");
         }
         if (!cancelled) {
-          setCategoryState({ status: "success", data: result.data });
+          setCategoryState({
+            status: "success",
+            data: { categories: categories.data, catalog: catalog.data },
+          });
         }
       })
       .catch((error: unknown) => {
@@ -312,6 +333,70 @@ function ProductEditor({
     key: K,
     value: (typeof values)[K],
   ) => setValues((current) => ({ ...current, [key]: value }));
+
+  const handleAddCommonCategory = async (
+    template: ManagerCategoryCatalogOption,
+  ) => {
+    if (addingCategorySlug !== null) return;
+    setAddingCategorySlug(template.slug);
+    try {
+      const response = await api.post<unknown, { slug: string }>(
+        "/api/manager/categories",
+        { slug: template.slug },
+      );
+      const result = managerCategoryOptionSchema.safeParse(response);
+      if (!result.success) {
+        throw new Error("Unexpected category response from the server.");
+      }
+
+      setCategoryState((current) =>
+        current.status === "success"
+          ? {
+              status: "success",
+              data: {
+                ...current.data,
+                categories: [
+                  ...current.data.categories.filter(
+                    (category) => category._id !== result.data._id,
+                  ),
+                  result.data,
+                ].sort((left, right) => left.name.localeCompare(right.name)),
+              },
+            }
+          : current,
+      );
+      updateValue("categoryId", result.data._id);
+      setCategorySearch("");
+      toast({
+        title: "Category added",
+        description: `${result.data.name} is ready to use for this product.`,
+      });
+    } catch (error) {
+      toast({
+        title: "Unable to add category",
+        description: getApiErrorMessage(
+          error,
+          "Please try again.",
+        ),
+        variant: "destructive",
+      });
+    } finally {
+      setAddingCategorySlug(null);
+    }
+  };
+
+  const categoryQuery = categorySearch.trim().toLowerCase();
+  const matchingCommonCategories =
+    categoryState.status === "success" && categoryQuery
+      ? categoryState.data.catalog.filter(
+          (category) =>
+            (category.name.toLowerCase().includes(categoryQuery) ||
+              category.slug.includes(categoryQuery)) &&
+            !categoryState.data.categories.some(
+              (storeCategory) => storeCategory.slug === category.slug,
+            ),
+        )
+      : [];
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
@@ -510,7 +595,7 @@ function ProductEditor({
                 {product &&
                   values.categoryId &&
                   categoryState.status === "success" &&
-                  !categoryState.data.some(
+                  !categoryState.data.categories.some(
                     (category) => category._id === values.categoryId,
                   ) && (
                     <option value={values.categoryId}>
@@ -518,7 +603,7 @@ function ProductEditor({
                     </option>
                   )}
                 {categoryState.status === "success" &&
-                  categoryState.data.map((category) => (
+                    categoryState.data.categories.map((category) => (
                     <option key={category._id} value={category._id}>
                       {category.name}
                     </option>
@@ -531,7 +616,7 @@ function ProductEditor({
                 {categoryState.status === "loading"
                   ? "Loading store categories..."
                   : categoryState.status === "success" &&
-                      categoryState.data.length === 0
+                      categoryState.data.categories.length === 0
                     ? "No active categories are available for this store."
                     : "Choose a category assigned to your store, or leave as no category."}
               </span>
@@ -541,6 +626,60 @@ function ProductEditor({
                 </span>
               )}
             </label>
+            <label className="space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
+              Search common categories to add
+              <Input
+                value={categorySearch}
+                disabled={
+                  categoryState.status !== "success" ||
+                  addingCategorySlug !== null
+                }
+                placeholder="Search e.g. Fresh Produce"
+                onChange={(event) =>
+                  setCategorySearch(event.currentTarget.value)
+                }
+                aria-describedby="common-category-help"
+              />
+              <span
+                id="common-category-help"
+                className="block text-xs font-normal text-slate-500"
+              >
+                Choose a result to add that standard category to your store and
+                assign it to this product.
+              </span>
+            </label>
+            {categoryQuery && categoryState.status === "success" && (
+              <div
+                className="sm:col-span-2"
+                aria-live="polite"
+                aria-label="Common category search results"
+              >
+                {matchingCommonCategories.length > 0 ? (
+                  <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
+                    {matchingCommonCategories.map((category) => (
+                      <li key={category.slug}>
+                        <button
+                          type="button"
+                          className="w-full rounded px-3 py-2 text-left text-sm text-slate-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+                          disabled={addingCategorySlug !== null}
+                          onClick={() =>
+                            void handleAddCommonCategory(category)
+                          }
+                        >
+                          {addingCategorySlug === category.slug
+                            ? `Adding ${category.name}...`
+                            : `Add ${category.name}`}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-500">
+                    No new common categories match this search.
+                  </p>
+                )}
+              </div>
+            )}
             {categoryState.status === "error" && (
               <div className="sm:col-span-2">
                 <ErrorState
