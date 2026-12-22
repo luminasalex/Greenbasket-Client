@@ -54,11 +54,7 @@ import {
 import { isHttpImageUrl } from "@/lib/image-url";
 
 type Tool =
-  | "chat"
-  | "recommendations"
-  | "shopping-list"
-  | "meal-plan"
-  | "unit-guidance";
+  "chat" | "recommendations" | "shopping-list" | "meal-plan" | "unit-guidance";
 
 interface ToolOption {
   id: Tool;

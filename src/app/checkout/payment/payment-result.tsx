@@ -43,12 +43,7 @@ import {
 export type PaymentResultOutcome = "success" | "failure" | "cancelled";
 
 type ResultStatus =
-  | "loading"
-  | "paid"
-  | "pending"
-  | "failed"
-  | "error"
-  | "redirecting";
+  "loading" | "paid" | "pending" | "failed" | "error" | "redirecting";
 
 interface PaymentResultProps {
   outcome: PaymentResultOutcome;

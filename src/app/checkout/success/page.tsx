@@ -214,11 +214,11 @@ function OrderSuccessContent() {
         <Card key={order._id}>
           <CardHeader className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-lg">
-                Order #{order._id}
-              </CardTitle>
+              <CardTitle className="text-lg">Order #{order._id}</CardTitle>
               <div className="flex flex-wrap gap-2">
-                <Badge className="capitalize">{order.status.replaceAll("_", " ")}</Badge>
+                <Badge className="capitalize">
+                  {order.status.replaceAll("_", " ")}
+                </Badge>
                 <Badge variant="outline" className="capitalize">
                   Payment: {order.paymentStatus}
                 </Badge>
