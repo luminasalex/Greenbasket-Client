@@ -60,5 +60,24 @@ export async function searchCatalogForRecommendations(query: string) {
   const response = await api.get<unknown>(buildCatalogSearchPath(query), {
     cache: "no-store",
   });
-  return parseCatalogProducts(response);
+  const searchResults = parseCatalogProducts(response);
+  const activeProducts = await Promise.all(
+    searchResults.map(async (product) => {
+      try {
+        const detail = await api.get<unknown>(
+          `/api/products/${encodeURIComponent(product.slug)}`,
+          { cache: "no-store" },
+        );
+        return parseCatalogProducts({ products: [detail] })[0] ?? null;
+      } catch (error) {
+        if (error instanceof Error && /\[404\]/.test(error.message)) {
+          return null;
+        }
+        throw error;
+      }
+    }),
+  );
+  return activeProducts.filter(
+    (product): product is NonNullable<typeof product> => product !== null,
+  );
 }
