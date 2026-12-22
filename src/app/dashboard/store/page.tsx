@@ -526,8 +526,8 @@ function UnsupportedOperations() {
           <Badge variant="outline">Not integrated</Badge>
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Approved managers have authorized own-store order listing, detail,
-          and status APIs. This dashboard does not yet load orders or expose
+          Approved managers have authorized own-store order listing, detail, and
+          status APIs. This dashboard does not yet load orders or expose
           delivery status actions.
         </p>
       </div>

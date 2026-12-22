@@ -21,6 +21,8 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { formatCurrency, getApiErrorMessage } from "@/lib/cart-checkout";
+import { AdminAggregateCharts } from "./admin-charts";
+import { AdminManagement } from "./admin-management";
 import {
   buildPaymentSummaryRows,
   buildUserSummaryRows,
@@ -256,8 +258,7 @@ function UserSummaryTable({
       <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
         <span id="user-summary-note">
           This section shows role and status totals. Paginated user records and
-          manager approval or activation actions are available from separate
-          admin APIs but are not integrated here.
+          account actions are available below.
         </span>
       </p>
     </>
@@ -343,8 +344,7 @@ function PaymentSummaryTable({
       <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
         <span id="payment-summary-note">
           These are status/provider aggregates. Individual transaction records
-          are available from the separate admin payments API but are not
-          integrated here.
+          are available in the transaction list below.
         </span>
       </p>
     </>
@@ -367,9 +367,8 @@ function ApprovalAvailability({ state }: { state: ResourceState<UserCounts> }) {
         {pendingCount === 1 ? "" : "s"} awaiting approval
       </p>
       <p className="mt-1 text-sm leading-6 text-amber-900">
-        The admin API supports manager approval and rejection. This dashboard
-        currently shows the pending count only; approval controls are not
-        integrated.
+        Review pending managers and use the approval actions in the user list
+        below.
       </p>
     </div>
   );
@@ -557,6 +556,22 @@ export default function AdminDashboardPage() {
         )}
       </section>
 
+      {stats.status === "success" ? (
+        <AdminAggregateCharts stats={stats.data} />
+      ) : stats.status === "loading" ? (
+        <div className="grid gap-6 xl:grid-cols-2" role="status">
+          <span className="sr-only">Loading platform charts...</span>
+          <Skeleton className="h-80 rounded-lg" />
+          <Skeleton className="h-80 rounded-lg" />
+        </div>
+      ) : null}
+
+      <AdminManagement
+        adminProfileId={
+          profile.status === "success" ? profile.data.id : undefined
+        }
+      />
+
       <div className="grid gap-6 xl:grid-cols-2">
         <section aria-labelledby="users-heading">
           <Card>
@@ -565,9 +580,8 @@ export default function AdminDashboardPage() {
                 User role and status summary
               </CardTitle>
               <CardDescription>
-                Aggregated profile counts. Individual user records and
-                account-management actions are available through separate
-                admin APIs.
+                Aggregate role and account totals from the platform statistics
+                API.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
@@ -587,8 +601,7 @@ export default function AdminDashboardPage() {
                 Payment transaction summary
               </CardTitle>
               <CardDescription>
-                Aggregate transaction counts and amounts grouped by status and
-                provider.
+                Aggregate transaction counts grouped by status and provider.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">
