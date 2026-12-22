@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/dialog";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaymentNowButton } from "@/components/orders/payment-now-button";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import {
@@ -300,6 +301,7 @@ export default function OrdersPage() {
                         Total: {formatCurrency(order.total)}
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
+                        <PaymentNowButton order={order} />
                         {canCancelOrder(order) && (
                           <Button
                             variant="outline"

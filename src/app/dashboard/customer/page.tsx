@@ -23,6 +23,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaymentNowButton } from "@/components/orders/payment-now-button";
 import { api } from "@/lib/api";
 import {
   formatCurrency,
@@ -327,17 +328,20 @@ function RecentOrders({
                   </Badge>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3">
-                  <Badge
-                    variant={
-                      order.paymentStatus === "failed"
-                        ? "destructive"
-                        : order.paymentStatus === "paid"
-                          ? "default"
-                          : "outline"
-                    }
-                  >
-                    <span className="capitalize">{order.paymentStatus}</span>
-                  </Badge>
+                  <div className="flex flex-col items-start gap-2">
+                    <Badge
+                      variant={
+                        order.paymentStatus === "failed"
+                          ? "destructive"
+                          : order.paymentStatus === "paid"
+                            ? "default"
+                            : "outline"
+                      }
+                    >
+                      <span className="capitalize">{order.paymentStatus}</span>
+                    </Badge>
+                    <PaymentNowButton order={order} />
+                  </div>
                 </td>
                 <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-slate-900">
                   {formatCurrency(order.total)}

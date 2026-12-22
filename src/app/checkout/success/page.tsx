@@ -18,6 +18,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { PaymentNowButton } from "@/components/orders/payment-now-button";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import {
@@ -227,6 +228,7 @@ function OrderSuccessContent() {
                     ? "SSLCommerz (Sandbox / Test Mode)"
                     : "Cash on Delivery (COD)"}
                 </Badge>
+                <PaymentNowButton order={order} />
               </div>
             </div>
             <p className="text-xs text-gray-500">

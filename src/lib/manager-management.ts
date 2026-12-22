@@ -49,6 +49,15 @@ export const managerProductRecordSchema = z
 
 export type ManagerProductRecord = z.infer<typeof managerProductRecordSchema>;
 
+export const managerCategoryOptionSchema = z.object({
+  _id: objectIdSchema,
+  name: z.string().min(1),
+});
+
+export const managerCategoryOptionsSchema = z.array(managerCategoryOptionSchema);
+
+export type ManagerCategoryOption = z.infer<typeof managerCategoryOptionSchema>;
+
 const managerPageFields = {
   total: z.number().int().nonnegative(),
   page: z.number().int().min(1),

@@ -7,6 +7,7 @@ import {
   buildManagerOrdersUrl,
   buildManagerProductPayload,
   buildManagerProductsUrl,
+  managerCategoryOptionsSchema,
   managerOrderRecordSchema,
   managerOrderProgress,
   managerProductFormSchema,
@@ -130,6 +131,21 @@ test("validates product API records and builds create/edit payloads safely", () 
       ...formValues,
       categoryId: "not-an-object-id",
     }).success,
+    false,
+  );
+});
+
+test("validates store category options for the product selector", () => {
+  assert.deepEqual(
+    managerCategoryOptionsSchema.parse([
+      { _id: "a".repeat(24), name: "Produce" },
+    ]),
+    [{ _id: "a".repeat(24), name: "Produce" }],
+  );
+  assert.equal(
+    managerCategoryOptionsSchema.safeParse([
+      { _id: "invalid", name: "Produce" },
+    ]).success,
     false,
   );
 });

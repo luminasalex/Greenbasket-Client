@@ -42,6 +42,7 @@ import {
   managerOrderProgress,
   managerOrderRecordSchema,
   managerOrdersPageSchema,
+  managerCategoryOptionsSchema,
   managerProductFormSchema,
   managerProductFiltersSchema,
   managerProductFormValues,
@@ -51,6 +52,7 @@ import {
   MANAGER_ORDER_FLOW,
   type ManagerOrderFilters,
   type ManagerOrderRecord,
+  type ManagerCategoryOption,
   type ManagerProductFilters,
   type ManagerProductRecord,
 } from "@/lib/manager-management";
@@ -235,6 +237,39 @@ function ProductEditor({
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [requestError, setRequestError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [categoryState, setCategoryState] = useState<
+    ResourceState<ManagerCategoryOption[]>
+  >({ status: "loading" });
+  const [categoryAttempt, setCategoryAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<unknown>("/api/manager/categories", { cache: "no-store" })
+      .then((response) => {
+        const result = managerCategoryOptionsSchema.safeParse(response);
+        if (!result.success) {
+          throw new Error("Unexpected categories response from the server.");
+        }
+        if (!cancelled) {
+          setCategoryState({ status: "success", data: result.data });
+        }
+      })
+      .catch((error: unknown) => {
+        if (cancelled) return;
+        setCategoryState({
+          status: "error",
+          message: getApiErrorMessage(
+            error,
+            "Unable to load categories for this store.",
+          ),
+        });
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [categoryAttempt]);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -462,22 +497,43 @@ function ProductEditor({
               </select>
             </label>
             <label className="space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
-              Category ID (optional)
-              <Input
+              Category
+              <select
+                className={`w-full ${SELECT_CLASS}`}
                 value={values.categoryId}
-                placeholder="24-character category ID"
-                onChange={(event) =>
-                  updateValue("categoryId", event.currentTarget.value)
-                }
+                disabled={categoryState.status !== "success"}
+                onChange={(event) => updateValue("categoryId", event.currentTarget.value)}
                 aria-invalid={Boolean(fieldErrors.categoryId)}
-                aria-describedby="category-id-help"
-              />
+                aria-describedby="category-select-help"
+              >
+                <option value="">No category</option>
+                {product &&
+                  values.categoryId &&
+                  categoryState.status === "success" &&
+                  !categoryState.data.some(
+                    (category) => category._id === values.categoryId,
+                  ) && (
+                    <option value={values.categoryId}>
+                      Current category (unavailable)
+                    </option>
+                  )}
+                {categoryState.status === "success" &&
+                  categoryState.data.map((category) => (
+                    <option key={category._id} value={category._id}>
+                      {category.name}
+                    </option>
+                  ))}
+              </select>
               <span
-                id="category-id-help"
+                id="category-select-help"
                 className="block text-xs font-normal text-slate-500"
               >
-                The server verifies category ownership. Leave blank to retain an
-                existing category assignment.
+                {categoryState.status === "loading"
+                  ? "Loading store categories..."
+                  : categoryState.status === "success" &&
+                      categoryState.data.length === 0
+                    ? "No active categories are available for this store."
+                    : "Choose a category assigned to your store, or leave as no category."}
               </span>
               {fieldErrors.categoryId && (
                 <span className="block text-xs text-red-700">
@@ -485,6 +541,14 @@ function ProductEditor({
                 </span>
               )}
             </label>
+            {categoryState.status === "error" && (
+              <div className="sm:col-span-2">
+                <ErrorState
+                  message={categoryState.message}
+                  onRetry={() => setCategoryAttempt((attempt) => attempt + 1)}
+                />
+              </div>
+            )}
           </div>
           <div className="flex flex-wrap gap-5">
             <label className="flex items-center gap-2 text-sm text-slate-700">

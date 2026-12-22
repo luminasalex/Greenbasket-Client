@@ -108,7 +108,11 @@ export interface Order {
 }
 
 export interface CheckoutResponse {
-  orders: Order[];
+  orders: Array<{
+    orderId: string;
+    order: Order;
+    paymentId: string;
+  }>;
 }
 
 export interface SummaryEstimate {

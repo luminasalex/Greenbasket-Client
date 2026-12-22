@@ -6,7 +6,6 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   AlertCircle,
-  CheckCircle2,
   Loader2,
   Minus,
   Plus,
@@ -26,6 +25,7 @@ import {
 } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import { toast } from "@/components/ui/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import {
@@ -47,10 +47,6 @@ export default function CartPage() {
   );
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
-    message: string;
-  } | null>(null);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
   const [isClearing, setIsClearing] = useState(false);
 
@@ -109,27 +105,27 @@ export default function CartPage() {
   ) => {
     if (newQuantity < 0) return;
     setBusyItemId(productId);
-    setFeedback(null);
     try {
       const result = await api.put<CartMutationResponse, { quantity: number }>(
         `/api/carts/${productId}`,
         { quantity: newQuantity },
       );
       setCart(result.cart);
-      setFeedback({
-        type: "success",
-        message:
+      toast({
+        title: newQuantity === 0 ? "Item removed" : "Cart updated",
+        description:
           newQuantity === 0
-            ? "Item removed from your cart."
+            ? "The item was removed from your cart."
             : "Cart quantity updated.",
       });
     } catch (err) {
-      setFeedback({
-        type: "error",
-        message: getApiErrorMessage(
+      toast({
+        title: "Unable to update cart",
+        description: getApiErrorMessage(
           err,
           "Failed to update item quantity. Please try again.",
         ),
+        variant: "destructive",
       });
     } finally {
       setBusyItemId(null);
@@ -138,21 +134,21 @@ export default function CartPage() {
 
   const handleRemoveItem = async (productId: string) => {
     setBusyItemId(productId);
-    setFeedback(null);
     try {
       const updatedCart = await api.del<Cart | null>(`/api/carts/${productId}`);
       setCart(updatedCart);
-      setFeedback({
-        type: "success",
-        message: "Item removed from your cart.",
+      toast({
+        title: "Item removed",
+        description: "The item was removed from your cart.",
       });
     } catch (err) {
-      setFeedback({
-        type: "error",
-        message: getApiErrorMessage(
+      toast({
+        title: "Unable to remove item",
+        description: getApiErrorMessage(
           err,
           "Failed to remove item. Please try again.",
         ),
+        variant: "destructive",
       });
     } finally {
       setBusyItemId(null);
@@ -161,21 +157,21 @@ export default function CartPage() {
 
   const handleClearCart = async () => {
     setIsClearing(true);
-    setFeedback(null);
     try {
       await api.del<{ cleared: boolean }>("/api/carts");
       setCart(null);
-      setFeedback({
-        type: "success",
-        message: "Your cart has been cleared.",
+      toast({
+        title: "Cart cleared",
+        description: "Your cart has been cleared.",
       });
     } catch (err) {
-      setFeedback({
-        type: "error",
-        message: getApiErrorMessage(
+      toast({
+        title: "Unable to clear cart",
+        description: getApiErrorMessage(
           err,
           "Failed to clear your cart. Please try again.",
         ),
+        variant: "destructive",
       });
     } finally {
       setIsClearing(false);
@@ -211,24 +207,6 @@ export default function CartPage() {
             </Button>
           )}
         </div>
-
-        {feedback && (
-          <div
-            role="status"
-            className={`mb-6 flex items-start gap-3 rounded-lg border p-4 text-sm ${
-              feedback.type === "success"
-                ? "border-green-200 bg-green-50 text-green-800"
-                : "border-red-200 bg-red-50 text-red-800"
-            }`}
-          >
-            {feedback.type === "success" ? (
-              <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
-            ) : (
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-            )}
-            <span>{feedback.message}</span>
-          </div>
-        )}
 
         {authLoading || (isAuthenticated && isLoading) ? (
           <div className="grid lg:grid-cols-3 gap-6">

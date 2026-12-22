@@ -29,6 +29,7 @@ import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
+import { toast } from "@/components/ui/use-toast";
 import {
   calculateSummaryEstimate,
   fetchActiveProductsMap,
@@ -63,7 +64,6 @@ export default function CheckoutPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submitError, setSubmitError] = useState<string | null>(null);
   const submissionStarted = useRef(false);
 
   const loadCheckoutData = useCallback(async () => {
@@ -150,13 +150,16 @@ export default function CheckoutPage() {
   const handlePlaceOrder = async () => {
     if (submissionStarted.current) return;
     if (!selectedAddressId) {
-      setSubmitError("Please select a delivery address before placing order.");
+      toast({
+        title: "Delivery address required",
+        description: "Select a delivery address before placing your order.",
+        variant: "destructive",
+      });
       return;
     }
 
     submissionStarted.current = true;
     setIsSubmitting(true);
-    setSubmitError(null);
     let orderIds: string[] = [];
     try {
       // Never send prices, discounts, tax, or totals — backend is authoritative.
@@ -169,14 +172,20 @@ export default function CheckoutPage() {
       });
 
       orderIds = (result.orders ?? [])
-        .map((order) => order._id)
+        .map((order) => order.orderId)
         .filter((id): id is string => Boolean(id));
 
       if (orderIds.length === 0) {
-        throw new Error("Order was placed but no order ID was returned.");
+        throw new Error(
+          "The checkout response did not contain an order ID. Contact support before retrying.",
+        );
       }
 
       if (paymentProvider === "cod") {
+        toast({
+          title: "Order placed",
+          description: "Your order was placed successfully.",
+        });
         router.push(
           `/checkout/success?orderIds=${encodeURIComponent(orderIds.join(","))}`,
         );
@@ -193,6 +202,11 @@ export default function CheckoutPage() {
         });
         window.location.assign(initiation.checkoutUrl);
       } catch {
+        toast({
+          title: "Payment setup failed",
+          description: "Your order was created, but payment could not be started.",
+          variant: "destructive",
+        });
         router.push(
           `/checkout/payment/failure?orderId=${encodeURIComponent(flow.activeOrderId)}&reason=initiation`,
         );
@@ -204,12 +218,14 @@ export default function CheckoutPage() {
         );
         return;
       }
-      setSubmitError(
-        getApiErrorMessage(
+      toast({
+        title: "Unable to place order",
+        description: getApiErrorMessage(
           err,
           "Could not place your order. Please verify your cart and try again.",
         ),
-      );
+        variant: "destructive",
+      });
       submissionStarted.current = false;
       setIsSubmitting(false);
     }
@@ -436,15 +452,6 @@ export default function CheckoutPage() {
                 </CardContent>
               </Card>
 
-              {submitError && (
-                <div
-                  role="alert"
-                  className="flex items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800"
-                >
-                  <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
-                  <span>{submitError}</span>
-                </div>
-              )}
             </div>
 
             {/* Right column: Order Summary */}
