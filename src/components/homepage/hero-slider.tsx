@@ -1,8 +1,9 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useRouter } from "next/navigation"
-import { motion, AnimatePresence } from "framer-motion"
+import * as React from "react";
+import { useRouter } from "next/navigation";
+import { motion, AnimatePresence } from "framer-motion";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * Hero Slider — 3 slides with Framer Motion shared layouts and transitions.
@@ -17,17 +18,17 @@ import { motion, AnimatePresence } from "framer-motion"
  * - Uses AnimatePresence for slide transition management
  */
 export function HeroSlider() {
-  const [activeSlide, setActiveSlide] = React.useState(0)
-  const router = useRouter()
+  const [activeSlide, setActiveSlide] = React.useState(0);
+  const router = useRouter();
 
   // Auto-rotate slides
   React.useEffect(() => {
     const interval = setInterval(() => {
-      setActiveSlide((prev) => (prev >= 2 ? 0 : prev + 1))
-    }, 6000)
+      setActiveSlide((prev) => (prev >= 2 ? 0 : prev + 1));
+    }, 6000);
 
-    return () => clearInterval(interval)
-  }, [])
+    return () => clearInterval(interval);
+  }, []);
 
   const slides = [
     {
@@ -51,27 +52,17 @@ export function HeroSlider() {
       cta: "Get Started",
       background: "from-purple-500 to-violet-600",
     },
-  ]
+  ];
 
-  const slide = slides[activeSlide]!
+  const slide = slides[activeSlide]!;
 
-  // Check for prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReducedMotion(mq.matches)
-    const listener = () => setReducedMotion(mq.matches)
-    mq.addEventListener("change", listener)
-    return () => mq.removeEventListener("change", listener)
-  }, [])
+  const reducedMotion = usePrefersReducedMotion();
 
   // Determine animation duration based on reduced motion
-  const baseDuration = reducedMotion ? 0 : 0.6
+  const baseDuration = reducedMotion ? 0 : 0.6;
 
   return (
-    <div
-      className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg"
-    >
+    <div className="relative h-64 sm:h-80 rounded-2xl overflow-hidden mb-8 shadow-lg">
       <AnimatePresence mode="sync">
         {slides.map((slide, idx) => (
           <motion.div
@@ -115,5 +106,5 @@ export function HeroSlider() {
         ))}
       </div>
     </div>
-  )
+  );
 }

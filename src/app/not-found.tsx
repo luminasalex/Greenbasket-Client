@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
 export default function NotFound() {
   return (
@@ -8,14 +8,11 @@ export default function NotFound() {
       <div className="error-code">404</div>
       <h1 className="title">Page Not Found</h1>
       <p className="desc">
-        The page you're looking for doesn't exist or has been removed.
+        The page you&apos;re looking for doesn&apos;t exist or has been removed.
       </p>
-      <a
-        href="/"
-        className="btn"
-      >
+      <a href="/" className="btn">
         Go to Homepage
       </a>
     </div>
-  )
+  );
 }

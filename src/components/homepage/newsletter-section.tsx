@@ -1,11 +1,12 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Card } from "@/components/ui/card"
-import { Input } from "@/components/ui/input"
-import { Button } from "@/components/ui/button"
-import { useState, useEffect } from "react"
+import * as React from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { useState } from "react";
+import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
 
 /**
  * Newsletter Section — email signup for updates and promotions.
@@ -20,36 +21,30 @@ import { useState, useEffect } from "react"
  * - Prefers-reduced-motion support
  */
 export function NewsletterSection() {
-  const [email, setEmail] = useState("")
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const [showSuccess, setShowSuccess] = useState(false)
+  const [email, setEmail] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showSuccess, setShowSuccess] = useState(false);
 
-  // Check for prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReducedMotion(mq.matches)
-    const listener = () => setReducedMotion(mq.matches)
-    mq.addEventListener("change", listener)
-    return () => mq.removeEventListener("change", listener)
-  }, [])
+  const reducedMotion = usePrefersReducedMotion();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsSubmitting(true)
+    e.preventDefault();
+    setIsSubmitting(true);
 
     try {
       // In full implementation, this would hit a newsletter endpoint.
       // For now, simulate a successful submission.
-      await new Promise((resolve) => setTimeout(resolve, reducedMotion ? 0 : 1000))
-      setShowSuccess(true)
-      setEmail("")
+      await new Promise((resolve) =>
+        setTimeout(resolve, reducedMotion ? 0 : 1000),
+      );
+      setShowSuccess(true);
+      setEmail("");
     } catch (err) {
-      console.error("Newsletter signup failed:", err)
+      console.error("Newsletter signup failed:", err);
     } finally {
-      setIsSubmitting(false)
+      setIsSubmitting(false);
     }
-  }
+  };
 
   if (showSuccess) {
     return (
@@ -69,11 +64,11 @@ export function NewsletterSection() {
           </div>
         </div>
       </section>
-    )
+    );
   }
 
   // Determine animation duration based on reduced motion
-  const baseDuration = reducedMotion ? 0 : 0.5
+  const baseDuration = reducedMotion ? 0 : 0.5;
 
   return (
     <section className="py-12 bg-gray-50">
@@ -95,7 +90,10 @@ export function NewsletterSection() {
               },
             }}
             className="mb-4"
-            style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.5s" }}
+            style={{
+              transitionProperty: "opacity, transform",
+              transitionDuration: reducedMotion ? "0ms" : "0.5s",
+            }}
           >
             <div className="mb-4">
               <Input
@@ -119,7 +117,10 @@ export function NewsletterSection() {
               },
             }}
             className="mt-4"
-            style={{ transitionProperty: "opacity, transform", transitionDuration: reducedMotion ? "0ms" : "0.3s" }}
+            style={{
+              transitionProperty: "opacity, transform",
+              transitionDuration: reducedMotion ? "0ms" : "0.3s",
+            }}
           >
             <Button
               type="submit"
@@ -132,5 +133,5 @@ export function NewsletterSection() {
         </form>
       </div>
     </section>
-  )
+  );
 }

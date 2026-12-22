@@ -1,6 +1,6 @@
-"use client"
+"use client";
 
-import * as React from "react"
+import * as React from "react";
 
 export default function Error() {
   return (
@@ -8,8 +8,8 @@ export default function Error() {
       <div className="error-code">500</div>
       <h1 className="title">Something went wrong</h1>
       <p className="desc">
-        An unexpected error occurred. Our team has been notified and we're working
-        on a fix.
+        An unexpected error occurred. Our team has been notified and we&apos;re
+        working on a fix.
       </p>
       <p className="retry">
         <a
@@ -21,5 +21,5 @@ export default function Error() {
         </a>
       </p>
     </div>
-  )
+  );
 }

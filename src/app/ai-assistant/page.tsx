@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -31,7 +31,12 @@ import {
 } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
+import { api } from "@/lib/api";
 import { formatCurrency, getApiErrorMessage } from "@/lib/cart-checkout";
+import {
+  classifyDashboardProfile,
+  type DashboardAccess,
+} from "@/lib/dashboard-routing";
 import {
   buildChatMessages,
   parseBoundedInteger,
@@ -70,6 +75,12 @@ interface ChatEntry extends AssistantMessage {
 interface TaskResult {
   response: GeminiTextResponse;
   products: AiCatalogProduct[];
+}
+
+interface ProfileAccessCheck {
+  userId: string;
+  access: DashboardAccess | null;
+  error: string | null;
 }
 
 const tools: ToolOption[] = [
@@ -207,7 +218,20 @@ function ProductRecommendations({
 }
 
 export default function AiAssistantPage() {
-  const { isAuthenticated, loading: authLoading } = useAuth();
+  const { user, isAuthenticated, loading: authLoading } = useAuth();
+  const userId = user?.id;
+  const [profileCheck, setProfileCheck] = useState<ProfileAccessCheck | null>(
+    null,
+  );
+  const currentProfileCheck =
+    profileCheck?.userId === userId ? profileCheck : null;
+  const profileLoading = isAuthenticated && !!userId && !currentProfileCheck;
+  const profileAccess = currentProfileCheck?.access ?? null;
+  const profileError =
+    currentProfileCheck?.error ??
+    (isAuthenticated && !userId
+      ? "Unable to verify your signed-in account. Please sign in again."
+      : null);
   const requestStarted = useRef(false);
   const messageSequence = useRef(0);
 
@@ -228,6 +252,40 @@ export default function AiAssistantPage() {
   const [taskResult, setTaskResult] = useState<TaskResult | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (authLoading || !isAuthenticated || !userId) return;
+
+    let cancelled = false;
+
+    api
+      .get<unknown>("/api/dashboard/me", { cache: "no-store" })
+      .then((profile) => {
+        if (!cancelled) {
+          setProfileCheck({
+            userId,
+            access: classifyDashboardProfile(profile),
+            error: null,
+          });
+        }
+      })
+      .catch((requestError: unknown) => {
+        if (!cancelled) {
+          setProfileCheck({
+            userId,
+            access: null,
+            error: getErrorMessage(
+              requestError,
+              "Unable to verify your GreenBasket customer account.",
+            ),
+          });
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [authLoading, isAuthenticated, userId]);
 
   const nextMessageId = () => {
     messageSequence.current += 1;
@@ -420,7 +478,7 @@ export default function AiAssistantPage() {
     setTaskResult(null);
   };
 
-  if (authLoading) {
+  if (authLoading || (isAuthenticated && profileLoading)) {
     return (
       <div className="min-h-screen bg-slate-50">
         <Navbar />
@@ -448,6 +506,43 @@ export default function AiAssistantPage() {
             <CardContent>
               <Button asChild>
                 <Link href="/sign-in?callbackUrl=%2Fai-assistant">Sign in</Link>
+              </Button>
+            </CardContent>
+          </Card>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (profileError || profileAccess !== "customer") {
+    const accessTitle = profileError
+      ? "Unable to verify account access"
+      : profileAccess === "inactive"
+        ? "Account inactive"
+        : profileAccess === "invalid"
+          ? "Customer profile required"
+          : "Customer account required";
+    const accessMessage = profileError
+      ? `${profileError} AI tools require an active customer account. Sign in again, or contact support if this should be a customer account.`
+      : profileAccess === "inactive"
+        ? "This account is inactive and cannot use the AI assistant. Contact support if you think this is a mistake."
+        : profileAccess === "invalid"
+          ? "This login is not linked to a valid GreenBasket customer profile."
+          : "GreenBasket AI tools are available only to active customer accounts. Sign out and sign in with a customer account to continue.";
+
+    return (
+      <div className="flex min-h-screen flex-col bg-slate-50">
+        <Navbar />
+        <main className="flex flex-1 items-center justify-center px-4 py-12">
+          <Card className="w-full max-w-lg text-center">
+            <CardHeader>
+              <CardTitle>{accessTitle}</CardTitle>
+              <CardDescription>{accessMessage}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild variant="outline">
+                <Link href="/shop">Continue shopping</Link>
               </Button>
             </CardContent>
           </Card>
