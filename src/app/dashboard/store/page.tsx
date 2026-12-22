@@ -10,7 +10,6 @@ import {
   Package,
   RefreshCw,
   Store,
-  Truck,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,6 +23,7 @@ import {
 import { Skeleton } from "@/components/ui/skeleton";
 import { api } from "@/lib/api";
 import { formatCurrency, getApiErrorMessage } from "@/lib/cart-checkout";
+import { ManagerManagement } from "./manager-management";
 import {
   buildInventorySummaryRows,
   buildOrderSummaryRows,
@@ -265,8 +265,7 @@ function InventorySummary({
               </table>
             </div>
             <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-              Product names, exact stock levels, and product-level records are
-              not returned by the authorized manager dashboard API.
+              Review and manage individual products in the product list below.
             </p>
           </>
         )}
@@ -340,8 +339,8 @@ function OrderStatusSummary({
               onPageChange={setPage}
             />
             <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
-              Individual store orders are not available through the existing
-              authorized manager dashboard APIs.
+              Review individual orders and eligible delivery actions in the
+              order list below.
             </p>
           </>
         )}
@@ -502,39 +501,6 @@ function DailySalesTable({
   );
 }
 
-function UnsupportedOperations() {
-  return (
-    <div className="grid gap-4 lg:grid-cols-2">
-      <div className="rounded-lg border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Package className="h-5 w-5 text-slate-500" aria-hidden="true" />
-          <h2 className="font-semibold text-slate-900">Product records</h2>
-          <Badge variant="outline">Not integrated</Badge>
-        </div>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Approved managers have authorized own-store product, stock, and
-          mutation APIs. This dashboard does not yet load or manage those
-          product records.
-        </p>
-      </div>
-      <div className="rounded-lg border border-slate-200 bg-white p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Truck className="h-5 w-5 text-slate-500" aria-hidden="true" />
-          <h2 className="font-semibold text-slate-900">
-            Order list and status updates
-          </h2>
-          <Badge variant="outline">Not integrated</Badge>
-        </div>
-        <p className="mt-2 text-sm leading-6 text-slate-600">
-          Approved managers have authorized own-store order listing, detail, and
-          status APIs. This dashboard does not yet load orders or expose
-          delivery status actions.
-        </p>
-      </div>
-    </div>
-  );
-}
-
 export default function StoreDashboardPage() {
   const [dashboard, setDashboard] = useState<DashboardState>({
     status: "loading",
@@ -651,7 +617,7 @@ export default function StoreDashboardPage() {
         </Card>
       </section>
 
-      <UnsupportedOperations />
+      <ManagerManagement />
     </div>
   );
 }

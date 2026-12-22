@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isHttpImageUrl } from "@/lib/image-url";
+import { isHttpImageUrl } from "./image-url.ts";
 
 export const PRODUCT_UNITS = [
   "kg",
@@ -117,7 +117,10 @@ export const productFormSchema = z
       .trim()
       .min(1, "Price is required")
       .transform((val) => Number(val))
-      .refine(isValidMoney, "Price must be non-negative with at most 2 decimals"),
+      .refine(
+        isValidMoney,
+        "Price must be non-negative with at most 2 decimals",
+      ),
     discountPrice: z
       .string()
       .trim()

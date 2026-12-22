@@ -9,7 +9,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "test": "node --experimental-strip-types --test src/lib/dashboard-routing.test.ts src/lib/admin-dashboard.test.ts src/lib/manager-dashboard.test.ts",
+    "test": "node --experimental-strip-types --test src/lib/dashboard-routing.test.ts src/lib/admin-dashboard.test.ts src/lib/manager-dashboard.test.ts src/lib/manager-management.test.ts",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
