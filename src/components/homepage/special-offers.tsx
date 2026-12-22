@@ -1,109 +1,91 @@
 "use client"
 
 import * as React from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Card } from "@/components/ui/card"
+import { motion, useReducedMotion } from "framer-motion"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
-import { useEffect } from "react"
+
+const CURRENCY = "$" // Confirm the currency symbol for this store.
+
+interface Product {
+  id: string
+  name: string
+  price: number
+  comparePrice?: number
+  discountPrice?: number
+  images?: string[]
+}
 
 interface Offer {
   id: string
   title: string
   description: string
   discount: number
-  expires: string
+  expires?: string
   image?: ImageUrl
 }
 
-interface SpecialOffersState {
-  offers: Offer[]
-  isLoading: boolean
-}
-
-// Determine animation duration based on reduced motion
-const getBaseDuration = (reducedMotion: boolean | null) =>
-  reducedMotion ? 0 : 0.6
-
-/**
- * Special Offers section — displays time-limited deals and promotions.
- *
- * Features:
- * - Card layout with product image, discount badge, and CTA
- * - Framer Motion card entrance animations
- * - Hover lift interaction on cards
- * - Countdown timing until offer expires
- * - Skeleton loading state
- * - Empty state when no offers available
- * - Responsive layout (3 columns on desktop, 2 on sm, 1 on mobile)
- * - Prefers-reduced-motion support
- */
 export function SpecialOffers() {
   const [offers, setOffers] = React.useState<Offer[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
+  const reducedMotion = useReducedMotion()
 
-  // Check for prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
   React.useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReducedMotion(mq.matches)
-    const listener = () => setReducedMotion(mq.matches)
-    mq.addEventListener("change", listener)
-    return () => mq.removeEventListener("change", listener)
-  }, [])
+    const controller = new AbortController()
 
-  // Fetch offers from backend
-  React.useEffect(() => {
     async function fetchOffers() {
       try {
-        setIsLoading(true)
-        // In a full implementation, this would hit a dedicated offers endpoint.
-        // For now, fetch products and derive featured/discounted items.
         const res = await fetch(
           `${process.env.NEXT_PUBLIC_API_URL}/api/products`,
-          {
-            cache: "no-store",
-          },
+          { signal: controller.signal },
         )
-
         if (!res.ok) {
           throw new Error(`Offers fetch failed: ${res.status}`)
         }
 
-        const data = await res.json()
-        // Mark first few products as "on offer" for demonstration
-        const featured: Offer[] = (data.data ?? [])
+        const data: { data?: Product[] } = await res.json()
+
+        // Only show products with a real discount.
+        const discounted: Offer[] = (data.data ?? [])
+          .filter(
+            (p): p is Product & { comparePrice: number; discountPrice: number } =>
+              p.comparePrice !== undefined &&
+              p.discountPrice !== undefined &&
+              p.discountPrice < p.comparePrice,
+          )
           .slice(0, 3)
-          .map((product: any) => ({
-            id: product.id,
-            title: product.name,
-            description:
-              product.discountPrice !== undefined
-                ? `Save $${(product.comparePrice ?? product.price) - product.discountPrice}`
-                : "Special offer",
-            discount: 15, // placeholder discount percentage
-            expires: "Ends soon",
-            image: product.images?.find(isHttpImageUrl),
-          }))
-        setOffers(featured)
-        setIsLoading(false)
+          .map((p) => {
+            const savings = p.comparePrice - p.discountPrice
+            return {
+              id: p.id,
+              title: p.name,
+              description: `Save ${CURRENCY}${savings}`,
+              discount: Math.round((savings / p.comparePrice) * 100),
+              image: p.images?.find(isHttpImageUrl),
+            }
+          })
+
+        setOffers(discounted)
       } catch (err) {
+        if (controller.signal.aborted) return
         console.error("Failed to fetch special offers:", err)
-        setIsLoading(false)
+      } finally {
+        if (!controller.signal.aborted) setIsLoading(false)
       }
     }
 
     fetchOffers()
+    return () => controller.abort()
   }, [])
 
   if (isLoading) {
     return (
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 gap-4 py-12">
-            <div className="h-48 rounded-md bg-gray-100 w-full" />
-            <div className="h-48 rounded-md bg-gray-100 w-full" />
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="h-64 rounded-2xl bg-gray-100" />
+            <div className="h-64 rounded-2xl bg-gray-100" />
+            <div className="h-64 rounded-2xl bg-gray-100" />
           </div>
         </div>
       </section>
@@ -111,16 +93,7 @@ export function SpecialOffers() {
   }
 
   if (offers.length === 0) {
-    return (
-      <section className="py-12 text-center bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-xl font-semibold mb-4">Special Offers</h3>
-          <p className="text-gray-600 mb-6">
-            No special offers available at this time.
-          </p>
-        </div>
-      </section>
-    )
+    return null
   }
 
   return (
@@ -131,56 +104,51 @@ export function SpecialOffers() {
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {offers.map((offer) => (
-            <AnimatePresence mode="sync">
-              <motion.div
-                className="bg-white rounded-2xl overflow-hidden hover:shadow-lg transition-shadow"
-                animate={{
-                  opacity: 1,
-                  transition: {
-                    duration: getBaseDuration(reducedMotion),
-                    type: reducedMotion ? undefined : "spring",
-                    stiffness: 300,
-                    damping: 30,
-                  },
-                }}
-              >
-                {offer.image ? (
-                  <Image
-                    src={offer.image}
-                    alt={offer.title}
-                    width={400}
-                    height={200}
-                    unoptimized
-                    className="aspect-square w-full h-48 object-cover rounded-t-md"
-                  />
-                ) : (
-                  <div
-                    className="h-48 rounded-t-md bg-gray-100 flex items-center justify-center text-gray-400"
-                  />
-                )}
+          {offers.map((offer, index) => (
+            <motion.div
+              key={offer.id}
+              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{
+                duration: reducedMotion ? 0 : 0.4,
+                delay: reducedMotion ? 0 : index * 0.08,
+              }}
+              whileHover={reducedMotion ? undefined : { y: -4 }}
+              className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
+            >
+              {offer.image ? (
+                <Image
+                  src={offer.image}
+                  alt={offer.title}
+                  width={400}
+                  height={200}
+                  unoptimized
+                  className="w-full h-48 object-cover"
+                />
+              ) : (
+                <div className="h-48 bg-gray-100" />
+              )}
 
-                <div className="p-4">
-                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
-                    {offer.title}
-                  </h3>
+              <div className="p-4">
+                <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
+                  {offer.title}
+                </h3>
 
-                  <p className="text-xs text-gray-500 line-clamp-1 mb-2">
-                    {offer.description}
-                  </p>
+                <p className="text-xs text-gray-500 line-clamp-1 mb-2">
+                  {offer.description}
+                </p>
 
-                  <div className="mt-3 flex items-baseline justify-between">
-                    <span className="text-lg font-bold text-green-600">
-                      -{offer.discount}% Off
-                    </span>
+                <div className="mt-3 flex items-baseline justify-between">
+                  <span className="text-lg font-bold text-green-600">
+                    -{offer.discount}% Off
+                  </span>
 
-                    <span className="text-xs text-gray-500">
-                      {offer.expires}
-                    </span>
-                  </div>
+                  {offer.expires && (
+                    <span className="text-xs text-gray-500">{offer.expires}</span>
+                  )}
                 </div>
-              </motion.div>
-            </AnimatePresence>
+              </div>
+            </motion.div>
           ))}
         </div>
       </div>

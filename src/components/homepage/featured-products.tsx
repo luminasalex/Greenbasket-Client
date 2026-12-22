@@ -1,13 +1,15 @@
 "use client"
 
 import * as React from "react"
-import { motion, AnimatePresence } from "framer-motion"
-import { Card } from "@/components/ui/card"
-import { Skeleton } from "@/components/ui/skeleton"
 import Image from "next/image"
-import { Button } from "@/components/ui/button"
 import { useRouter } from "next/navigation"
-import { useEffect } from "react"
+import { motion, useReducedMotion } from "framer-motion"
+import { Button } from "@/components/ui/button"
+import { Skeleton } from "@/components/ui/skeleton"
+import { isHttpImageUrl } from "@/lib/image-url"
+
+const CURRENCY = "$" // Confirm the currency symbol for this store.
+const API_URL = process.env.NEXT_PUBLIC_API_URL
 
 interface Product {
   id: string
@@ -22,111 +24,91 @@ interface Product {
   unit: string
 }
 
-interface FeaturedProductsState {
-  products: Product[]
-  isLoading: boolean
-  error: Error | null
+function formatPrice(amount: number) {
+  return `${CURRENCY}${amount.toFixed(2)}`
 }
 
-async function loadFeaturedProducts(
-  apiUrl: string,
-  setProducts: React.Dispatch<React.SetStateAction<Product[]>>,
-  setIsLoading: React.Dispatch<React.SetStateAction<boolean>>,
-  setError: React.Dispatch<React.SetStateAction<Error | null>>,
-) {
-  try {
-    setProducts([])
-    setIsLoading(true)
-    setError(null)
-    const res = await fetch(`${apiUrl}/api/products`, { cache: "no-store" })
-
-    if (!res.ok) {
-      throw new Error(`Products fetch failed: ${res.status}`)
-    }
-
-    const data = await res.json()
-    setProducts(data.data ?? [])
-  } catch (err) {
-    console.error("Failed to fetch featured products:", err)
-    setError(
-      err instanceof Error ? err : new Error("Unknown error fetching products"),
-    )
-  } finally {
-    setIsLoading(false)
+// Returns the price to charge, plus the original price if the item is on sale.
+function getPrices(p: Product): { current: number; original?: number } {
+  if (
+    p.discountPrice !== undefined &&
+    p.comparePrice !== undefined &&
+    p.discountPrice < p.comparePrice
+  ) {
+    return { current: p.discountPrice, original: p.comparePrice }
   }
-}
-
-function getProductImageUrl(product: Product): string | undefined {
-  if (!product.images || product.images.length === 0) return undefined
-  // Take the first valid HTTP image URL
-  const validImage = product.images.find((img) => img && img.startsWith("http"))
-  return validImage || product.images[0]
+  return { current: p.price }
 }
 
 export function FeaturedProducts() {
   const router = useRouter()
+  const reducedMotion = useReducedMotion()
   const [products, setProducts] = React.useState<Product[]>([])
   const [isLoading, setIsLoading] = React.useState(true)
-  const [error, setError] = React.useState<Error | null>(null)
+  const [hasError, setHasError] = React.useState(false)
+  const [attempt, setAttempt] = React.useState(0)
 
-  useEffect(() => {
-    loadFeaturedProducts(
-      process.env.NEXT_PUBLIC_API_URL ?? "",
-      setProducts,
-      setIsLoading,
-      setError,
-    )
-  }, [])
+  React.useEffect(() => {
+    if (!API_URL) {
+      console.error("NEXT_PUBLIC_API_URL is not set")
+      setHasError(true)
+      setIsLoading(false)
+      return
+    }
 
-  // Handle error retry
-  const retry = async () => {
+    const controller = new AbortController()
     setIsLoading(true)
-    setError(null)
-    await loadFeaturedProducts(
-      process.env.NEXT_PUBLIC_API_URL ?? "",
-      setProducts,
-      setIsLoading,
-      setError,
-    )
-  }
+    setHasError(false)
 
-  // Check for prefers-reduced-motion
-  const [reducedMotion, setReducedMotion] = React.useState<boolean | null>(null)
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)")
-    setReducedMotion(mq.matches)
-    const listener = () => setReducedMotion(mq.matches)
-    mq.addEventListener("change", listener)
-    return () => mq.removeEventListener("change", listener)
-  }, [])
+    fetch(`${API_URL}/api/products`, {
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error(`Products fetch failed: ${res.status}`)
+        return res.json() as Promise<{ data?: Product[] }>
+      })
+      .then((body) => {
+        setProducts((body.data ?? []).filter((p) => p.isFeatured))
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return
+        console.error("Failed to fetch featured products:", err)
+        setHasError(true)
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setIsLoading(false)
+      })
 
-  // Determine animation duration based on reduced motion
-  const baseDuration = reducedMotion ? 0 : 0.4
+    return () => controller.abort()
+  }, [attempt])
+
+  const heading = (
+    <h2 className="text-3xl font-bold text-green-600 mb-8">Featured Products</h2>
+  )
 
   if (isLoading) {
     return (
       <section className="py-12 bg-gray-50">
         <div className="max-w-7xl mx-auto px-4">
-          <h2 className="text-3xl font-bold text-green-600 mb-8">Featured Products</h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 py-12">
-            <Skeleton className="h-48 col-span-1 sm:col-span-2 col-span-2" />
-            <Skeleton className="h-48 col-span-2 sm:col-span-2 col-span-2" />
-            <Skeleton className="h-48 col-span-3 sm:col-span-3 col-span-3" />
+          {heading}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <Skeleton className="h-72 rounded-xl" />
+            <Skeleton className="h-72 rounded-xl" />
+            <Skeleton className="h-72 rounded-xl" />
           </div>
         </div>
       </section>
     )
   }
 
-  if (error) {
+  if (hasError) {
     return (
-      <section className="py-12 text-center">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-xl font-semibold mb-4">Products</h3>
-          <p className="text-gray-600 mb-6">
-            Unable to load products at this time.
-          </p>
-          <Button onClick={retry} variant="outline">
+      <section className="py-12 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          {heading}
+          <p className="text-gray-600 mb-6">Unable to load products at this time.</p>
+          <Button onClick={() => setAttempt((n) => n + 1)} variant="outline">
             Retry
           </Button>
         </div>
@@ -136,10 +118,10 @@ export function FeaturedProducts() {
 
   if (products.length === 0) {
     return (
-      <section className="py-12 text-center">
-        <div className="max-w-7xl mx-auto px-4">
-          <h3 className="text-xl font-semibold mb-4">Products</h3>
-          <p className="text-gray-600 mb-6">
+      <section className="py-12 bg-gray-50">
+        <div className="max-w-7xl mx-auto px-4 text-center">
+          {heading}
+          <p className="text-gray-600">
             No featured products available right now. Check back later!
           </p>
         </div>
@@ -150,76 +132,74 @@ export function FeaturedProducts() {
   return (
     <section className="py-12 bg-gray-50">
       <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">
-          Featured Products
-        </h2>
+        {heading}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {products.map((product) => {
-            const imageUrl = getProductImageUrl(product)
-            const displayPrice = product.discountPrice
-              ? `$${product.discountPrice.toFixed(2)} ${
-                  product.comparePrice
-                    ? `$${product.comparePrice.toFixed(2)}`
-                    : ""
-                }`
-              : `$${product.price.toFixed(2)}`
+          {products.map((product, index) => {
+            const imageUrl = product.images.find(isHttpImageUrl)
+            const { current, original } = getPrices(product)
+            const outOfStock = product.stock <= 0
 
             return (
-              <AnimatePresence mode="sync">
-                <motion.div
-                  className="card bg-white rounded-xl shadow-sm overflow-hidden hover:shadow-lg transition-shadow"
-                  animate={{
-                    opacity: reducedMotion ? 1 : 1,
-                    transition: {
-                      duration: baseDuration,
-                      type: reducedMotion ? undefined : "tween",
-                      ease: reducedMotion ? undefined : "easeOut",
-                    },
-                  }}
-                >
-                  {imageUrl ? (
-                    <Image
-                      src={imageUrl}
-                      alt={product.name}
-                      width={400}
-                      height={250}
-                      unoptimized
-                      className="aspect-square w-full h-48 object-cover rounded-t-md"
-                    />
-                  ) : (
-                    <div
-                      className="aspect-square w-full h-48 bg-gray-200 rounded-t-md flex items-center justify-center text-gray-400"
-                    />
+              <motion.div
+                key={product.id}
+                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{
+                  duration: reducedMotion ? 0 : 0.4,
+                  delay: reducedMotion ? 0 : index * 0.06,
+                }}
+                whileHover={reducedMotion ? undefined : { y: -4 }}
+                className="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
+              >
+                {imageUrl ? (
+                  <Image
+                    src={imageUrl}
+                    alt={product.name}
+                    width={400}
+                    height={250}
+                    unoptimized
+                    className="w-full h-48 object-cover"
+                  />
+                ) : (
+                  <div className="h-48 w-full bg-gray-200" />
+                )}
+
+                <div className="p-4 flex flex-col flex-1">
+                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
+                    {product.name}
+                  </h3>
+
+                  <p className="text-sm text-gray-500 line-clamp-1">{product.unit}</p>
+
+                  <div className="mt-3 flex items-baseline gap-2">
+                    <span className="text-lg font-bold text-green-600">
+                      {formatPrice(current)}
+                    </span>
+                    {original !== undefined && (
+                      <span className="text-sm text-gray-400 line-through">
+                        {formatPrice(original)}
+                      </span>
+                    )}
+                  </div>
+
+                  {outOfStock && (
+                    <p className="mt-2 text-xs font-medium text-red-600">Out of stock</p>
                   )}
 
-                  <div className="p-4">
-                    <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-2">
-                      {product.name}
-                    </h3>
-
-                    <p className="text-sm text-gray-500 line-clamp-1">
-                      {product.unit}
-                    </p>
-
-                    <div className="mt-3 flex items-baseline gap-1">
-                      <span className="text-lg font-bold text-green-600">
-                        {displayPrice}
-                      </span>
-                    </div>
-
-                    <div className="mt-3 flex gap-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="flex-1 py-2 text-sm"
-                      >
-                        Quick View
-                      </Button>
-                    </div>
+                  <div className="mt-auto pt-3">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      className="w-full"
+                      onClick={() => router.push(`/products/${product.slug}`)}
+                    >
+                      Quick View
+                    </Button>
                   </div>
-                </motion.div>
-              </AnimatePresence>
+                </div>
+              </motion.div>
             )
           })}
         </div>
