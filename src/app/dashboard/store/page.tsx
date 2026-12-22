@@ -509,12 +509,12 @@ function UnsupportedOperations() {
         <div className="flex flex-wrap items-center gap-2">
           <Package className="h-5 w-5 text-slate-500" aria-hidden="true" />
           <h2 className="font-semibold text-slate-900">Product records</h2>
-          <Badge variant="outline">Unavailable</Badge>
+          <Badge variant="outline">Not integrated</Badge>
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          The manager stats API returns inventory totals only. The public
-          product listing is not scoped or authorized to the signed-in manager,
-          so it is not used for store inventory rows.
+          Approved managers have authorized own-store product, stock, and
+          mutation APIs. This dashboard does not yet load or manage those
+          product records.
         </p>
       </div>
       <div className="rounded-lg border border-slate-200 bg-white p-5">
@@ -523,12 +523,12 @@ function UnsupportedOperations() {
           <h2 className="font-semibold text-slate-900">
             Order list and status updates
           </h2>
-          <Badge variant="outline">Unavailable</Badge>
+          <Badge variant="outline">Not integrated</Badge>
         </div>
         <p className="mt-2 text-sm leading-6 text-slate-600">
-          Existing order list APIs are customer-only. No manager-authorized
-          store order listing or status transition endpoint is available for
-          ready-for-delivery or out-for-delivery actions.
+          Approved managers have authorized own-store order listing, detail,
+          and status APIs. This dashboard does not yet load orders or expose
+          delivery status actions.
         </p>
       </div>
     </div>

@@ -255,8 +255,9 @@ function UserSummaryTable({
       />
       <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
         <span id="user-summary-note">
-          This authorized API returns role and status totals, not individual
-          user records.
+          This section shows role and status totals. Paginated user records and
+          manager approval or activation actions are available from separate
+          admin APIs but are not integrated here.
         </span>
       </p>
     </>
@@ -342,7 +343,8 @@ function PaymentSummaryTable({
       <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
         <span id="payment-summary-note">
           These are status/provider aggregates. Individual transaction records
-          are not exposed by the admin dashboard API.
+          are available from the separate admin payments API but are not
+          integrated here.
         </span>
       </p>
     </>
@@ -365,8 +367,9 @@ function ApprovalAvailability({ state }: { state: ResourceState<UserCounts> }) {
         {pendingCount === 1 ? "" : "s"} awaiting approval
       </p>
       <p className="mt-1 text-sm leading-6 text-amber-900">
-        Approval actions are unavailable. The existing admin API exposes this
-        count but does not provide manager approval or rejection operations.
+        The admin API supports manager approval and rejection. This dashboard
+        currently shows the pending count only; approval controls are not
+        integrated.
       </p>
     </div>
   );
@@ -562,8 +565,9 @@ export default function AdminDashboardPage() {
                 User role and status summary
               </CardTitle>
               <CardDescription>
-                Aggregated profile counts; individual user records are not
-                available from the current admin dashboard API.
+                Aggregated profile counts. Individual user records and
+                account-management actions are available through separate
+                admin APIs.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-0">

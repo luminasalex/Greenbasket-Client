@@ -8,12 +8,12 @@ export default function ProductManagementPage() {
         <Package className="h-5 w-5" aria-hidden="true" />
       </div>
       <h1 className="mt-5 text-2xl font-semibold text-slate-900">
-        Product management unavailable
+        Product management not integrated
       </h1>
       <p className="mt-3 text-sm leading-6 text-slate-600">
-        The server currently supports public product browsing only. It does not
-        provide authorized product listing or create, update, and delete
-        endpoints for dashboard users, so these actions are unavailable.
+        Approved store managers have authorized own-store product, stock, and
+        mutation APIs, but this screen is not connected to them yet. Admin
+        product-management APIs are not available.
       </p>
       <Link
         href="/dashboard"
