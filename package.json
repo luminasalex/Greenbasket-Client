@@ -8,7 +8,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
+    "test": "node --experimental-strip-types --test src/lib/dashboard-routing.test.ts",
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
