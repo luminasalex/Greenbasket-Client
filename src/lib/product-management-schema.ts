@@ -155,6 +155,19 @@ export const productFormSchema = z
     }
 
     const urls = parseImageUrlsText(data.imageUrlsText);
+    if (urls.length === 0) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["imageUrlsText"],
+        message: "At least one product image URL is required.",
+      });
+    } else if (urls.length > 5) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["imageUrlsText"],
+        message: "A product can have at most 5 images.",
+      });
+    }
     for (const url of urls) {
       if (!isHttpImageUrl(url)) {
         ctx.addIssue({

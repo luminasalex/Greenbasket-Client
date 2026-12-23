@@ -36,6 +36,7 @@ import {
   EMPTY_MANAGER_ORDER_FILTERS,
   EMPTY_MANAGER_PRODUCT_FILTERS,
   availableManagerOrderActions,
+  managerOrderActionUnavailableMessage,
   managerOrderFiltersSchema,
   buildManagerOrdersUrl,
   buildManagerProductPayload,
@@ -467,6 +468,7 @@ function ProductEditor({
                 value={values.imageUrlsText}
                 placeholder="https://example.com/product-image.jpg"
                 rows={3}
+                aria-required="true"
                 onChange={(event) =>
                   updateValue("imageUrlsText", event.currentTarget.value)
                 }
@@ -481,8 +483,8 @@ function ProductEditor({
                 id="product-image-help"
                 className="block text-xs font-normal text-slate-500"
               >
-                Add one public HTTP(S) image URL per line. The first image
-                appears in the customer catalog and product page.
+                Required: add 1–5 public HTTP(S) image URLs, one per line. The
+                first image appears in the customer catalog and product page.
               </span>
               {fieldErrors.imageUrlsText && (
                 <span
@@ -1608,7 +1610,11 @@ function OrderActions({
 }) {
   const actions = availableManagerOrderActions(order);
   if (actions.length === 0) {
-    return <span className="text-xs text-slate-500">No actions available</span>;
+    return (
+      <span className="text-xs text-slate-500">
+        {managerOrderActionUnavailableMessage(order) ?? "No actions available"}
+      </span>
+    );
   }
   return (
     <div className="flex flex-wrap justify-end gap-2">

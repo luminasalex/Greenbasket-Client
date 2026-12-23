@@ -391,6 +391,21 @@ export function availableManagerOrderActions(order: {
   return actions;
 }
 
+export function managerOrderActionUnavailableMessage(order: {
+  status: ManagerOrderStatus;
+  paymentStatus: "pending" | "paid" | "failed" | "refunded";
+  paymentProvider: "sslcommerz" | "cod";
+}): string | undefined {
+  if (order.status !== "out_for_delivery") return undefined;
+  if (order.paymentProvider === "sslcommerz" && order.paymentStatus !== "paid") {
+    return "Confirm the online payment before marking this order as delivered.";
+  }
+  if (order.paymentProvider === "cod" && order.paymentStatus !== "pending") {
+    return "This COD order cannot be marked delivered because its payment is no longer pending.";
+  }
+  return undefined;
+}
+
 export function managerOrderProgress(status: ManagerOrderStatus): number {
   return MANAGER_ORDER_FLOW.indexOf(status);
 }

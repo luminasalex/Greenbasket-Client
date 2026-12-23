@@ -9,6 +9,7 @@ import {
   buildManagerProductsUrl,
   managerCategoryCatalogSchema,
   managerCategoryOptionsSchema,
+  managerOrderActionUnavailableMessage,
   managerOrderRecordSchema,
   managerOrderProgress,
   managerProductFormSchema,
@@ -130,6 +131,33 @@ test("validates product API records and builds create/edit payloads safely", () 
   assert.equal(
     managerProductFormSchema.safeParse({
       ...formValues,
+      imageUrlsText: "",
+    }).success,
+    false,
+  );
+  assert.equal(
+    managerProductFormSchema.safeParse({
+      ...formValues,
+      imageUrlsText: Array.from(
+        { length: 5 },
+        (_, index) => `https://example.com/image-${index + 1}.jpg`,
+      ).join("\n"),
+    }).success,
+    true,
+  );
+  assert.equal(
+    managerProductFormSchema.safeParse({
+      ...formValues,
+      imageUrlsText: Array.from(
+        { length: 6 },
+        (_, index) => `https://example.com/image-${index + 1}.jpg`,
+      ).join("\n"),
+    }).success,
+    false,
+  );
+  assert.equal(
+    managerProductFormSchema.safeParse({
+      ...formValues,
       categoryId: "not-an-object-id",
     }).success,
     false,
@@ -233,6 +261,22 @@ test("builds order filters and exposes only valid next and cancellation actions"
       paymentProvider: "sslcommerz",
     }),
     [],
+  );
+  assert.equal(
+    managerOrderActionUnavailableMessage({
+      status: "out_for_delivery",
+      paymentStatus: "pending",
+      paymentProvider: "sslcommerz",
+    }),
+    "Confirm the online payment before marking this order as delivered.",
+  );
+  assert.equal(
+    managerOrderActionUnavailableMessage({
+      status: "out_for_delivery",
+      paymentStatus: "failed",
+      paymentProvider: "cod",
+    }),
+    "This COD order cannot be marked delivered because its payment is no longer pending.",
   );
   assert.deepEqual(
     availableManagerOrderActions({
