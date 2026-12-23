@@ -186,7 +186,7 @@ export function Navbar() {
     const timer = window.setTimeout(async () => {
       try {
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/products?search=${encodeURIComponent(query)}&page=1&limit=6&sortBy=name`,
+          `/api/products?search=${encodeURIComponent(query)}&page=1&limit=6&sortBy=name`,
           { cache: "no-store", signal: controller.signal },
         );
         if (!response.ok) throw new Error("Search suggestions failed");

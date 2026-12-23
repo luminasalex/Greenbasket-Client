@@ -14,7 +14,6 @@ import { formatCurrency } from "@/lib/cart-checkout";
 import { isHttpImageUrl } from "@/lib/image-url";
 import { getProductCardPrices } from "@/lib/product-pricing";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
 const SHOP_SECTION_PRODUCT_LIMIT = 6;
 
 export function ShopSection() {
@@ -22,16 +21,11 @@ export function ShopSection() {
   const [isLoading, setIsLoading] = React.useState(true);
 
   React.useEffect(() => {
-    if (!API_URL) {
-      queueMicrotask(() => setIsLoading(false));
-      return;
-    }
-
     const controller = new AbortController();
     async function loadProducts() {
       try {
         const response = await fetch(
-          `${API_URL}/api/products?limit=${SHOP_SECTION_PRODUCT_LIMIT}&sortBy=newest`,
+          `/api/products?limit=${SHOP_SECTION_PRODUCT_LIMIT}&sortBy=newest`,
           { cache: "no-store", signal: controller.signal },
         );
         if (!response.ok) throw new Error("Unable to load shop products");

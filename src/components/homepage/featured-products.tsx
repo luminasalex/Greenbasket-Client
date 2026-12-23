@@ -23,8 +23,6 @@ import {
 } from "@/lib/homepage-products"
 import { getProductCardPrices } from "@/lib/product-pricing"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-
 // Returns the price to charge, plus the original price if the item is on sale.
 function getPrices(p: HomepageProduct): { current: number; original?: number } {
   const prices = getProductCardPrices(p)
@@ -45,21 +43,11 @@ export function FeaturedProducts() {
   } | null>(null)
 
   React.useEffect(() => {
-    if (!API_URL) {
-      console.error("NEXT_PUBLIC_API_URL is not set")
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHasError(true)
-      setIsLoading(false)
-      return
-    }
-
     const controller = new AbortController()
-    setIsLoading(true)
-    setHasError(false)
 
     async function fetchProducts() {
       try {
-        const res = await fetch(`${API_URL}/api/products`, {
+        const res = await fetch("/api/products", {
           cache: "no-store",
           signal: controller.signal,
         })
@@ -162,7 +150,14 @@ export function FeaturedProducts() {
             <p className="mb-5 text-sm text-muted-foreground">
               Unable to load products at this time.
             </p>
-            <Button onClick={() => setAttempt((n) => n + 1)} variant="outline">
+            <Button
+              onClick={() => {
+                setIsLoading(true)
+                setHasError(false)
+                setAttempt((n) => n + 1)
+              }}
+              variant="outline"
+            >
               Retry
             </Button>
           </div>

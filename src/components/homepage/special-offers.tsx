@@ -12,8 +12,6 @@ import {
 } from "@/lib/homepage-products"
 import { formatCurrency } from "@/lib/cart-checkout"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-
 interface Offer {
   id: string
   title: string
@@ -31,18 +29,11 @@ export function SpecialOffers() {
   const reducedMotion = useReducedMotion()
 
   React.useEffect(() => {
-    if (!API_URL) {
-      console.error("NEXT_PUBLIC_API_URL is not set")
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setIsLoading(false)
-      return
-    }
-
     const controller = new AbortController()
 
     async function fetchOffers() {
       try {
-        const res = await fetch(`${API_URL}/api/products`, {
+        const res = await fetch("/api/products", {
           cache: "no-store",
           signal: controller.signal,
         })

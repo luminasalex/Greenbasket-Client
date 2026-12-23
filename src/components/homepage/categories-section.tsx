@@ -9,8 +9,6 @@ import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL
-
 interface Category {
   id: string
   name: string
@@ -30,19 +28,9 @@ export function CategoriesSection() {
   const [attempt, setAttempt] = React.useState(0)
 
   React.useEffect(() => {
-    if (!API_URL) {
-      console.error("NEXT_PUBLIC_API_URL is not set")
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setHasError(true)
-      setIsLoading(false)
-      return
-    }
-
     const controller = new AbortController()
-    setIsLoading(true)
-    setHasError(false)
 
-    fetch(`${API_URL}/api/categories`, {
+    fetch("/api/categories", {
       cache: "no-store",
       signal: controller.signal,
     })
@@ -105,7 +93,14 @@ export function CategoriesSection() {
             <p className="mb-5 text-sm text-muted-foreground">
               Unable to load categories right now.
             </p>
-            <Button onClick={() => setAttempt((n) => n + 1)} variant="outline">
+            <Button
+              onClick={() => {
+                setIsLoading(true)
+                setHasError(false)
+                setAttempt((n) => n + 1)
+              }}
+              variant="outline"
+            >
               Retry
             </Button>
           </div>

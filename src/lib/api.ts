@@ -95,8 +95,8 @@ function resolveApiUrl(baseURL: string, path: string): string {
 }
 
 export const api = {
-  /** Base URL for all API requests */
-  baseURL: process.env.NEXT_PUBLIC_API_URL ?? "",
+  /** Base URL for all API requests (same-origin via /api proxy) */
+  baseURL: "",
 
   /** GET request with JSON response */
   async get<T>(path: string, init: RequestInit = {}): Promise<T> {

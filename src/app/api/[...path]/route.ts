@@ -25,18 +25,26 @@ const SKIPPED_RESPONSE_HEADERS = new Set([
   "keep-alive",
 ]);
 
-function getBackendOrigin(): URL | null {
-  const raw = process.env.BACKEND_API_URL?.trim();
-  if (!raw) return null;
-  try {
-    const parsed = new URL(raw);
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      return null;
+function getBackendOrigin(requestOrigin: string): URL | null {
+  const candidates = [
+    process.env.BACKEND_API_URL?.trim(),
+    process.env.NEXT_PUBLIC_API_URL?.trim(),
+  ].filter((value): value is string => Boolean(value));
+
+  for (const raw of candidates) {
+    try {
+      const parsed = new URL(raw);
+      if (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        parsed.origin !== requestOrigin
+      ) {
+        return parsed;
+      }
+    } catch {
+      continue;
     }
-    return parsed;
-  } catch {
-    return null;
   }
+  return null;
 }
 
 function stripCookieDomain(cookie: string): string {
@@ -58,23 +66,13 @@ async function proxyRequest(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> },
 ): Promise<NextResponse> {
-  const backendUrl = getBackendOrigin();
+  const backendUrl = getBackendOrigin(request.nextUrl.origin);
   if (!backendUrl) {
     return NextResponse.json(
       {
         success: false,
-        error: "BACKEND_API_URL is not configured on the frontend server.",
-      },
-      { status: 500 },
-    );
-  }
-
-  if (backendUrl.origin === request.nextUrl.origin) {
-    return NextResponse.json(
-      {
-        success: false,
         error:
-          "BACKEND_API_URL must point to the backend server, not this client app.",
+          "BACKEND_API_URL (or cross-origin NEXT_PUBLIC_API_URL) is not configured on the frontend server.",
       },
       { status: 500 },
     );

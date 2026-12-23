@@ -17,7 +17,10 @@ import { createAuthClient } from "better-auth/react";
  * @see implementation-plan.md §7.1 (Better Auth integration) and §8.7 (client auth)
  */
 export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_BETTER_AUTH_URL || undefined,
+  baseURL:
+    typeof window !== "undefined"
+      ? `${window.location.origin}/api/auth`
+      : undefined,
   fetchOptions: {
     credentials: "include",
   },
