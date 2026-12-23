@@ -46,8 +46,14 @@ export function PaymentNowButton({
       window.location.assign(initiation.checkoutUrl);
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : "";
+      const isCustomerAccessError =
+        /\b403\b|forbidden|customer profile only|customer account is inactive/i.test(
+          errorMessage,
+        );
       const description =
-        /\b409\b|already (?:been )?attempted|already in progress/i.test(
+        isCustomerAccessError
+          ? "Payments are available only to an active customer account. Sign in with the customer account that placed this order."
+          : /\b409\b|already (?:been )?attempted|already in progress/i.test(
           errorMessage,
         )
           ? "We couldn't confirm the previous payment session. Check your order status before trying again."
