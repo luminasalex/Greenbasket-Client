@@ -61,7 +61,7 @@ export default function ProductDetailPage() {
       setIsLoading(true)
       setError(null)
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products/${id}`, {
+        const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/products/${id}`, {
           cache: "no-store",
           credentials: "include",
         })

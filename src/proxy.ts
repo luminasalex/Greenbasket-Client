@@ -13,7 +13,21 @@ const SESSION_COOKIE_NAMES = [
   "__Secure-better-auth.session_token",
 ];
 
+function isCrossOriginBackend(request: NextRequest): boolean {
+  const apiUrl = process.env.NEXT_PUBLIC_API_URL?.trim();
+  if (!apiUrl) return false;
+  try {
+    return new URL(apiUrl).origin !== request.nextUrl.origin;
+  } catch {
+    return false;
+  }
+}
+
 export function proxy(request: NextRequest) {
+  if (isCrossOriginBackend(request)) {
+    return NextResponse.next();
+  }
+
   const { pathname, search } = request.nextUrl;
   const hasSessionCookie = SESSION_COOKIE_NAMES.some(
     (name) => !!request.cookies.get(name)?.value,

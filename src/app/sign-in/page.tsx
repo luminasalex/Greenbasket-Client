@@ -97,9 +97,19 @@ export default function SignInPage() {
     setError(null);
     setLoading(true);
     try {
+      const callbackUrl = new URLSearchParams(window.location.search).get(
+        "callbackUrl",
+      );
+      const callbackTarget = callbackUrl
+        ? new URL(callbackUrl, window.location.origin)
+        : null;
+      const redirectTo =
+        callbackTarget?.origin === window.location.origin
+          ? `${window.location.origin}${callbackTarget.pathname}${callbackTarget.search}${callbackTarget.hash}`
+          : `${window.location.origin}/dashboard`;
       const result = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/dashboard",
+        callbackURL: redirectTo,
       });
       if (result.error) {
         setError(result.error.message || "Google sign-in failed. Please try again.");
