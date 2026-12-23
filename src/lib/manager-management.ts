@@ -372,14 +372,12 @@ export function availableManagerOrderActions(order: {
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   paymentProvider: "sslcommerz" | "cod";
 }): ManagerOrderStatus[] {
+  if (order.paymentStatus !== "paid") return [];
+
   const actions: ManagerOrderStatus[] = [];
   const nextStatus = NEXT_ORDER_STATUS[order.status];
-  const canDeliver =
-    order.paymentProvider === "cod"
-      ? order.paymentStatus === "pending"
-      : order.paymentStatus === "paid";
 
-  if (nextStatus && (nextStatus !== "delivered" || canDeliver)) {
+  if (nextStatus) {
     actions.push(nextStatus);
   }
   if (
@@ -396,13 +394,10 @@ export function managerOrderActionUnavailableMessage(order: {
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   paymentProvider: "sslcommerz" | "cod";
 }): string | undefined {
+  if (order.paymentStatus !== "paid") {
+    return "Complete payment before manager actions are available. Unpaid orders are automatically cancelled after one hour.";
+  }
   if (order.status !== "out_for_delivery") return undefined;
-  if (order.paymentProvider === "sslcommerz" && order.paymentStatus !== "paid") {
-    return "Confirm the online payment before marking this order as delivered.";
-  }
-  if (order.paymentProvider === "cod" && order.paymentStatus !== "pending") {
-    return "This COD order cannot be marked delivered because its payment is no longer pending.";
-  }
   return undefined;
 }
 

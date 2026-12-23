@@ -219,8 +219,8 @@ test("builds order filters and exposes only valid next and cancellation actions"
     `/api/manager/orders?page=3&limit=10&orderId=${"c".repeat(24)}&status=confirmed&paymentStatus=pending&paymentProvider=cod`,
   );
   assert.equal(
-    availableManagerOrderActions(orderRecord).join(","),
-    "processing,cancelled",
+    availableManagerOrderActions(orderRecord).length,
+    0,
   );
   assert.deepEqual(
     availableManagerOrderActions({
@@ -228,7 +228,15 @@ test("builds order filters and exposes only valid next and cancellation actions"
       paymentStatus: "pending",
       paymentProvider: "cod",
     }),
-    ["confirmed", "cancelled"],
+    [],
+  );
+  assert.deepEqual(
+    availableManagerOrderActions({
+      status: "pending",
+      paymentStatus: "paid",
+      paymentProvider: "sslcommerz",
+    }),
+    ["confirmed"],
   );
   assert.deepEqual(
     availableManagerOrderActions({
@@ -244,7 +252,7 @@ test("builds order filters and exposes only valid next and cancellation actions"
       paymentStatus: "pending",
       paymentProvider: "cod",
     }),
-    ["delivered"],
+    [],
   );
   assert.deepEqual(
     availableManagerOrderActions({
@@ -264,19 +272,11 @@ test("builds order filters and exposes only valid next and cancellation actions"
   );
   assert.equal(
     managerOrderActionUnavailableMessage({
-      status: "out_for_delivery",
+      status: "pending",
       paymentStatus: "pending",
       paymentProvider: "sslcommerz",
     }),
-    "Confirm the online payment before marking this order as delivered.",
-  );
-  assert.equal(
-    managerOrderActionUnavailableMessage({
-      status: "out_for_delivery",
-      paymentStatus: "failed",
-      paymentProvider: "cod",
-    }),
-    "This COD order cannot be marked delivered because its payment is no longer pending.",
+    "Complete payment before manager actions are available. Unpaid orders are automatically cancelled after one hour.",
   );
   assert.deepEqual(
     availableManagerOrderActions({

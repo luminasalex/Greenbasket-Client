@@ -7,7 +7,6 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import {
   AlertCircle,
-  Banknote,
   CreditCard,
   Loader2,
   MapPin,
@@ -39,7 +38,6 @@ import {
   type Address,
   type Cart,
   type CheckoutResponse,
-  type PaymentProvider,
   type ProductSummary,
 } from "@/lib/cart-checkout";
 import {
@@ -58,8 +56,7 @@ export default function CheckoutPage() {
   );
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
-  const [paymentProvider, setPaymentProvider] =
-    useState<PaymentProvider>("cod");
+  const paymentProvider = "sslcommerz";
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -165,7 +162,7 @@ export default function CheckoutPage() {
       // Never send prices, discounts, tax, or totals — backend is authoritative.
       const result = await api.post<
         CheckoutResponse,
-        { paymentProvider: PaymentProvider; addressId: string }
+        { paymentProvider: "sslcommerz"; addressId: string }
       >("/api/checkout", {
         paymentProvider,
         addressId: selectedAddressId,
@@ -179,17 +176,6 @@ export default function CheckoutPage() {
         throw new Error(
           "The checkout response did not contain an order ID. Contact support before retrying.",
         );
-      }
-
-      if (paymentProvider === "cod") {
-        toast({
-          title: "Order placed",
-          description: "Your order was placed successfully.",
-        });
-        router.push(
-          `/checkout/success?orderIds=${encodeURIComponent(orderIds.join(","))}`,
-        );
-        return;
       }
 
       const flow = createSandboxPaymentFlow(orderIds);
@@ -212,7 +198,7 @@ export default function CheckoutPage() {
         );
       }
     } catch (err) {
-      if (orderIds.length > 0 && paymentProvider === "sslcommerz") {
+      if (orderIds.length > 0) {
         router.push(
           `/checkout/payment/failure?orderId=${encodeURIComponent(orderIds[0]!)}&reason=initiation`,
         );
@@ -395,46 +381,12 @@ export default function CheckoutPage() {
                 <CardHeader>
                   <CardTitle className="text-xl">Payment Method</CardTitle>
                   <p className="text-xs text-gray-500">
-                    Choose how you would like to pay for your order.
+                    Online payment is required to confirm your order. Orders
+                    that remain unpaid for one hour are automatically cancelled.
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => setPaymentProvider("cod")}
-                    className={`w-full text-left rounded-lg border p-4 flex items-start gap-3 transition-colors ${
-                      paymentProvider === "cod"
-                        ? "border-green-600 bg-green-50 ring-1 ring-green-600"
-                        : "border-gray-200 bg-white hover:border-green-300"
-                    }`}
-                  >
-                    <Banknote className="h-5 w-5 text-green-700 mt-0.5 shrink-0" />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-semibold text-gray-900">
-                          Cash on Delivery (COD)
-                        </span>
-                        <Badge variant="outline">Pay on Arrival</Badge>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">
-                        Pay in cash when your groceries arrive at your delivery
-                        address. Stores that do not accept COD will be validated
-                        by the server.
-                      </p>
-                    </div>
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled={isSubmitting}
-                    onClick={() => setPaymentProvider("sslcommerz")}
-                    className={`w-full text-left rounded-lg border p-4 flex items-start gap-3 transition-colors ${
-                      paymentProvider === "sslcommerz"
-                        ? "border-green-600 bg-green-50 ring-1 ring-green-600"
-                        : "border-gray-200 bg-white hover:border-green-300"
-                    }`}
-                  >
+                  <div className="w-full rounded-lg border border-green-600 bg-green-50 p-4 flex items-start gap-3 ring-1 ring-green-600">
                     <CreditCard className="h-5 w-5 text-green-700 mt-0.5 shrink-0" />
                     <div className="flex-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -448,7 +400,7 @@ export default function CheckoutPage() {
                         payments are not supported.
                       </p>
                     </div>
-                  </button>
+                  </div>
                 </CardContent>
               </Card>
 
@@ -578,14 +530,10 @@ export default function CheckoutPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="animate-spin" />
-                      {paymentProvider === "sslcommerz"
-                        ? "Starting Sandbox Payment..."
-                        : "Placing Order..."}
+                      Starting Sandbox Payment...
                     </>
-                  ) : paymentProvider === "sslcommerz" ? (
-                    "Place Order (Sandbox / Test Mode)"
                   ) : (
-                    "Place Order (Cash on Delivery)"
+                    "Place Order (Sandbox / Test Mode)"
                   )}
                 </Button>
               </CardFooter>
