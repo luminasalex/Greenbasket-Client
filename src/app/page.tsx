@@ -31,7 +31,7 @@ export default function HomePage() {
         <WhyChooseUs />
 
         {/* Categories */}
-        <CategoriesSection />
+        {/* <CategoriesSection /> */}
       </main>
 
       {/* Footer */}

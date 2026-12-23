@@ -85,6 +85,8 @@ export interface ProductFormValues {
   name: string;
   description: string;
   categoryId: string;
+  fixedCategorySlug: string;
+  fixedSubcategorySlug: string;
   price: string;
   discountPrice: string;
   stock: string;
@@ -98,6 +100,8 @@ export const EMPTY_PRODUCT_FORM: ProductFormValues = {
   name: "",
   description: "",
   categoryId: "",
+  fixedCategorySlug: "",
+  fixedSubcategorySlug: "",
   price: "",
   discountPrice: "",
   stock: "0",
@@ -112,6 +116,8 @@ export const productFormSchema = z
     name: z.string().trim().min(1, "Product name is required").max(160),
     description: z.string().trim().max(2000),
     categoryId: z.string().trim(),
+    fixedCategorySlug: z.string().trim().min(1, "Please select a fixed category"),
+    fixedSubcategorySlug: z.string().trim().min(1, "Please select a subcategory"),
     price: z
       .string()
       .trim()
@@ -185,6 +191,8 @@ export interface ProductMutationPayload {
   slug: string;
   description?: string;
   categoryId?: string;
+  fixedCategorySlug: string;
+  fixedSubcategorySlug: string;
   price: number;
   discountPrice?: number;
   stock: number;

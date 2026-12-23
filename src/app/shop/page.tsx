@@ -34,17 +34,22 @@ interface Product {
   isFeatured: boolean;
   unit: string;
   categoryId?: string;
+  fixedCategorySlug?: string;
+  fixedSubcategorySlug?: string;
 }
 
 interface Category {
-  _id: string;
+  id: string;
+  slug: string;
   name: string;
+  subcategories: Array<{ id: string; slug: string; name: string }>;
 }
 
 function ShopPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const urlSearch = searchParams.get("search")?.trim() ?? "";
+  const urlFixedCategory = searchParams.get("fixedCategorySlug")?.trim() ?? "";
   const { isAuthenticated, loading: authLoading } = useAuth();
   const [searchInput, setSearchInput] = useState(urlSearch);
   const loadMoreRef = useRef<HTMLDivElement | null>(null);
@@ -54,10 +59,12 @@ function ShopPageContent() {
   } | null>(null);
   const requestInFlight = useRef(false);
   const loadMoreTriggered = useRef(false);
+  const loadMoreTimer = useRef<number | null>(null);
   const [state, setState] = useState({
     products: [] as Product[],
     categories: [] as Category[],
-    selectedCategory: "",
+    selectedCategory: urlFixedCategory,
+    selectedSubcategory: "",
     sortBy: "price-low",
     searchQuery: urlSearch,
     availability: "all" as "all" | "in-stock" | "out-of-stock",
@@ -66,6 +73,7 @@ function ShopPageContent() {
     totalPages: 0,
     isLoading: true,
     isLoadingMore: false,
+    isWaitingForLoadMore: false,
     error: null as Error | null,
   });
 
@@ -75,13 +83,14 @@ function ShopPageContent() {
     setState((prev) => ({
       ...prev,
       searchQuery: urlSearch,
+      selectedCategory: urlFixedCategory,
       page: 1,
       products: [],
+      isWaitingForLoadMore: false,
     }));
-  }, [urlSearch]);
+  }, [urlSearch, urlFixedCategory]);
 
   useEffect(() => {
-    if (requestInFlight.current) return;
     const controller = new AbortController();
     requestInFlight.current = true;
 
@@ -96,13 +105,15 @@ function ShopPageContent() {
       try {
         const params = new URLSearchParams();
         if (state.selectedCategory)
-          params.append("categoryId", state.selectedCategory);
+          params.append("fixedCategorySlug", state.selectedCategory);
+        if (state.selectedSubcategory)
+          params.append("fixedSubcategorySlug", state.selectedSubcategory);
         if (state.sortBy) params.append("sortBy", state.sortBy);
         if (state.searchQuery) params.append("search", state.searchQuery);
         if (state.availability === "in-stock") params.append("minStock", "1");
         if (state.availability === "out-of-stock") params.append("maxStock", "0");
         params.append("page", String(currentPage));
-        params.append("limit", "15");
+        params.append("limit", "10");
 
         const [data, categories] = await Promise.all([
           api.get<{
@@ -112,7 +123,7 @@ function ShopPageContent() {
           }>(`/api/products?${params.toString()}`, {
             signal: controller.signal,
           }),
-          api.get<Category[]>("/api/categories", { cache: "no-store" }),
+          api.get<Category[]>("/api/categories/fixed", { cache: "no-store" }),
         ]);
 
         setState((prev) => {
@@ -130,6 +141,7 @@ function ShopPageContent() {
             products: combined,
             categories: categories ?? [],
             selectedCategory: state.selectedCategory,
+            selectedSubcategory: state.selectedSubcategory,
             sortBy: state.sortBy,
             searchQuery: state.searchQuery,
             availability: state.availability,
@@ -158,9 +170,13 @@ function ShopPageContent() {
     }
 
     void loadProducts();
-    return () => controller.abort();
+    return () => {
+      requestInFlight.current = false;
+      controller.abort();
+    };
   }, [
     state.selectedCategory,
+    state.selectedSubcategory,
     state.sortBy,
     state.searchQuery,
     state.availability,
@@ -180,24 +196,36 @@ function ShopPageContent() {
           !loadMoreTriggered.current
         ) {
           loadMoreTriggered.current = true;
-          setState((prev) =>
-            prev.page < prev.totalPages
-              ? { ...prev, page: prev.page + 1 }
-              : prev,
-          );
+          setState((prev) => ({ ...prev, isWaitingForLoadMore: true }));
+          loadMoreTimer.current = window.setTimeout(() => {
+            loadMoreTimer.current = null;
+            setState((prev) =>
+              prev.page < prev.totalPages
+                ? { ...prev, isWaitingForLoadMore: false, page: prev.page + 1 }
+                : { ...prev, isWaitingForLoadMore: false },
+            );
+          }, 2000);
         }
       },
       { rootMargin: "300px 0px" },
     );
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      if (loadMoreTimer.current !== null) {
+        window.clearTimeout(loadMoreTimer.current);
+        loadMoreTimer.current = null;
+      }
+    };
   }, [state.isLoading, state.isLoadingMore, state.page, state.totalPages]);
 
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setState((prev) => ({
       ...prev,
       selectedCategory: e.target.value,
+      selectedSubcategory: "",
       page: 1,
+      isWaitingForLoadMore: false,
     }));
   };
 
@@ -206,6 +234,7 @@ function ShopPageContent() {
       ...prev,
       sortBy: e.target.value as "price-low" | "price-high" | "name" | "newest",
       page: 1,
+      isWaitingForLoadMore: false,
     }));
   };
 
@@ -215,6 +244,7 @@ function ShopPageContent() {
       ...prev,
       searchQuery: searchInput.trim(),
       page: 1,
+      isWaitingForLoadMore: false,
     }));
   };
 
@@ -358,7 +388,7 @@ function ShopPageContent() {
             <div className="mb-8 rounded-xl border border-border/80 bg-white p-5 shadow-card sm:p-6">
               <form
                 onSubmit={handleSearch}
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
               >
                 <div className="min-w-0">
                   <label
@@ -391,6 +421,38 @@ function ShopPageContent() {
 
                 <div className="min-w-0">
                   <label
+                    htmlFor="shop-subcategory"
+                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                  >
+                    Subcategory
+                  </label>
+                  <select
+                    id="shop-subcategory"
+                    value={state.selectedSubcategory}
+                    disabled={!state.selectedCategory}
+                    onChange={(event) =>
+                      setState((prev) => ({
+                        ...prev,
+                        selectedSubcategory: event.target.value,
+                        page: 1,
+                        isWaitingForLoadMore: false,
+                      }))
+                    }
+                    className="gb-select"
+                  >
+                    <option value="">All subcategories</option>
+                    {state.categories
+                      .find((category) => category.slug === state.selectedCategory)
+                      ?.subcategories.map((subcategory) => (
+                        <option key={subcategory.id} value={subcategory.slug}>
+                          {subcategory.name}
+                        </option>
+                      ))}
+                  </select>
+                </div>
+
+                <div className="min-w-0">
+                  <label
                     htmlFor="shop-category"
                     className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
                   >
@@ -404,7 +466,7 @@ function ShopPageContent() {
                   >
                     <option value="">All Categories</option>
                     {state.categories.map((cat) => (
-                      <option key={cat._id} value={cat._id}>
+                      <option key={cat.id} value={cat.slug}>
                         {cat.name}
                       </option>
                     ))}
@@ -428,6 +490,7 @@ function ShopPageContent() {
                           | "in-stock"
                           | "out-of-stock",
                         page: 1,
+                        isWaitingForLoadMore: false,
                       }))
                     }
                     value={state.availability}
@@ -467,9 +530,13 @@ function ShopPageContent() {
                   ? product.images.find(isHttpImageUrl)
                   : undefined;
                 const prices = getProductCardPrices(product);
-                const categoryName = product.categoryId
+                const categoryName = (product as Product & { fixedCategorySlug?: string })
+                  .fixedCategorySlug
                   ? (state.categories.find(
-                      (category) => category._id === product.categoryId,
+                      (category) =>
+                        category.slug ===
+                        (product as Product & { fixedCategorySlug?: string })
+                          .fixedCategorySlug,
                     )?.name ?? "Uncategorized")
                   : null;
 
@@ -586,7 +653,12 @@ function ShopPageContent() {
             </div>
 
             <div ref={loadMoreRef} className="mt-8 text-center">
-              {state.isLoadingMore ? (
+              {state.isWaitingForLoadMore ? (
+                <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-forest-200 border-t-primary" />
+                  Loading next products...
+                </div>
+              ) : state.isLoadingMore ? (
                 <p className="text-sm text-muted-foreground">Loading more products...</p>
               ) : state.page < state.totalPages ? (
                 <p className="text-sm text-muted-foreground">Scroll to load more</p>

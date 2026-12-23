@@ -37,6 +37,8 @@ export const managerProductRecordSchema = z
     sku: z.string().optional(),
     unit: z.enum(PRODUCT_UNITS),
     categoryId: objectIdSchema.optional(),
+    fixedCategorySlug: z.string().optional(),
+    fixedSubcategorySlug: z.string().optional(),
     storeId: objectIdSchema,
     images: z.array(z.string().refine(isHttpImageUrl)),
     isActive: z.boolean(),
@@ -286,6 +288,8 @@ export function managerProductFormValues(
     name: product.name,
     description: product.description ?? "",
     categoryId: product.categoryId ?? "",
+    fixedCategorySlug: product.fixedCategorySlug ?? "",
+    fixedSubcategorySlug: product.fixedSubcategorySlug ?? "",
     price: String(product.price),
     discountPrice:
       product.discountPrice === undefined ? "" : String(product.discountPrice),
@@ -302,6 +306,8 @@ export interface ManagerProductMutationPayload {
   slug: string;
   description: string;
   categoryId?: string;
+  fixedCategorySlug: string;
+  fixedSubcategorySlug: string;
   price: number;
   discountPrice?: number;
   stock?: number;
@@ -320,6 +326,8 @@ export function buildManagerProductPayload(
     slug: slugifyProductName(form.name),
     description: form.description,
     ...(form.categoryId ? { categoryId: form.categoryId } : {}),
+    fixedCategorySlug: form.fixedCategorySlug,
+    fixedSubcategorySlug: form.fixedSubcategorySlug,
     price: form.price,
     ...(form.discountPrice !== undefined
       ? { discountPrice: form.discountPrice }

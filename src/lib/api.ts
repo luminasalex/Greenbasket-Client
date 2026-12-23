@@ -1,4 +1,4 @@
-async function getHttpError(response: Response): Promise<Error> {
+async function getHttpError(response: Response, path: string): Promise<Error> {
   const fallback = `API request failed [${response.status}]: ${response.statusText}`;
 
   if (response.headers.get("content-type")?.includes("application/json")) {
@@ -7,11 +7,32 @@ async function getHttpError(response: Response): Promise<Error> {
       if (
         typeof payload === "object" &&
         payload !== null &&
-        "error" in payload &&
-        typeof payload.error === "string" &&
-        payload.error.trim()
+        (
+          ("message" in payload && typeof payload.message === "string") ||
+          ("error" in payload && typeof payload.error === "string")
+        )
       ) {
-        return new Error(`API error [${response.status}]: ${payload.error}`);
+        const serverMessage =
+          "message" in payload && typeof payload.message === "string"
+            ? payload.message
+            : "error" in payload && typeof payload.error === "string"
+              ? payload.error
+              : "";
+        if (response.status === 409 && /products/i.test(path)) {
+          return new Error(
+            serverMessage ||
+              "This product could not be added because a matching value already exists. Please use a unique product name.",
+          );
+        }
+        if (response.status === 409) {
+          return new Error(
+            serverMessage ||
+              "This action conflicts with existing data. Please review and try again.",
+          );
+        }
+        if (serverMessage.trim()) {
+          return new Error(`API error [${response.status}]: ${serverMessage}`);
+        }
       }
     } catch {
       return new Error(fallback);
@@ -89,7 +110,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw await getHttpError(response)
+      throw await getHttpError(response, path)
     }
 
     const json = await response.json()
@@ -115,7 +136,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw await getHttpError(response)
+      throw await getHttpError(response, path)
     }
 
     const json = await response.json()
@@ -142,7 +163,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw await getHttpError(response)
+      throw await getHttpError(response, path)
     }
 
     const json = await response.json()
@@ -169,7 +190,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw await getHttpError(response)
+      throw await getHttpError(response, path)
     }
 
     const json = await response.json()
@@ -191,7 +212,7 @@ export const api = {
     })
 
     if (!response.ok) {
-      throw await getHttpError(response)
+      throw await getHttpError(response, path)
     }
 
     const json = await response.json()
@@ -215,7 +236,7 @@ export const api = {
     const response = await fetch(resolveApiUrl(this.baseURL, path), options)
 
     if (!response.ok) {
-      throw await getHttpError(response)
+      throw await getHttpError(response, path)
     }
 
     return response.json()

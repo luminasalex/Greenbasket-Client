@@ -28,6 +28,8 @@ const productRecord = {
   price: 2.5,
   stock: 12,
   unit: "kg",
+  fixedCategorySlug: "fruits",
+  fixedSubcategorySlug: "fresh-fruits",
   storeId: "b".repeat(24),
   images: ["https://example.com/apples.jpg"],
   isActive: true,

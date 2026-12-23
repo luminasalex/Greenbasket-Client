@@ -37,6 +37,8 @@ interface AdminProduct {
   unit: ProductUnit;
   storeId: string;
   categoryId?: string;
+  fixedCategorySlug?: string;
+  fixedSubcategorySlug?: string;
   images: string[];
   isActive: boolean;
   isFeatured: boolean;
@@ -53,6 +55,19 @@ interface CategoryOption {
   name: string;
   storeId: string;
   isActive: boolean;
+}
+
+interface FixedSubcategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+interface FixedCategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+  subcategories: FixedSubcategoryOption[];
 }
 
 interface ProductPage {
@@ -73,6 +88,8 @@ interface ProductForm {
   unit: ProductUnit;
   storeId: string;
   categoryId: string;
+  fixedCategorySlug: string;
+  fixedSubcategorySlug: string;
   imagesText: string;
   isActive: boolean;
   isFeatured: boolean;
@@ -89,6 +106,8 @@ const EMPTY_FORM: ProductForm = {
   unit: "piece",
   storeId: "",
   categoryId: "",
+  fixedCategorySlug: "",
+  fixedSubcategorySlug: "",
   imagesText: "",
   isActive: true,
   isFeatured: false,
@@ -126,6 +145,8 @@ const formSchema = z
     unit: z.enum(PRODUCT_UNITS),
     storeId: z.string().regex(/^[a-f\d]{24}$/i, "Choose a store"),
     categoryId: z.string(),
+    fixedCategorySlug: z.string().trim().min(1, "Category is required"),
+    fixedSubcategorySlug: z.string().trim().min(1, "Subcategory is required"),
     imagesText: z.string(),
     isActive: z.boolean(),
     isFeatured: z.boolean(),
@@ -182,6 +203,8 @@ function toForm(product: AdminProduct): ProductForm {
     unit: product.unit,
     storeId: product.storeId,
     categoryId: product.categoryId ?? "",
+    fixedCategorySlug: product.fixedCategorySlug ?? "",
+    fixedSubcategorySlug: product.fixedSubcategorySlug ?? "",
     imagesText: product.images.join("\n"),
     isActive: product.isActive,
     isFeatured: product.isFeatured,
@@ -192,6 +215,7 @@ export function AdminProductManagement() {
   const [products, setProducts] = useState<ProductPage | null>(null);
   const [stores, setStores] = useState<StoreOption[]>([]);
   const [categories, setCategories] = useState<CategoryOption[]>([]);
+  const [fixedCategories, setFixedCategories] = useState<FixedCategoryOption[]>([]);
   const [queryInput, setQueryInput] = useState("");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -212,17 +236,20 @@ export function AdminProductManagement() {
         limit: String(PAGE_SIZE),
       });
       if (query) params.set("search", query);
-      const [productPage, storeOptions, categoryOptions] = await Promise.all([
+      const [productPage, storeOptions, categoryOptions, fixedCategoryOptions] =
+        await Promise.all([
         api.get<ProductPage>(`/api/admin/products?${params.toString()}`, {
           cache: "no-store",
         }),
         api.get<StoreOption[]>("/api/stores", { cache: "no-store" }),
         api.get<CategoryOption[]>("/api/categories", { cache: "no-store" }),
+        api.get<FixedCategoryOption[]>("/api/categories/fixed", { cache: "no-store" }),
       ]);
       if (requestId !== productRequestId.current) return;
       setProducts(productPage);
       setStores(storeOptions.filter((store) => store.isActive));
       setCategories(categoryOptions.filter((category) => category.isActive));
+      setFixedCategories(fixedCategoryOptions);
     } catch (loadError) {
       if (requestId !== productRequestId.current) return;
       setError(getApiErrorMessage(loadError, "Unable to load admin products."));
@@ -283,6 +310,8 @@ export function AdminProductManagement() {
       unit: value.unit,
       storeId: value.storeId,
       ...(value.categoryId ? { categoryId: value.categoryId } : {}),
+      fixedCategorySlug: value.fixedCategorySlug,
+      fixedSubcategorySlug: value.fixedSubcategorySlug,
       images: parseImageUrlsText(value.imagesText),
       isActive: value.isActive,
       isFeatured: value.isFeatured,
@@ -451,22 +480,58 @@ export function AdminProductManagement() {
               <label className="space-y-1.5 text-sm font-medium text-slate-700">
                 <span>Category</span>
                 <select
-                  value={form.categoryId}
+                  value={form.fixedCategorySlug}
                   onChange={(event) =>
                     setForm((current) => ({
                       ...current,
-                      categoryId: event.target.value,
+                      fixedCategorySlug: event.target.value,
+                      fixedSubcategorySlug: "",
                     }))
                   }
                   className="gb-select min-h-10 w-full"
                 >
-                  <option value="">No category</option>
-                  {categoriesForStore.map((category) => (
-                    <option key={category._id} value={category._id}>
+                  <option value="">Select fixed category</option>
+                  {fixedCategories.map((category) => (
+                    <option key={category.id} value={category.slug}>
                       {category.name}
                     </option>
                   ))}
                 </select>
+                {fieldErrors.fixedCategorySlug && (
+                  <span className="block text-xs text-red-600">
+                    {fieldErrors.fixedCategorySlug}
+                  </span>
+                )}
+              </label>
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Subcategory</span>
+                <select
+                  value={form.fixedSubcategorySlug}
+                  disabled={!form.fixedCategorySlug}
+                  onChange={(event) =>
+                    setForm((current) => ({
+                      ...current,
+                      fixedSubcategorySlug: event.target.value,
+                    }))
+                  }
+                  className="gb-select min-h-10 w-full"
+                >
+                  <option value="">Select subcategory</option>
+                  {fixedCategories
+                    .find(
+                      (category) => category.slug === form.fixedCategorySlug,
+                    )
+                    ?.subcategories.map((subcategory) => (
+                      <option key={subcategory.id} value={subcategory.slug}>
+                        {subcategory.name}
+                      </option>
+                    ))}
+                </select>
+                {fieldErrors.fixedSubcategorySlug && (
+                  <span className="block text-xs text-red-600">
+                    {fieldErrors.fixedSubcategorySlug}
+                  </span>
+                )}
               </label>
               <label className="space-y-1.5 text-sm font-medium text-slate-700">
                 <span>Price</span>

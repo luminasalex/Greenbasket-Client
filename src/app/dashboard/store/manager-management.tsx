@@ -61,7 +61,10 @@ import {
   type ManagerProductFilters,
   type ManagerProductRecord,
 } from "@/lib/manager-management";
-import { PRODUCT_UNITS } from "@/lib/product-management-schema";
+import {
+  parseImageUrlsText,
+  PRODUCT_UNITS,
+} from "@/lib/product-management-schema";
 import type { ManagerOrderStatus } from "@/lib/manager-dashboard";
 
 const PAGE_SIZE = 10;
@@ -102,6 +105,19 @@ interface ManagerPage<T> {
   total: number;
   page: number;
   totalPages: number;
+}
+
+interface FixedSubcategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+}
+
+interface FixedCategoryOption {
+  id: string;
+  slug: string;
+  name: string;
+  subcategories: FixedSubcategoryOption[];
 }
 
 function formatNumber(value: number): string {
@@ -259,6 +275,12 @@ function ProductEditor({
   const [addingCategorySlug, setAddingCategorySlug] = useState<string | null>(
     null,
   );
+  const [fixedCategories, setFixedCategories] = useState<
+    FixedCategoryOption[]
+  >([]);
+  const [fixedCategoriesError, setFixedCategoriesError] = useState<
+    string | null
+  >(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -298,6 +320,30 @@ function ProductEditor({
       cancelled = true;
     };
   }, [categoryAttempt]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<unknown>("/api/categories/fixed", { cache: "no-store" })
+      .then((response) => {
+        if (cancelled) return;
+        if (!Array.isArray(response) || response.length !== 18) {
+          throw new Error("Unexpected fixed category response.");
+        }
+        setFixedCategories(response as FixedCategoryOption[]);
+        setFixedCategoriesError(null);
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setFixedCategoriesError(
+            getApiErrorMessage(error, "Unable to load fixed categories."),
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -467,30 +513,82 @@ function ProductEditor({
                 </span>
               )}
             </label>
-            <label className="space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
-              Product image URLs
-              <textarea
-                className={TEXTAREA_CLASS}
-                value={values.imageUrlsText}
-                placeholder="https://example.com/product-image.jpg"
-                rows={3}
-                aria-required="true"
-                onChange={(event) =>
-                  updateValue("imageUrlsText", event.currentTarget.value)
-                }
-                aria-invalid={Boolean(fieldErrors.imageUrlsText)}
-                aria-describedby={
-                  fieldErrors.imageUrlsText
-                    ? "product-image-help product-image-error"
-                    : "product-image-help"
-                }
-              />
+            <div className="space-y-2 sm:col-span-2">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-sm font-medium text-slate-700">
+                  Product image URLs
+                </p>
+                {parseImageUrlsText(values.imageUrlsText).length < 5 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    onClick={() => {
+                      const urls = parseImageUrlsText(values.imageUrlsText);
+                      const nextUrls =
+                        urls.length > 0 ? [...urls, ""] : ["", ""];
+                      updateValue("imageUrlsText", nextUrls.join("\n"));
+                    }}
+                  >
+                    <Plus className="h-4 w-4" />
+                    Add image URL
+                  </Button>
+                )}
+              </div>
+              {(() => {
+                const parsedUrls = parseImageUrlsText(values.imageUrlsText);
+                const rawImageSlots = values.imageUrlsText
+                  .split(/\r?\n/)
+                  .map((line) => line);
+                const imageInputs =
+                  rawImageSlots.length > 0 &&
+                  (rawImageSlots.some((slot) => slot !== "") ||
+                    values.imageUrlsText.includes("\n"))
+                    ? rawImageSlots
+                    : parsedUrls.length > 0
+                      ? parsedUrls
+                      : [""];
+                return (
+                  <div className="space-y-2">
+                    {imageInputs.map((url, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        <Input
+                          type="url"
+                          value={url}
+                          placeholder={`https://example.com/product-image-${index + 1}.jpg`}
+                          aria-label={`Product image URL ${index + 1}`}
+                          onChange={(event) => {
+                            const nextUrls = [...imageInputs];
+                            nextUrls[index] = event.currentTarget.value;
+                            updateValue("imageUrlsText", nextUrls.join("\n"));
+                          }}
+                        />
+                        {index > 0 && (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              const nextUrls = imageInputs.filter(
+                                (_, imageIndex) => imageIndex !== index,
+                              );
+                              updateValue("imageUrlsText", nextUrls.join("\n"));
+                            }}
+                          >
+                            Remove
+                          </Button>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                );
+              })()}
               <span
                 id="product-image-help"
                 className="block text-xs font-normal text-slate-500"
               >
-                Required: add 1–5 public HTTP(S) image URLs, one per line. The
-                first image appears in the customer catalog and product page.
+                Required: add 1–5 public HTTP(S) image URLs. The first image
+                appears in the customer catalog and product page.
               </span>
               {fieldErrors.imageUrlsText && (
                 <span
@@ -500,7 +598,7 @@ function ProductEditor({
                   {fieldErrors.imageUrlsText}
                 </span>
               )}
-            </label>
+            </div>
             <label className="space-y-1.5 text-sm font-medium text-slate-700">
               Price
               <Input
@@ -593,109 +691,63 @@ function ProductEditor({
               Category
               <select
                 className={`w-full ${SELECT_CLASS}`}
-                value={values.categoryId}
-                disabled={categoryState.status !== "success"}
-                onChange={(event) => updateValue("categoryId", event.currentTarget.value)}
-                aria-invalid={Boolean(fieldErrors.categoryId)}
-                aria-describedby="category-select-help"
+                value={values.fixedCategorySlug}
+                onChange={(event) => {
+                  updateValue("fixedCategorySlug", event.currentTarget.value);
+                  updateValue("fixedSubcategorySlug", "");
+                }}
+                aria-invalid={Boolean(fieldErrors.fixedCategorySlug)}
               >
-                <option value="">No category</option>
-                {product &&
-                  values.categoryId &&
-                  categoryState.status === "success" &&
-                  !categoryState.data.categories.some(
-                    (category) => category._id === values.categoryId,
-                  ) && (
-                    <option value={values.categoryId}>
-                      Current category (unavailable)
-                    </option>
-                  )}
-                {categoryState.status === "success" &&
-                    categoryState.data.categories.map((category) => (
-                    <option key={category._id} value={category._id}>
-                      {category.name}
-                    </option>
-                  ))}
+                <option value="">Select a fixed category</option>
+                {fixedCategories.map((category) => (
+                  <option key={category.id} value={category.slug}>
+                    {category.name}
+                  </option>
+                ))}
               </select>
               <span
                 id="category-select-help"
                 className="block text-xs font-normal text-slate-500"
               >
-                {categoryState.status === "loading"
-                  ? "Loading store categories..."
-                  : categoryState.status === "success" &&
-                      categoryState.data.categories.length === 0
-                    ? "No active categories are available for this store."
-                    : "Choose a category assigned to your store, or leave as no category."}
+                Choose from the predefined GreenBasket category catalog.
               </span>
-              {fieldErrors.categoryId && (
+              {fixedCategoriesError && (
                 <span className="block text-xs text-red-700">
-                  {fieldErrors.categoryId}
+                  {fixedCategoriesError}
+                </span>
+              )}
+              {fieldErrors.fixedCategorySlug && (
+                <span className="block text-xs text-red-700">
+                  {fieldErrors.fixedCategorySlug}
                 </span>
               )}
             </label>
             <label className="space-y-1.5 text-sm font-medium text-slate-700 sm:col-span-2">
-              Search common categories to add
-              <Input
-                value={categorySearch}
-                disabled={
-                  categoryState.status !== "success" ||
-                  addingCategorySlug !== null
-                }
-                placeholder="Search e.g. Fresh Produce"
+              Subcategory
+              <select
+                className={`w-full ${SELECT_CLASS}`}
+                value={values.fixedSubcategorySlug}
+                disabled={!values.fixedCategorySlug}
                 onChange={(event) =>
-                  setCategorySearch(event.currentTarget.value)
+                  updateValue("fixedSubcategorySlug", event.currentTarget.value)
                 }
-                aria-describedby="common-category-help"
-              />
-              <span
-                id="common-category-help"
-                className="block text-xs font-normal text-slate-500"
+                aria-invalid={Boolean(fieldErrors.fixedSubcategorySlug)}
               >
-                Choose a result to add that standard category to your store and
-                assign it to this product.
-              </span>
+                <option value="">Select a subcategory</option>
+                {fixedCategories
+                  .find((category) => category.slug === values.fixedCategorySlug)
+                  ?.subcategories.map((subcategory) => (
+                    <option key={subcategory.id} value={subcategory.slug}>
+                      {subcategory.name}
+                    </option>
+                  ))}
+              </select>
+              {fieldErrors.fixedSubcategorySlug && (
+                <span className="block text-xs text-red-700">
+                  {fieldErrors.fixedSubcategorySlug}
+                </span>
+              )}
             </label>
-            {categoryQuery && categoryState.status === "success" && (
-              <div
-                className="sm:col-span-2"
-                aria-live="polite"
-                aria-label="Common category search results"
-              >
-                {matchingCommonCategories.length > 0 ? (
-                  <ul className="max-h-40 space-y-1 overflow-y-auto rounded-md border border-slate-200 p-2">
-                    {matchingCommonCategories.map((category) => (
-                      <li key={category.slug}>
-                        <button
-                          type="button"
-                          className="w-full rounded px-3 py-2 text-left text-sm text-slate-700 hover:bg-emerald-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
-                          disabled={addingCategorySlug !== null}
-                          onClick={() =>
-                            void handleAddCommonCategory(category)
-                          }
-                        >
-                          {addingCategorySlug === category.slug
-                            ? `Adding ${category.name}...`
-                            : `Add ${category.name}`}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                ) : (
-                  <p className="rounded-md border border-slate-200 px-3 py-2 text-sm text-slate-500">
-                    No new common categories match this search.
-                  </p>
-                )}
-              </div>
-            )}
-            {categoryState.status === "error" && (
-              <div className="sm:col-span-2">
-                <ErrorState
-                  message={categoryState.message}
-                  onRetry={() => setCategoryAttempt((attempt) => attempt + 1)}
-                />
-              </div>
-            )}
           </div>
           <div className="flex flex-wrap gap-6 border-t border-slate-100 pt-4">
             <label className="flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">

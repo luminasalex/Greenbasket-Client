@@ -64,7 +64,6 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
   const [order, setOrder] = useState<Order | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isRetrying, setIsRetrying] = useState(false);
-  const handledReturn = useRef<string | null>(null);
   const retryStarted = useRef(false);
 
   const loadOrder = useCallback(async (id: string) => {
@@ -80,16 +79,14 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
     if (authLoading) return;
     if (!isAuthenticated) return;
 
-    const returnKey = [
-      outcome,
-      transactionId,
-      validationId,
-      orderIdFromUrl,
-    ].join(":");
-    if (handledReturn.current === returnKey) return;
-    handledReturn.current = returnKey;
-
     let cancelled = false;
+    const timeout = window.setTimeout(() => {
+      if (cancelled) return;
+      setError(
+        "Payment verification took too long. Check My Orders; do not retry while the server status is uncertain.",
+      );
+      setStatus("error");
+    }, 20_000);
     const run = async () => {
       setStatus("loading");
       setError(null);
@@ -210,6 +207,7 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
     void run();
     return () => {
       cancelled = true;
+      window.clearTimeout(timeout);
     };
   }, [
     authLoading,

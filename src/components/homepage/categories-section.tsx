@@ -51,7 +51,12 @@ export function CategoriesSection() {
         return res.json() as Promise<{ data?: Category[] }>
       })
       .then((body) => {
-        setCategories(body.data ?? [])
+        setCategories(
+          (body.data ?? []).map((category) => ({
+            ...category,
+            productCount: 0,
+          })),
+        )
       })
       .catch((err) => {
         if (controller.signal.aborted) return
@@ -136,7 +141,7 @@ export function CategoriesSection() {
                 className="group overflow-hidden rounded-xl border border-border/80 bg-card shadow-card transition-all hover:border-forest-200 hover:shadow-card-hover"
               >
                 <Link
-                  href={`/shop/${category.slug}`}
+                  href={`/shop?fixedCategorySlug=${encodeURIComponent(category.slug)}`}
                   className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-forest-50/70">

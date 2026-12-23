@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Menu, Search, ShoppingCart, Sparkles } from "lucide-react";
+import { ChevronDown, Menu, Search, ShoppingCart } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -269,13 +269,6 @@ export function Navbar() {
           >
             Shop
           </Link>
-          <Link
-            href="/ai-assistant"
-            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
-            AI Assistant
-          </Link>
           {showCustomerLinks && <CartLink cartCount={visibleCartCount} />}
 
           {isAuthenticated ? (
@@ -407,13 +400,6 @@ export function Navbar() {
                   className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
                 >
                   Shop
-                </Link>
-                <Link
-                  href="/ai-assistant"
-                  className="flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                >
-                  <Sparkles className="h-4 w-4 text-forest-700" aria-hidden="true" />
-                  AI Assistant
                 </Link>
                 {showCustomerLinks && (
                   <CartLink cartCount={visibleCartCount} mobile />

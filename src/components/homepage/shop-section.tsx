@@ -15,6 +15,7 @@ import { isHttpImageUrl } from "@/lib/image-url";
 import { getProductCardPrices } from "@/lib/product-pricing";
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
+const SHOP_SECTION_PRODUCT_LIMIT = 6;
 
 export function ShopSection() {
   const [products, setProducts] = React.useState<HomepageProduct[]>([]);
@@ -30,7 +31,7 @@ export function ShopSection() {
     async function loadProducts() {
       try {
         const response = await fetch(
-          `${API_URL}/api/products?limit=6&sortBy=newest`,
+          `${API_URL}/api/products?limit=${SHOP_SECTION_PRODUCT_LIMIT}&sortBy=newest`,
           { cache: "no-store", signal: controller.signal },
         );
         if (!response.ok) throw new Error("Unable to load shop products");
@@ -38,7 +39,7 @@ export function ShopSection() {
         if (parsed) {
           const nonFeatured = parsed.filter((product) => !product.isFeatured);
           const catalog = nonFeatured.length > 0 ? nonFeatured : parsed;
-          setProducts(catalog.slice(0, 6));
+          setProducts(catalog.slice(0, SHOP_SECTION_PRODUCT_LIMIT));
         }
       } catch (error) {
         if (!controller.signal.aborted) console.error(error);
@@ -72,7 +73,7 @@ export function ShopSection() {
 
         {isLoading ? (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 6 }, (_, index) => (
+            {Array.from({ length: SHOP_SECTION_PRODUCT_LIMIT }, (_, index) => (
               <Skeleton key={index} className="h-80 rounded-xl" />
             ))}
           </div>

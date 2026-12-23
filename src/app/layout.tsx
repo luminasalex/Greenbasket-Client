@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { Toaster } from "@/components/ui/use-toast";
 import { StaffPublicRouteGuard } from "@/components/auth/staff-public-route-guard";
+import { SupportAiChatbot } from "@/components/support-ai-chatbot";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -39,6 +40,7 @@ export default function RootLayout({
     >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <StaffPublicRouteGuard>{children}</StaffPublicRouteGuard>
+        <SupportAiChatbot />
         <Toaster />
       </body>
     </html>
