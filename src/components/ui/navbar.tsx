@@ -27,57 +27,114 @@ import type { Cart } from "@/lib/cart-checkout";
 import {
   classifyDashboardProfile,
   getDashboardRedirect,
+  type DashboardAccess,
 } from "@/lib/dashboard-routing";
+
+function CartLink({
+  count,
+  mobile = false,
+}: {
+  count: number;
+  mobile?: boolean;
+}) {
+  return (
+    <Link
+      href="/cart"
+      className={`relative inline-flex items-center gap-1.5 ${
+        mobile
+          ? "py-2 px-4 text-gray-700 hover:bg-gray-100 rounded"
+          : "text-gray-600 hover:text-green-600"
+      } transition-colors`}
+      aria-label={`Cart${count ? `, ${count} items` : ""}`}
+    >
+      <ShoppingCart className="h-4 w-4" />
+      Cart
+      <span
+        aria-live="polite"
+        className="inline-flex min-w-5 items-center justify-center rounded-full bg-green-100 px-1.5 text-xs font-semibold text-green-800"
+      >
+        {count}
+      </span>
+    </Link>
+  );
+}
 
 export function Navbar() {
   const { user, isAuthenticated, loading } = useAuth();
-  const [dashboardHref, setDashboardHref] = React.useState("/dashboard");
-  const [cartCount, setCartCount] = React.useState(0);
+  const [accessState, setAccessState] = React.useState<{
+    userId: string;
+    access: DashboardAccess;
+  } | null>(null);
+  const [cartState, setCartState] = React.useState<{
+    userId: string;
+    count: number;
+  } | null>(null);
   const [signOutError, setSignOutError] = React.useState<string | null>(null);
+  const dashboardAccess =
+    user?.id && accessState?.userId === user.id ? accessState.access : null;
+  const dashboardHref =
+    getDashboardRedirect("/dashboard", dashboardAccess ?? "invalid") ??
+    "/dashboard";
+  const cartCount =
+    user?.id && cartState?.userId === user.id ? cartState.count : 0;
 
   React.useEffect(() => {
-    if (!isAuthenticated) {
-      setCartCount(0);
-      setDashboardHref("/dashboard");
-      return;
-    }
+    if (!isAuthenticated || !user?.id) return;
 
     let cancelled = false;
-    const loadCartCount = () => {
-      api
-        .get<Cart | null>("/api/carts", { cache: "no-store" })
-        .then((cart) => {
-          if (!cancelled) {
-            setCartCount(
-              cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0,
-            );
-          }
-        })
-        .catch((error: unknown) => {
-          if (cancelled) return;
-          console.error("Could not load cart count:", error);
-          setCartCount(0);
-        });
-    };
+    let loadCartCount: (() => void) | null = null;
+    const userId = user.id;
 
     api
       .get<unknown>("/api/dashboard/me", { cache: "no-store" })
       .then((profile) => {
         if (cancelled) return;
         const access = classifyDashboardProfile(profile);
-        setDashboardHref(getDashboardRedirect("/dashboard", access) ?? "/dashboard");
+        setAccessState({ userId, access });
+        if (access !== "customer") {
+          return;
+        }
+
+        loadCartCount = () => {
+          api
+            .get<Cart | null>("/api/carts", { cache: "no-store" })
+            .then((cart) => {
+              if (!cancelled) {
+                setCartState({
+                  userId,
+                  count:
+                    cart?.items.reduce(
+                      (total, item) => total + item.quantity,
+                      0,
+                    ) ?? 0,
+                });
+              }
+            })
+            .catch((error: unknown) => {
+              if (cancelled) return;
+              console.error("Could not load cart count:", error);
+              setCartState({ userId, count: 0 });
+            });
+        };
+        loadCartCount();
+        window.addEventListener("greenbasket:cart-updated", loadCartCount);
       })
       .catch((error: unknown) => {
-        if (!cancelled) console.error("Could not load dashboard role:", error);
+        if (!cancelled) {
+          setAccessState({ userId, access: "invalid" });
+          console.error("Could not load dashboard role:", error);
+        }
       });
 
-    loadCartCount();
-    window.addEventListener("greenbasket:cart-updated", loadCartCount);
     return () => {
       cancelled = true;
-      window.removeEventListener("greenbasket:cart-updated", loadCartCount);
+      if (loadCartCount) {
+        window.removeEventListener("greenbasket:cart-updated", loadCartCount);
+      }
     };
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user?.id]);
+
+  const showCustomerLinks = !isAuthenticated || dashboardAccess === "customer";
 
   const signOut = async () => {
     setSignOutError(null);
@@ -94,25 +151,6 @@ export function Navbar() {
       );
     }
   };
-
-  const CartLink = ({ mobile = false }: { mobile?: boolean }) => (
-    <Link
-      href="/cart"
-      className={`relative inline-flex items-center gap-1.5 ${
-        mobile ? "py-2 px-4 text-gray-700 hover:bg-gray-100 rounded" : "text-gray-600 hover:text-green-600"
-      } transition-colors`}
-      aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
-    >
-      <ShoppingCart className="h-4 w-4" />
-      Cart
-      <span
-        aria-live="polite"
-        className="inline-flex min-w-5 items-center justify-center rounded-full bg-green-100 px-1.5 text-xs font-semibold text-green-800"
-      >
-        {cartCount}
-      </span>
-    </Link>
-  );
 
   if (loading) {
     return (
@@ -149,16 +187,18 @@ export function Navbar() {
           <Sparkles className="h-4 w-4" />
           AI Assistant
         </Link>
-        <CartLink />
+        {showCustomerLinks && <CartLink count={cartCount} />}
 
         {isAuthenticated ? (
           <>
             <Link href={dashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
               Dashboard
             </Link>
-            <Link href="/account/orders" className="text-gray-600 hover:text-green-600 transition-colors">
-              My orders
-            </Link>
+            {dashboardAccess === "customer" && (
+              <Link href="/account/orders" className="text-gray-600 hover:text-green-600 transition-colors">
+                My orders
+              </Link>
+            )}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <button className="inline-flex items-center gap-1 text-gray-600 hover:text-green-600">
@@ -172,9 +212,11 @@ export function Navbar() {
                 <DropdownMenuItem asChild>
                   <Link href="/account/profile">Profile settings</Link>
                 </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href="/account/addresses">Delivery addresses</Link>
-                </DropdownMenuItem>
+                {dashboardAccess === "customer" && (
+                  <DropdownMenuItem asChild>
+                    <Link href="/account/addresses">Delivery addresses</Link>
+                  </DropdownMenuItem>
+                )}
                 <DropdownMenuItem onSelect={() => void signOut()}>
                   Sign out
                 </DropdownMenuItem>
@@ -232,7 +274,7 @@ export function Navbar() {
               <Sparkles className="h-4 w-4" />
               AI Assistant
             </Link>
-            <CartLink mobile />
+            {showCustomerLinks && <CartLink count={cartCount} mobile />}
             {isAuthenticated ? (
               <>
                 <Link href={dashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
@@ -241,9 +283,16 @@ export function Navbar() {
                 <Link href="/account/profile" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
                   Profile
                 </Link>
-                <Link href="/account/orders" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-                  My orders
-                </Link>
+                {dashboardAccess === "customer" && (
+                  <Link href="/account/orders" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                    My orders
+                  </Link>
+                )}
+                {dashboardAccess === "customer" && (
+                  <Link href="/account/addresses" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                    Delivery addresses
+                  </Link>
+                )}
                 <button onClick={() => void signOut()} className="text-red-600 hover:text-red-800">
                   Sign out
                 </button>

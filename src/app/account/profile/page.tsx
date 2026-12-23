@@ -200,14 +200,16 @@ export default function CustomerProfilePage() {
               View and update your personal account information.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/account/addresses">Addresses</Link>
-            </Button>
-            <Button variant="outline" size="sm" asChild>
-              <Link href="/account/orders">My Orders</Link>
-            </Button>
-          </div>
+          {profile?.role === "customer" && (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/account/addresses">Addresses</Link>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/account/orders">My Orders</Link>
+              </Button>
+            </div>
+          )}
         </div>
 
         {feedback && (

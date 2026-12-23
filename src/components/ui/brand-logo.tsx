@@ -26,7 +26,7 @@ export function BrandLogo({
         alt="GreenBasket"
         width={240}
         height={160}
-        priority={priority}
+        loading={priority ? "eager" : "lazy"}
         className={imageClassName}
       />
     </Link>
