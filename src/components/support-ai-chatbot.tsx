@@ -3,7 +3,7 @@
 import * as React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, type Variants } from "framer-motion";
 import { ChevronDown, Languages, Send, Sparkles } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { requestChat } from "@/lib/ai-assistant-api";
@@ -38,7 +38,7 @@ const SUGGESTIONS: Record<Language, string[]> = {
   ],
 };
 
-const panelVariants = {
+const panelVariants: Variants = {
   hidden: { opacity: 0, y: 24, scale: 0.94, filter: "blur(6px)" },
   visible: {
     opacity: 1,

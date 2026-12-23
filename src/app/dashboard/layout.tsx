@@ -100,6 +100,9 @@ function getPageHeading(access: DashboardAccess, pathname: string): string {
   if (pathname.startsWith("/dashboard/store/orders")) {
     return "Order Management";
   }
+  if (pathname.startsWith("/dashboard/store/profile")) {
+    return "My Profile";
+  }
   if (pathname.startsWith("/dashboard/store")) return "Overview Dashboard";
 
   if (pathname.startsWith("/dashboard/customer")) return "Customer Dashboard";
@@ -158,7 +161,7 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
       },
       {
         label: "My Profile",
-        href: "/account/profile",
+        href: "/dashboard/store/profile",
         icon: UserRound,
         group: "Account",
       },
@@ -217,7 +220,7 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
       },
       {
         label: "My Profile",
-        href: "/account/profile",
+        href: "/dashboard/admin/profile",
         icon: UserRound,
         group: "Account",
       },
