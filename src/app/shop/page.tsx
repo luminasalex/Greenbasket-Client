@@ -267,20 +267,6 @@ function ShopPageContent() {
     );
   }
 
-  export default function ShopPage() {
-    return (
-      <React.Suspense
-        fallback={
-          <div className="flex min-h-screen items-center justify-center">
-            <Skeleton className="h-64 w-full max-w-5xl rounded-xl" />
-          </div>
-        }
-      >
-        <ShopPageContent />
-      </React.Suspense>
-    );
-  }
-
   if (state.error) {
     return (
       <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -609,5 +595,19 @@ function ShopPageContent() {
       </main>
       <Footer />
     </div>
+  );
+}
+
+export default function ShopPage() {
+  return (
+    <React.Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center">
+          <Skeleton className="h-64 w-full max-w-5xl rounded-xl" />
+        </div>
+      }
+    >
+      <ShopPageContent />
+    </React.Suspense>
   );
 }
