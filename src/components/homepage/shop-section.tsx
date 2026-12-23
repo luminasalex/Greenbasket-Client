@@ -14,7 +14,7 @@ import { formatCurrency } from "@/lib/cart-checkout";
 import { isHttpImageUrl } from "@/lib/image-url";
 import { getProductCardPrices } from "@/lib/product-pricing";
 
-const SHOP_SECTION_PRODUCT_LIMIT = 6;
+const SHOP_SECTION_PRODUCT_LIMIT = 12;
 
 export function ShopSection() {
   const [products, setProducts] = React.useState<HomepageProduct[]>([]);
@@ -46,17 +46,17 @@ export function ShopSection() {
   }, []);
 
   return (
-    <section className="border-t border-border/70 py-6 sm:py-14">
+    <section className="border-t border-border/70 py-6 md:py-10">
       <div className="gb-container">
-        <div className="mb-4 flex items-end justify-between gap-3 sm:mb-8 sm:flex-wrap sm:gap-4">
+        <div className="mb-4 flex items-end justify-between gap-3 md:mb-6 md:flex-wrap md:gap-4">
           <div className="min-w-0">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary sm:text-xs sm:tracking-[0.18em]">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary md:text-[11px]">
               Shop
             </p>
-            <h2 className="mt-0.5 font-display text-lg font-semibold tracking-tight text-foreground sm:mt-1 sm:text-3xl">
+            <h2 className="mt-0.5 font-display text-lg font-semibold tracking-tight text-foreground md:mt-0.5 md:text-2xl">
               Explore Groceries
             </h2>
-            <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground sm:mt-1.5 sm:line-clamp-none sm:text-sm">
+            <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground md:mt-1 md:line-clamp-none md:text-sm">
               Featured products are shown above; this section includes the rest of the catalog.
             </p>
           </div>
@@ -64,7 +64,7 @@ export function ShopSection() {
             asChild
             variant="outline"
             size="sm"
-            className="h-8 shrink-0 whitespace-nowrap px-2.5 text-xs sm:h-10 sm:px-4 sm:text-sm"
+            className="h-8 shrink-0 whitespace-nowrap px-2.5 text-xs md:h-9 md:px-4 md:text-sm"
           >
             <Link href="/shop">
               <span className="sm:hidden">View all</span>
@@ -74,24 +74,32 @@ export function ShopSection() {
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {Array.from({ length: SHOP_SECTION_PRODUCT_LIMIT }, (_, index) => (
-              <Skeleton key={index} className="h-52 rounded-lg sm:h-80 sm:rounded-xl" />
+              <Skeleton key={index} className="h-52 rounded-lg sm:h-64 sm:rounded-xl" />
             ))}
           </div>
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
             {products.map((product) => {
               const imageUrl = product.images?.find(isHttpImageUrl);
               const prices = getProductCardPrices(product);
+              const discountPercent =
+                prices.regular !== undefined && prices.regular > prices.current
+                  ? Math.max(
+                      1,
+                      Math.round(((prices.regular - prices.current) / prices.regular) * 100),
+                    )
+                  : undefined;
+
               return (
                 <article
                   key={product.id}
-                  className="group flex flex-col overflow-hidden rounded-lg border border-border/80 bg-card shadow-card sm:rounded-xl"
+                  className="group flex flex-col overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-forest-300/80 hover:shadow-card-hover sm:rounded-xl"
                 >
                   <Link
                     href={`/product/${encodeURIComponent(product.slug)}`}
-                    className="flex flex-1 flex-col"
+                    className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                   >
                     <div className="relative aspect-square overflow-hidden bg-forest-50/70 sm:aspect-[4/3]">
                       {imageUrl ? (
@@ -100,28 +108,43 @@ export function ShopSection() {
                           alt={product.name}
                           fill
                           unoptimized
-                          sizes="(max-width:639px) 50vw, (max-width:1023px) 50vw, 33vw"
-                          className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                          sizes="(max-width:639px) 50vw, (max-width:1023px) 33vw, (max-width:1439px) 25vw, 18vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-forest-700/60">
                           <ShoppingBasket className="h-6 w-6 sm:h-8 sm:w-8" />
                         </div>
                       )}
+                      {discountPercent !== undefined && (
+                        <span className="absolute left-2 top-2 rounded-md bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm md:px-2 md:text-[11px]">
+                          -{discountPercent}%
+                        </span>
+                      )}
                     </div>
-                    <div className="flex flex-1 flex-col p-2.5 sm:p-4">
-                      <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground sm:text-base sm:leading-normal">
+                    <div className="flex flex-1 flex-col p-2.5 md:p-3.5">
+                      <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground md:min-h-[2.5rem] md:text-sm md:leading-snug">
                         {product.name}
                       </h3>
-                      <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums sm:gap-2 sm:pt-3">
-                        <span className="text-sm font-bold text-primary sm:text-lg">
-                          {formatCurrency(prices.current)}
-                        </span>
-                        {prices.regular !== undefined && (
-                          <span className="text-[11px] text-muted-foreground line-through sm:text-sm">
-                            {formatCurrency(prices.regular)}
+                      {product.unit && (
+                        <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-muted-foreground md:mt-1 md:text-xs">
+                          {product.unit}
+                        </p>
+                      )}
+                      <div className="mt-auto flex flex-wrap items-baseline justify-between gap-1.5 pt-1.5 tabular-nums md:pt-2.5">
+                        <div className="flex flex-wrap items-baseline gap-1.5">
+                          <span className="text-sm font-bold text-primary md:text-base">
+                            {formatCurrency(prices.current)}
                           </span>
-                        )}
+                          {prices.regular !== undefined && (
+                            <span className="text-[11px] text-muted-foreground line-through md:text-xs">
+                              {formatCurrency(prices.regular)}
+                            </span>
+                          )}
+                        </div>
+                        <span className="hidden text-[11px] font-medium text-primary/80 group-hover:text-primary md:inline-block">
+                          View →
+                        </span>
                       </div>
                     </div>
                   </Link>

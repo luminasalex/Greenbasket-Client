@@ -59,25 +59,39 @@ export function CategoriesSection() {
   }, [attempt])
 
   const heading = (
-    <div className="mb-4 sm:mb-8">
-      <h2 className="font-display text-lg font-semibold tracking-tight text-foreground sm:text-3xl">
-        Shop by Category
-      </h2>
-      <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
-        Explore fresh produce, pantry staples, and everyday essentials.
-      </p>
+    <div className="mb-4 flex items-end justify-between gap-3 md:mb-6">
+      <div>
+        <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-primary md:block">
+          Departments
+        </p>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-foreground md:mt-0.5 md:text-2xl">
+          Shop by Category
+        </h2>
+        <p className="mt-0.5 text-xs text-muted-foreground md:mt-1 md:text-sm">
+          Explore fresh produce, pantry staples, and everyday essentials.
+        </p>
+      </div>
+      <Link
+        href="/shop"
+        className="shrink-0 whitespace-nowrap text-xs font-semibold text-primary transition-colors hover:text-forest-900 md:text-sm"
+      >
+        All categories →
+      </Link>
     </div>
   )
 
   if (isLoading) {
     return (
-      <section className="py-6 sm:py-16">
+      <section className="py-5 md:py-8">
         <div className="gb-container">
           {heading}
-          <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            <Skeleton className="h-36 w-[38vw] min-w-[128px] shrink-0 rounded-lg sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
-            <Skeleton className="h-36 w-[38vw] min-w-[128px] shrink-0 rounded-lg sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
-            <Skeleton className="h-36 w-[38vw] min-w-[128px] shrink-0 rounded-lg sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+          <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-3 sm:gap-3.5 md:grid-cols-4 lg:grid-cols-6 xl:gap-4">
+            <Skeleton className="h-32 w-[38vw] min-w-[128px] shrink-0 rounded-lg sm:h-40 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+            <Skeleton className="h-32 w-[38vw] min-w-[128px] shrink-0 rounded-lg sm:h-40 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+            <Skeleton className="h-32 w-[38vw] min-w-[128px] shrink-0 rounded-lg sm:h-40 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+            <Skeleton className="hidden h-40 rounded-xl md:block" />
+            <Skeleton className="hidden h-40 rounded-xl lg:block" />
+            <Skeleton className="hidden h-40 rounded-xl lg:block" />
           </div>
         </div>
       </section>
@@ -86,10 +100,10 @@ export function CategoriesSection() {
 
   if (hasError) {
     return (
-      <section className="py-6 sm:py-16">
+      <section className="py-5 md:py-8">
         <div className="gb-container">
           {heading}
-          <div className="rounded-xl border border-border/80 bg-white px-4 py-8 text-center shadow-card sm:px-6 sm:py-12">
+          <div className="rounded-xl border border-border/80 bg-white px-4 py-8 text-center shadow-card sm:px-6 sm:py-10">
             <p className="mb-4 text-xs text-muted-foreground sm:mb-5 sm:text-sm">
               Unable to load categories right now.
             </p>
@@ -115,62 +129,55 @@ export function CategoriesSection() {
   }
 
   return (
-    <section className="py-6 sm:py-16">
+    <section className="py-5 md:py-8">
       <div className="gb-container">
         {heading}
 
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-3.5 sm:overflow-visible sm:pb-0 md:grid-cols-4 lg:grid-cols-6 xl:gap-4">
           {categories.map((category, index) => {
             const img = category.image
-            const count = category.productCount
 
             return (
               <motion.div
                 key={category.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: reducedMotion ? 0 : 0.4,
-                  delay: reducedMotion ? 0 : index * 0.06,
+                  duration: reducedMotion ? 0 : 0.35,
+                  delay: reducedMotion ? 0 : index * 0.04,
                 }}
                 whileHover={reducedMotion ? undefined : { y: -3 }}
-                className="group w-[38vw] min-w-[128px] shrink-0 snap-start overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-200 hover:shadow-card-hover sm:w-auto sm:min-w-0 sm:rounded-xl"
+                className="group w-[36vw] min-w-[124px] shrink-0 snap-start overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-300/80 hover:shadow-card-hover sm:w-auto sm:min-w-0 sm:rounded-xl"
               >
                 <Link
                   href={`/shop?fixedCategorySlug=${encodeURIComponent(category.slug)}`}
                   className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-forest-50/70 sm:aspect-[16/10]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-forest-50/70">
                     {img && isHttpImageUrl(img) ? (
                       <Image
                         src={img}
                         alt={category.name}
                         fill
                         unoptimized
-                        sizes="(max-width: 639px) 38vw, (max-width: 1023px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        sizes="(max-width: 639px) 36vw, (max-width: 1023px) 25vw, 17vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full w-full items-center justify-center text-forest-700/60">
-                        <LayoutGrid className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden="true" />
+                        <LayoutGrid className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
                       </div>
                     )}
                   </div>
 
-                  <div className="flex flex-1 flex-col p-2.5 sm:p-5">
-                    <h3 className="line-clamp-1 text-xs font-semibold leading-snug text-foreground sm:line-clamp-2 sm:text-base">
+                  <div className="flex flex-1 items-center justify-between gap-2 p-2.5 sm:p-3">
+                    <h3 className="line-clamp-1 text-xs font-semibold leading-snug text-foreground md:text-[13px]">
                       {category.name}
                     </h3>
-
-                    <div className="mt-auto flex items-center justify-between pt-1.5 text-[10px] tabular-nums sm:pt-3 sm:text-sm">
-                      <span className="text-muted-foreground">
-                        {count} {count === 1 ? "item" : "items"}
-                      </span>
-                      <span className="inline-flex items-center gap-0.5 font-semibold text-primary transition-transform group-hover:translate-x-0.5 sm:gap-1">
-                        Shop
-                        <ArrowRight className="h-3 w-3 sm:h-3.5 sm:w-3.5" aria-hidden="true" />
-                      </span>
-                    </div>
+                    <ArrowRight
+                      className="h-3.5 w-3.5 shrink-0 text-primary transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </div>
                 </Link>
               </motion.div>

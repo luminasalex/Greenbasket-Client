@@ -113,7 +113,7 @@ function ShopPageContent() {
         if (state.availability === "in-stock") params.append("minStock", "1");
         if (state.availability === "out-of-stock") params.append("maxStock", "0");
         params.append("page", String(currentPage));
-        params.append("limit", "10");
+        params.append("limit", "12");
 
         const [data, categories] = await Promise.all([
           api.get<{
@@ -261,6 +261,9 @@ function ShopPageContent() {
         CartMutationResponse,
         { productId: string; quantity: number }
       >("/api/carts", { productId: product._id, quantity: 1 });
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("greenbasket:cart-updated"));
+      }
       if (buyNow) {
         router.push("/cart");
       } else {
@@ -285,24 +288,24 @@ function ShopPageContent() {
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
         <main className="flex-1">
-          <section className="py-5 sm:py-12">
+          <section className="py-5 md:py-10">
             <div className="gb-container">
-              <div className="mb-4 sm:mb-8">
-                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-3xl">
+              <div className="mb-4 md:mb-6">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground md:text-3xl">
                   Shop All Groceries
                 </h1>
-                <p className="mt-1 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
+                <p className="mt-1 text-xs text-muted-foreground md:mt-1.5 md:text-sm">
                   Loading available products...
                 </p>
               </div>
-              <Skeleton className="mb-4 h-24 w-full rounded-xl sm:mb-8 sm:h-28" />
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-                <Skeleton className="h-56 rounded-xl sm:h-80" />
-                <Skeleton className="h-56 rounded-xl sm:h-80" />
-                <Skeleton className="h-56 rounded-xl sm:h-80" />
-                <Skeleton className="h-56 rounded-xl sm:h-80" />
-                <Skeleton className="h-56 rounded-xl sm:h-80" />
-                <Skeleton className="h-56 rounded-xl sm:h-80" />
+              <Skeleton className="mb-4 h-24 w-full rounded-xl md:mb-6 md:h-24" />
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+                <Skeleton className="h-56 rounded-xl sm:h-72" />
+                <Skeleton className="h-56 rounded-xl sm:h-72" />
+                <Skeleton className="h-56 rounded-xl sm:h-72" />
+                <Skeleton className="h-56 rounded-xl sm:h-72" />
+                <Skeleton className="hidden h-72 rounded-xl xl:block" />
+                <Skeleton className="hidden h-72 rounded-xl 2xl:block" />
               </div>
             </div>
           </section>
@@ -372,14 +375,17 @@ function ShopPageContent() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
       <main className="flex-1">
-        <section className="border-t border-border/70 py-5 sm:py-14">
+        <section className="border-t border-border/70 py-5 md:py-10">
           <div className="gb-container">
-            <div className="mb-3 flex flex-wrap items-end justify-between gap-2 sm:mb-8 sm:gap-4">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2 md:mb-6 md:gap-4">
               <div>
-                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-primary md:block">
+                  Fresh Catalog
+                </p>
+                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground md:mt-0.5 md:text-3xl">
                   Shop All Groceries
                 </h1>
-                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:mt-1.5 sm:text-sm">
+                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums md:mt-1 md:text-sm">
                   Showing {state.products.length} of {state.total} products
                 </p>
               </div>
@@ -437,10 +443,10 @@ function ShopPageContent() {
               </div>
             )}
 
-            <div className="mb-4 rounded-xl border border-border/80 bg-white p-3 shadow-card sm:mb-8 sm:p-6">
+            <div className="mb-4 rounded-xl border border-border/80 bg-white p-3 shadow-card md:mb-6 md:rounded-2xl md:border-forest-200/70 md:p-5 md:shadow-soft">
               <form
                 onSubmit={handleSearch}
-                className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5"
+                className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3.5 lg:grid-cols-5"
               >
                 <div className="col-span-2 min-w-0 sm:col-span-1">
                   <label
@@ -579,12 +585,22 @@ function ShopPageContent() {
               </form>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
               {state.products.map((product) => {
                 const imageUrl = Array.isArray(product.images)
                   ? product.images.find(isHttpImageUrl)
                   : undefined;
                 const prices = getProductCardPrices(product);
+                const discountPercent =
+                  prices.regular !== undefined && prices.regular > prices.current
+                    ? Math.max(
+                        1,
+                        Math.round(
+                          ((prices.regular - prices.current) / prices.regular) * 100,
+                        ),
+                      )
+                    : undefined;
+                const lowStock = product.stock > 0 && product.stock <= 5;
                 const categoryName = (product as Product & { fixedCategorySlug?: string })
                   .fixedCategorySlug
                   ? (state.categories.find(
@@ -598,7 +614,7 @@ function ShopPageContent() {
                 return (
                   <Card
                     key={product._id}
-                    className="group flex flex-col overflow-hidden transition-all hover:border-forest-200 hover:shadow-card-hover"
+                    className="group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-forest-300/80 hover:shadow-card-hover"
                   >
                     <Link
                       href={`/product/${encodeURIComponent(product.slug)}`}
@@ -611,8 +627,8 @@ function ShopPageContent() {
                             alt={product.name}
                             fill
                             unoptimized
-                            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, 33vw"
-                            className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 18vw"
+                            className="object-cover transition-transform duration-300 group-hover:scale-105"
                           />
                         ) : (
                           <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-forest-700/60 sm:gap-1.5">
@@ -623,21 +639,31 @@ function ShopPageContent() {
                             <span className="text-[11px] font-medium sm:text-xs">No image</span>
                           </div>
                         )}
+                        {discountPercent !== undefined && (
+                          <span className="absolute left-2 top-2 rounded-md bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm md:px-2 md:text-[11px]">
+                            -{discountPercent}%
+                          </span>
+                        )}
+                        {lowStock && (
+                          <span className="absolute right-2 top-2 hidden rounded-md bg-amber-500/95 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm md:inline-block">
+                            Low stock
+                          </span>
+                        )}
                       </div>
 
-                      <div className="flex flex-1 flex-col p-2.5 sm:p-5">
-                        <h2 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground sm:text-base sm:leading-snug">
+                      <div className="flex flex-1 flex-col p-2.5 md:p-3.5">
+                        <h2 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground md:min-h-[2.5rem] md:text-sm md:leading-snug">
                           {product.name}
                         </h2>
 
-                        <p className="mt-1 line-clamp-1 text-[10px] text-muted-foreground sm:mt-1.5 sm:text-xs">
+                        <p className="mt-1 line-clamp-1 text-[10px] text-muted-foreground md:mt-1 md:text-xs">
                           {[categoryName, product.unit]
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
 
                         <p
-                          className={`mt-1 text-[10px] font-semibold tabular-nums sm:mt-2 sm:text-xs ${
+                          className={`mt-1 text-[10px] font-semibold tabular-nums md:mt-1.5 md:text-xs ${
                             product.stock > 0
                               ? "text-forest-700"
                               : "text-destructive"
@@ -648,12 +674,12 @@ function ShopPageContent() {
                             : "Out of stock"}
                         </p>
 
-                        <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-2 tabular-nums sm:gap-2 sm:pt-3">
-                          <span className="text-sm font-bold text-primary sm:text-lg">
+                        <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-2 tabular-nums md:gap-2 md:pt-2.5">
+                          <span className="text-sm font-bold text-primary md:text-base">
                             {formatCurrency(prices.current)}
                           </span>
                           {prices.regular !== undefined && (
-                            <span className="text-[11px] text-muted-foreground line-through sm:text-sm">
+                            <span className="text-[11px] text-muted-foreground line-through md:text-xs">
                               {formatCurrency(prices.regular)}
                             </span>
                           )}
@@ -661,12 +687,12 @@ function ShopPageContent() {
                       </div>
                     </Link>
 
-                    <div className="border-t border-border/60 bg-background/40 p-2 sm:p-4">
-                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                    <div className="border-t border-border/60 bg-background/40 p-2 md:p-3">
+                      <div className="grid grid-cols-2 gap-1.5 md:gap-2">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 whitespace-nowrap px-1.5 text-[11px] sm:h-10 sm:px-3 sm:text-xs"
+                          className="h-8 whitespace-nowrap px-1.5 text-[11px] md:h-9 md:px-2 md:text-[11px] xl:text-xs"
                           onClick={() => handleCartAction(product, false)}
                           disabled={
                             authLoading ||
@@ -686,7 +712,7 @@ function ShopPageContent() {
                         </Button>
                         <Button
                           size="sm"
-                          className="h-8 whitespace-nowrap px-1.5 text-[11px] sm:h-10 sm:px-3 sm:text-xs"
+                          className="h-8 whitespace-nowrap px-1.5 text-[11px] md:h-9 md:px-2 md:text-[11px] xl:text-xs"
                           onClick={() => handleCartAction(product, true)}
                           disabled={
                             authLoading ||
@@ -707,7 +733,7 @@ function ShopPageContent() {
                       </div>
                       <Link
                         href={`/product/${encodeURIComponent(product.slug)}`}
-                        className="mt-1.5 inline-flex h-7 w-full items-center justify-center rounded-lg text-[11px] font-semibold text-primary transition-colors hover:bg-forest-50 hover:text-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mt-2 sm:h-9 sm:text-xs"
+                        className="mt-1.5 inline-flex h-7 w-full items-center justify-center rounded-lg text-[11px] font-semibold text-primary transition-colors hover:bg-forest-50 hover:text-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:mt-1.5 md:h-8 md:text-xs"
                       >
                         View Details
                       </Link>

@@ -111,6 +111,9 @@ export default function CartPage() {
         { quantity: newQuantity },
       );
       setCart(result.cart);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("greenbasket:cart-updated"));
+      }
       toast({
         title: newQuantity === 0 ? "Item removed" : "Cart updated",
         description:
@@ -137,6 +140,9 @@ export default function CartPage() {
     try {
       const updatedCart = await api.del<Cart | null>(`/api/carts/${productId}`);
       setCart(updatedCart);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("greenbasket:cart-updated"));
+      }
       toast({
         title: "Item removed",
         description: "The item was removed from your cart.",
@@ -160,6 +166,9 @@ export default function CartPage() {
     try {
       await api.del<{ cleared: boolean }>("/api/carts");
       setCart(null);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("greenbasket:cart-updated"));
+      }
       toast({
         title: "Cart cleared",
         description: "Your cart has been cleared.",
@@ -285,7 +294,7 @@ export default function CartPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3">
+          <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
             {/* Cart Items */}
             <div className="space-y-3 sm:space-y-4 lg:col-span-2">
               {items.map((item) => {
@@ -454,7 +463,7 @@ export default function CartPage() {
             </div>
 
             {/* Summary Sidebar */}
-            <Card className="lg:sticky lg:top-24">
+            <Card className="lg:sticky lg:top-28 lg:border-forest-200/70 lg:shadow-soft">
               <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-6">
                 <CardTitle className="font-display text-lg sm:text-xl">
                   Order Summary

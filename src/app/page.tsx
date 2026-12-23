@@ -18,8 +18,8 @@ export default function HomePage() {
         {/* Hero Slider */}
         <HeroSlider />
 
-        {/* Shop */}
-        <ShopSection />
+        {/* Quick Categories */}
+        <CategoriesSection />
 
         {/* Featured Products */}
         <FeaturedProducts />
@@ -27,11 +27,11 @@ export default function HomePage() {
         {/* Special Offers */}
         <SpecialOffers />
 
+        {/* Shop */}
+        <ShopSection />
+
         {/* Why Choose Us */}
         <WhyChooseUs />
-
-        {/* Categories */}
-        {/* <CategoriesSection /> */}
       </main>
 
       {/* Footer */}

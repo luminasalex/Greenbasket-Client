@@ -5,7 +5,7 @@ import { useEffect, useState } from "react"
 import { useParams, useRouter } from "next/navigation"
 import Image from "next/image"
 import Link from "next/link"
-import { ArrowLeft, CheckCircle2, ShoppingBasket, Store, Tag, XCircle } from "lucide-react"
+import { ArrowLeft, CheckCircle2, ShieldCheck, ShoppingBasket, Store, Tag, Truck, XCircle } from "lucide-react"
 import { Navbar } from "@/components/ui/navbar"
 import { Footer } from "@/components/ui/footer"
 import { Button } from "@/components/ui/button"
@@ -44,6 +44,7 @@ export default function ProductDetailPage() {
   const [storeName, setStoreName] = useState<string | null>(null)
   const [categoryName, setCategoryName] = useState<string | null>(null)
   const [quantity, setQuantity] = useState("1")
+  const [activeImageIndex, setActiveImageIndex] = useState(0)
   const [cartAction, setCartAction] = useState<"add" | "buy" | null>(null)
   const { isAuthenticated, loading: authLoading } = useAuth()
 
@@ -87,6 +88,7 @@ export default function ProductDetailPage() {
         }
 
         setProduct(data.data)
+        setActiveImageIndex(0)
         try {
           const store = await api.get<{ name: string }>(
             `/api/stores/${encodeURIComponent(data.data.storeId)}`,
@@ -242,6 +244,9 @@ export default function ProductDetailPage() {
         CartMutationResponse,
         { productId: string; quantity: number }
       >("/api/carts", { productId: product._id, quantity: requestedQuantity })
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("greenbasket:cart-updated"))
+      }
 
       if (buyNow) {
         router.push("/cart")
@@ -265,7 +270,19 @@ export default function ProductDetailPage() {
   const imageUrls = Array.isArray(product.images)
     ? product.images.filter(isHttpImageUrl)
     : []
-  const primaryImageUrl = imageUrls[0]
+  const primaryImageUrl = imageUrls[activeImageIndex] ?? imageUrls[0]
+  const discountPercent =
+    product.discountPrice !== undefined &&
+    product.comparePrice !== undefined &&
+    product.comparePrice > product.discountPrice
+      ? Math.max(
+          1,
+          Math.round(
+            ((product.comparePrice - product.discountPrice) / product.comparePrice) *
+              100,
+          ),
+        )
+      : undefined
 
   // Build price display
   let priceElement
@@ -280,6 +297,11 @@ export default function ProductDetailPage() {
             {formatCurrency(product.comparePrice)}
           </s>
         )}
+        {discountPercent !== undefined && (
+          <span className="rounded-md bg-destructive px-2 py-0.5 text-xs font-bold text-white">
+            -{discountPercent}% OFF
+          </span>
+        )}
       </>
     )
   } else {
@@ -293,20 +315,20 @@ export default function ProductDetailPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 py-4 sm:py-12">
+      <main className="flex-1 py-4 md:py-10">
         <div className="gb-container">
           <Link
             href="/shop"
-            className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary sm:mb-6 sm:gap-1.5 sm:text-sm"
+            className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary md:mb-6 md:gap-1.5 md:text-sm"
           >
             <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
             Back to Shop
           </Link>
 
-          <div className="grid items-start gap-4 sm:gap-8 lg:grid-cols-12">
+          <div className="grid items-start gap-4 sm:gap-8 lg:grid-cols-12 lg:gap-10">
             {/* Product Image Gallery */}
             <div className="space-y-2.5 sm:space-y-3 lg:col-span-7">
-              <div className="overflow-hidden rounded-xl border border-border/80 bg-white p-2 shadow-card sm:rounded-2xl sm:p-4">
+              <div className="overflow-hidden rounded-xl border border-border/80 bg-white p-2 shadow-card sm:rounded-2xl sm:p-4 lg:shadow-soft">
                 {primaryImageUrl ? (
                   <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-forest-50/70 sm:rounded-xl">
                     <Image
@@ -329,17 +351,21 @@ export default function ProductDetailPage() {
                 )}
 
                 {imageUrls.length > 1 && (
-                  <div className="mt-2 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-3">
+                  <div className="mt-2 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-3 md:grid-cols-5">
                     {imageUrls.map(function (img, idx) {
-                      const thumbBorderClass =
-                        idx === 0
-                          ? "border-primary ring-1 ring-primary/20"
-                          : "border-border hover:border-forest-300"
+                      const isActive = idx === activeImageIndex
+                      const thumbBorderClass = isActive
+                        ? "border-primary ring-2 ring-primary/25"
+                        : "border-border hover:border-forest-300"
                       return (
-                        <div
+                        <button
                           key={`${img}-${idx}`}
+                          type="button"
+                          onClick={() => setActiveImageIndex(idx)}
+                          aria-label={`View image ${idx + 1} of ${product.name}`}
+                          aria-pressed={isActive}
                           className={
-                            "relative aspect-square overflow-hidden rounded-md border bg-forest-50/50 transition-all sm:rounded-lg " +
+                            "relative aspect-square overflow-hidden rounded-md border bg-forest-50/50 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:rounded-lg " +
                             thumbBorderClass
                           }
                         >
@@ -351,7 +377,7 @@ export default function ProductDetailPage() {
                             sizes="(max-width: 639px) 22vw, 15vw"
                             className="object-cover"
                           />
-                        </div>
+                        </button>
                       )
                     })}
                   </div>
@@ -360,7 +386,7 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Product Details */}
-            <div className="rounded-xl border border-border/80 bg-white p-4 shadow-card sm:rounded-2xl sm:p-8 lg:col-span-5">
+            <div className="rounded-xl border border-border/80 bg-white p-4 shadow-card sm:rounded-2xl sm:p-7 lg:col-span-5 lg:shadow-soft">
               <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {product.name}
               </h1>
@@ -477,6 +503,18 @@ export default function ProductDetailPage() {
                     >
                       {cartAction === "buy" ? "Adding..." : "Buy Now"}
                     </Button>
+                  </div>
+                </div>
+
+                {/* Desktop fulfillment assurances */}
+                <div className="mt-5 hidden grid-cols-2 gap-2.5 border-t border-border/60 pt-4 text-xs text-muted-foreground md:grid">
+                  <div className="flex items-center gap-2 rounded-lg bg-forest-50/60 px-3 py-2">
+                    <Truck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>Fast local delivery</span>
+                  </div>
+                  <div className="flex items-center gap-2 rounded-lg bg-forest-50/60 px-3 py-2">
+                    <ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                    <span>COD &amp; Online payment</span>
                   </div>
                 </div>
               </div>

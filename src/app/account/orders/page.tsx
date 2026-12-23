@@ -149,13 +149,13 @@ export default function OrdersPage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-5xl flex-1 px-3 py-5 sm:px-6 sm:py-10">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
+      <main className="gb-container flex-1 py-5 md:py-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-7 md:gap-4">
           <div>
-            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground md:text-3xl">
               My Orders
             </h1>
-            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
+            <p className="mt-0.5 text-xs text-muted-foreground md:mt-1 md:text-sm">
               Track your order status, payment status, and item breakdowns.
             </p>
           </div>

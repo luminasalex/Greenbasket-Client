@@ -30,6 +30,77 @@ async function postGemini<T>(
   return parseGeminiTextResponse(response);
 }
 
+export interface SmartChatProduct {
+  id: string;
+  name: string;
+  slug: string;
+  price: number;
+  comparePrice?: number;
+  discountPrice?: number;
+  unit: string;
+  stock: number;
+  image?: string;
+}
+
+export interface SmartChatActionLink {
+  label: string;
+  href: string;
+}
+
+export interface SmartChatResponse extends GeminiTextResponse {
+  recommendedProducts: SmartChatProduct[];
+  suggestedReplies: string[];
+  actionLink?: SmartChatActionLink;
+}
+
+export async function requestSmartChat(input: {
+  messages: AssistantMessage[];
+  language: "bn" | "en";
+  currentPath: string;
+}): Promise<SmartChatResponse> {
+  const response = await fetch("/api/ai/smart-chat", {
+    method: "POST",
+    credentials: "include",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  const payload = (await response.json().catch(() => null)) as
+    | (Record<string, unknown> & { error?: string; requiresAuth?: boolean })
+    | null;
+
+  if (!response.ok || !payload) {
+    const err = new Error(
+      `API error [${response.status}]: ${payload?.error || response.statusText || "Request failed"}`,
+    ) as Error & {
+      requiresAuth?: boolean;
+      recommendedProducts?: SmartChatProduct[];
+    };
+    err.requiresAuth = Boolean(payload?.requiresAuth) || response.status === 401;
+    err.recommendedProducts = Array.isArray(payload?.recommendedProducts)
+      ? (payload.recommendedProducts as SmartChatProduct[])
+      : [];
+    throw err;
+  }
+
+  const base = parseGeminiTextResponse(payload);
+  return {
+    ...base,
+    recommendedProducts: Array.isArray(payload.recommendedProducts)
+      ? (payload.recommendedProducts as SmartChatProduct[])
+      : [],
+    suggestedReplies: Array.isArray(payload.suggestedReplies)
+      ? (payload.suggestedReplies as string[])
+      : [],
+    actionLink:
+      payload.actionLink &&
+      typeof payload.actionLink === "object" &&
+      "label" in payload.actionLink &&
+      "href" in payload.actionLink
+        ? (payload.actionLink as SmartChatActionLink)
+        : undefined,
+  };
+}
+
 export function requestChat(messages: AssistantMessage[]) {
   return postGemini("/api/ai/chat", { messages });
 }

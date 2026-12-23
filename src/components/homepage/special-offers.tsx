@@ -57,7 +57,7 @@ export function SpecialOffers() {
               p.discountPrice !== undefined &&
               p.discountPrice < p.comparePrice,
           )
-          .slice(0, 3)
+          .slice(0, 6)
           .map((p) => {
             const savings = p.comparePrice - p.discountPrice
             return {
@@ -87,12 +87,15 @@ export function SpecialOffers() {
 
   if (isLoading) {
     return (
-      <section className="py-6 sm:py-14">
+      <section className="py-6 md:py-10">
         <div className="gb-container">
-          <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-lg bg-forest-100/70 sm:h-72 sm:w-auto sm:min-w-0 sm:rounded-xl" />
-            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-lg bg-forest-100/70 sm:h-72 sm:w-auto sm:min-w-0 sm:rounded-xl" />
-            <div className="hidden h-72 animate-pulse rounded-xl bg-forest-100/70 sm:block" />
+          <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-lg bg-forest-100/70 sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-lg bg-forest-100/70 sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+            <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 md:block" />
+            <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 lg:block" />
+            <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 xl:block" />
+            <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 2xl:block" />
           </div>
         </div>
       </section>
@@ -104,29 +107,40 @@ export function SpecialOffers() {
   }
 
   return (
-    <section className="py-6 sm:py-14">
+    <section className="py-6 md:border-y md:border-border/60 md:bg-gradient-to-br md:from-forest-50/75 md:via-white md:to-emerald-50/35 md:py-10">
       <div className="gb-container">
-        <div className="mb-4 sm:mb-8">
-          <h2 className="font-display text-lg font-semibold tracking-tight text-foreground sm:text-3xl">
-            Special Offers
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
-            Current savings on popular pantry and fresh picks.
-          </p>
+        <div className="mb-4 flex items-end justify-between gap-3 md:mb-6">
+          <div>
+            <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-primary md:block">
+              Value Deals
+            </p>
+            <h2 className="font-display text-lg font-semibold tracking-tight text-foreground md:mt-0.5 md:text-2xl">
+              Special Offers
+            </h2>
+            <p className="mt-0.5 text-xs text-muted-foreground md:mt-1 md:text-sm">
+              Current savings on popular pantry and fresh picks.
+            </p>
+          </div>
+          <Link
+            href="/shop"
+            className="hidden shrink-0 whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:text-forest-900 md:inline-block"
+          >
+            All deals →
+          </Link>
         </div>
 
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-5 sm:overflow-visible sm:pb-0 lg:grid-cols-3">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {offers.map((offer, index) => (
             <motion.div
               key={offer.id}
-              initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: reducedMotion ? 0 : 0.4,
-                delay: reducedMotion ? 0 : index * 0.08,
+                duration: reducedMotion ? 0 : 0.35,
+                delay: reducedMotion ? 0 : index * 0.05,
               }}
               whileHover={reducedMotion ? undefined : { y: -3 }}
-              className="group w-[46vw] min-w-[152px] shrink-0 snap-start overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-200 hover:shadow-card-hover sm:w-auto sm:min-w-0 sm:rounded-xl"
+              className="group w-[46vw] min-w-[152px] shrink-0 snap-start overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-300/80 hover:shadow-card-hover sm:w-auto sm:min-w-0 sm:rounded-xl"
             >
               <div className="flex h-full flex-col">
                 <Link
@@ -140,8 +154,8 @@ export function SpecialOffers() {
                         alt={offer.title}
                         fill
                         unoptimized
-                        sizes="(max-width: 639px) 46vw, (max-width: 1023px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        sizes="(max-width: 639px) 46vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 18vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-forest-700/60 sm:gap-1.5">
@@ -149,37 +163,39 @@ export function SpecialOffers() {
                         <span className="text-[10px] font-medium sm:text-xs">Special offer</span>
                       </div>
                     )}
+                    <span className="absolute left-2 top-2 rounded-md bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm md:px-2 md:text-[11px]">
+                      -{offer.discount}% OFF
+                    </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-2.5 sm:p-5">
-                    <div className="mb-1 flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums sm:mb-2 sm:gap-2 sm:text-xs">
-                      <span className="text-primary">-{offer.discount}% off</span>
-                      <span className="truncate text-muted-foreground">
+                  <div className="flex flex-1 flex-col p-2.5 md:p-3.5">
+                    <div className="mb-1 flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums md:mb-1.5 md:text-[11px]">
+                      <span className="rounded bg-forest-50 px-1.5 py-0.5 text-primary">
                         {offer.description}
                       </span>
                     </div>
 
-                    <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground sm:text-base sm:leading-snug">
+                    <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground md:min-h-[2.5rem] md:text-sm md:leading-snug">
                       {offer.title}
                     </h3>
 
-                    <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums sm:gap-2 sm:pt-3">
-                      <span className="text-sm font-bold text-primary sm:text-lg">
+                    <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums md:gap-2 md:pt-2.5">
+                      <span className="text-sm font-bold text-primary md:text-base">
                         {formatCurrency(offer.discountedPrice)}
                       </span>
-                      <span className="text-[11px] text-muted-foreground line-through sm:text-sm">
+                      <span className="text-[11px] text-muted-foreground line-through md:text-xs">
                         {formatCurrency(offer.originalPrice)}
                       </span>
                     </div>
                   </div>
                 </Link>
-                <div className="border-t border-border/60 bg-background/40 p-2 sm:p-4">
+                <div className="border-t border-border/60 bg-background/40 p-2 md:p-3">
                   <Link
                     href={offer.href}
-                    className="inline-flex h-8 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:h-10 sm:gap-1.5 sm:px-4 sm:text-sm"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:h-9 md:gap-1.5 md:px-3 md:text-xs"
                   >
                     Shop Now
-                    <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

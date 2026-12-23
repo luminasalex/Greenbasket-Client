@@ -88,6 +88,9 @@ export function FeaturedProducts() {
         CartMutationResponse,
         { productId: string; quantity: number }
       >("/api/carts", { productId: product.id, quantity: 1 })
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("greenbasket:cart-updated"))
+      }
       if (buyNow) {
         router.push("/cart")
       } else {
@@ -108,18 +111,21 @@ export function FeaturedProducts() {
   }
 
   const heading = (
-    <div className="mb-4 flex items-end justify-between gap-3 sm:mb-8 sm:flex-wrap sm:gap-4">
+    <div className="mb-4 flex items-end justify-between gap-3 md:mb-6 md:flex-wrap md:gap-4">
       <div className="min-w-0">
-        <h2 className="font-display text-lg font-semibold tracking-tight text-foreground sm:text-3xl">
+        <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-primary md:block">
+          Curated Picks
+        </p>
+        <h2 className="font-display text-lg font-semibold tracking-tight text-foreground md:mt-0.5 md:text-2xl">
           Featured Products
         </h2>
-        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground sm:mt-1.5 sm:line-clamp-none sm:text-sm">
+        <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground md:mt-1 md:line-clamp-none md:text-sm">
           Handpicked everyday essentials fresh from partner stores.
         </p>
       </div>
       <Link
         href="/shop"
-        className="shrink-0 whitespace-nowrap text-xs font-semibold text-primary transition-colors hover:text-forest-900 sm:text-sm"
+        className="shrink-0 whitespace-nowrap text-xs font-semibold text-primary transition-colors hover:text-forest-900 md:text-sm"
       >
         Browse all →
       </Link>
@@ -128,13 +134,16 @@ export function FeaturedProducts() {
 
   if (isLoading) {
     return (
-      <section className="py-6 sm:py-14">
+      <section className="py-6 md:py-10">
         <div className="gb-container">
           {heading}
-          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
-            <Skeleton className="h-60 rounded-lg sm:h-80 sm:rounded-xl" />
-            <Skeleton className="h-60 rounded-lg sm:h-80 sm:rounded-xl" />
-            <Skeleton className="hidden h-80 rounded-xl sm:block" />
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            <Skeleton className="h-60 rounded-lg sm:h-72 sm:rounded-xl" />
+            <Skeleton className="h-60 rounded-lg sm:h-72 sm:rounded-xl" />
+            <Skeleton className="hidden h-72 rounded-xl md:block" />
+            <Skeleton className="hidden h-72 rounded-xl lg:block" />
+            <Skeleton className="hidden h-72 rounded-xl xl:block" />
+            <Skeleton className="hidden h-72 rounded-xl 2xl:block" />
           </div>
         </div>
       </section>
@@ -143,7 +152,7 @@ export function FeaturedProducts() {
 
   if (hasError) {
     return (
-      <section className="py-6 sm:py-14">
+      <section className="py-6 md:py-10">
         <div className="gb-container">
           {heading}
           <div className="rounded-xl border border-border/80 bg-white px-4 py-8 text-center shadow-card sm:px-6 sm:py-12">
@@ -169,7 +178,7 @@ export function FeaturedProducts() {
 
   if (products.length === 0) {
     return (
-      <section className="py-6 sm:py-14">
+      <section className="py-6 md:py-10">
         <div className="gb-container">
           {heading}
           <div className="rounded-xl border border-border/80 bg-white px-4 py-8 text-center shadow-card sm:px-6 sm:py-12">
@@ -183,27 +192,32 @@ export function FeaturedProducts() {
   }
 
   return (
-    <section className="py-6 sm:py-14">
+    <section className="py-6 md:py-10">
       <div className="gb-container">
         {heading}
 
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {products.map((product, index) => {
             const imageUrl = product.images?.find(isHttpImageUrl)
             const { current, original } = getPrices(product)
+            const discountPercent =
+              original !== undefined && original > current
+                ? Math.max(1, Math.round(((original - current) / original) * 100))
+                : undefined
             const outOfStock = product.stock <= 0
+            const lowStock = product.stock > 0 && product.stock <= 5
 
             return (
               <motion.div
                 key={product.id}
-                initial={reducedMotion ? false : { opacity: 0, y: 16 }}
+                initial={reducedMotion ? false : { opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{
-                  duration: reducedMotion ? 0 : 0.4,
-                  delay: reducedMotion ? 0 : index * 0.06,
+                  duration: reducedMotion ? 0 : 0.35,
+                  delay: reducedMotion ? 0 : index * 0.04,
                 }}
                 whileHover={reducedMotion ? undefined : { y: -3 }}
-                className="group flex flex-col overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-200 hover:shadow-card-hover sm:rounded-xl"
+                className="group flex flex-col overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-300/80 hover:shadow-card-hover sm:rounded-xl"
               >
                 <Link
                   href={`/product/${encodeURIComponent(product.slug)}`}
@@ -216,8 +230,8 @@ export function FeaturedProducts() {
                         alt={product.name}
                         fill
                         unoptimized
-                        sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, 33vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                        sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 18vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-105"
                       />
                     ) : (
                       <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-forest-700/60 sm:gap-1.5">
@@ -225,25 +239,37 @@ export function FeaturedProducts() {
                         <span className="text-[10px] font-medium sm:text-xs">No image</span>
                       </div>
                     )}
+
+                    {discountPercent !== undefined && (
+                      <span className="absolute left-2 top-2 rounded-md bg-destructive px-1.5 py-0.5 text-[10px] font-bold tracking-tight text-white shadow-sm md:px-2 md:text-[11px]">
+                        -{discountPercent}%
+                      </span>
+                    )}
+
+                    {lowStock && (
+                      <span className="absolute right-2 top-2 hidden rounded-md bg-amber-500/95 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm md:inline-block">
+                        Only {product.stock} left
+                      </span>
+                    )}
                   </div>
 
-                  <div className="flex flex-1 flex-col p-2.5 sm:p-5">
-                    <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground sm:text-base sm:leading-snug">
+                  <div className="flex flex-1 flex-col p-2.5 md:p-3.5">
+                    <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground md:min-h-[2.5rem] md:text-sm md:leading-snug">
                       {product.name}
                     </h3>
 
                     {product.unit && (
-                      <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-muted-foreground sm:mt-1 sm:text-xs">
+                      <p className="mt-0.5 line-clamp-1 text-[11px] font-medium text-muted-foreground md:mt-1 md:text-xs">
                         {product.unit}
                       </p>
                     )}
 
-                    <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums sm:gap-2 sm:pt-3">
-                      <span className="text-sm font-bold text-primary sm:text-lg">
+                    <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums md:gap-2 md:pt-2.5">
+                      <span className="text-sm font-bold text-primary md:text-base">
                         {formatCurrency(current)}
                       </span>
                       {original !== undefined && (
-                        <span className="text-[11px] text-muted-foreground line-through sm:text-sm">
+                        <span className="text-[11px] text-muted-foreground line-through md:text-xs">
                           {formatCurrency(original)}
                         </span>
                       )}
@@ -251,19 +277,19 @@ export function FeaturedProducts() {
                   </div>
                 </Link>
 
-                <div className="mt-auto border-t border-border/60 bg-background/40 p-2 sm:p-4">
+                <div className="mt-auto border-t border-border/60 bg-background/40 p-2 md:p-3">
                   {outOfStock && (
-                    <p className="mb-1.5 text-[10px] font-semibold text-destructive sm:mb-2.5 sm:text-xs">
+                    <p className="mb-1.5 text-[10px] font-semibold text-destructive md:mb-2 md:text-xs">
                       Out of stock
                     </p>
                   )}
 
-                  <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
+                  <div className="grid grid-cols-2 gap-1.5 md:gap-2">
                     <Button
                       type="button"
                       variant="outline"
                       size="sm"
-                      className="h-8 whitespace-nowrap px-1.5 text-[11px] sm:h-10 sm:px-3 sm:text-xs"
+                      className="h-8 whitespace-nowrap px-1.5 text-[11px] md:h-9 md:px-2 md:text-[11px] xl:text-xs"
                       onClick={() => handleCartAction(product, false)}
                       disabled={
                         authLoading ||
@@ -284,7 +310,7 @@ export function FeaturedProducts() {
                     <Button
                       type="button"
                       size="sm"
-                      className="h-8 whitespace-nowrap px-1.5 text-[11px] sm:h-10 sm:px-3 sm:text-xs"
+                      className="h-8 whitespace-nowrap px-1.5 text-[11px] md:h-9 md:px-2 md:text-[11px] xl:text-xs"
                       onClick={() => handleCartAction(product, true)}
                       disabled={
                         authLoading ||

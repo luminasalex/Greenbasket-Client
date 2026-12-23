@@ -192,13 +192,13 @@ export default function CustomerProfilePage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-5 sm:px-6 sm:py-10">
-        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
+      <main className="mx-auto w-full max-w-4xl flex-1 px-3 py-5 sm:px-6 md:py-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 md:mb-7 md:gap-4">
           <div>
-            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground md:text-3xl">
               My Profile
             </h1>
-            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
+            <p className="mt-0.5 text-xs text-muted-foreground md:mt-1 md:text-sm">
               View and update your personal account information.
             </p>
           </div>

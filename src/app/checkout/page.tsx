@@ -318,7 +318,7 @@ export default function CheckoutPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3">
+          <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3 lg:gap-8">
             {/* Left column: Address & Payment Method */}
             <div className="space-y-4 sm:space-y-6 lg:col-span-2">
               {/* Delivery Address */}
@@ -466,7 +466,7 @@ export default function CheckoutPage() {
             </div>
 
             {/* Right column: Order Summary */}
-            <Card className="lg:sticky lg:top-24">
+            <Card className="lg:sticky lg:top-28 lg:border-forest-200/70 lg:shadow-soft">
               <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-6">
                 <CardTitle className="font-display text-lg sm:text-xl">
                   Order Summary

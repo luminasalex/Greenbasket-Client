@@ -50,7 +50,7 @@
 
 @layer utilities {
   .gb-container {
-    @apply mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8;
+    @apply mx-auto w-full max-w-7xl px-3 sm:px-6 lg:px-8 xl:max-w-[1380px] 2xl:max-w-[1540px];
   }
 
   .no-scrollbar {
