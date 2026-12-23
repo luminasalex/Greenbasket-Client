@@ -12,14 +12,16 @@ import {
 } from "@/components/ui/sheet";
 import { useAuth } from "@/hooks/useAuth";
 import { authClient } from "@/lib/auth";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 export function Navbar() {
   const { user, isAuthenticated, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="h-12 w-full flex items-center justify-center">
-        Loading...
+      <div className="flex h-16 w-full items-center justify-center gap-3">
+        <BrandLogo imageClassName="h-14 w-auto object-contain" />
+        <span>Loading...</span>
       </div>
     );
   }
@@ -27,7 +29,7 @@ export function Navbar() {
   return (
     <nav className="bg-white border-b border-border px-4 sm:px-6 h-16 flex items-center justify-between sm:flex-row sm:items-center">
       <div className="flex items-center gap-3">
-        <span className="text-xl font-bold text-green-600">GreenBasket</span>
+        <BrandLogo imageClassName="h-14 w-auto object-contain" priority />
       </div>
 
       <div className="hidden sm:flex items-center gap-6">
@@ -110,9 +112,7 @@ export function Navbar() {
 
         <SheetContent className="w-full sm:max-w-sm bg-white shadow-lg pt-6">
           <SheetHeader>
-            <span className="text-xl font-bold text-green-600">
-              GreenBasket
-            </span>
+            <BrandLogo imageClassName="h-14 w-auto object-contain" />
           </SheetHeader>
 
           <SheetFooter className="pt-4 justify-end space-x-2">

@@ -23,6 +23,7 @@ import {
 } from "@/lib/dashboard-routing";
 import { getApiErrorMessage } from "@/lib/cart-checkout";
 import { authClient } from "@/lib/auth";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import {
   Sheet,
   SheetContent,
@@ -217,9 +218,7 @@ function DashboardShell({
     <div className="min-h-screen bg-slate-50">
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
         <div className="border-b border-slate-100 px-6 py-5">
-          <Link href="/" className="text-xl font-bold text-emerald-700">
-            GreenBasket
-          </Link>
+          <BrandLogo imageClassName="h-20 w-auto object-contain" />
           <p className="mt-1 text-xs text-slate-500">
             {ROLE_LABELS[access]} workspace
           </p>
@@ -252,12 +251,7 @@ function DashboardShell({
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
               </SheetTrigger>
-              <Link
-                href="/"
-                className="text-lg font-bold text-emerald-700 lg:hidden"
-              >
-                GreenBasket
-              </Link>
+              <BrandLogo imageClassName="h-12 w-auto object-contain lg:hidden" />
               <span className="hidden text-sm font-medium text-slate-600 lg:inline">
                 {ROLE_LABELS[access]} workspace
               </span>
@@ -283,14 +277,11 @@ function DashboardShell({
 
           <SheetContent side="left" className="w-72 max-w-[85vw] p-0 lg:hidden">
             <SheetHeader className="border-b border-slate-100 px-5 py-5 pr-14 text-left">
-              <SheetTitle asChild>
-                <Link
-                  href="/"
+              <SheetTitle>
+                <BrandLogo
                   onClick={() => setMobileMenuOpen(false)}
-                  className="text-xl font-bold text-emerald-700"
-                >
-                  GreenBasket
-                </Link>
+                  imageClassName="h-14 w-auto object-contain"
+                />
               </SheetTitle>
               <SheetDescription>
                 {ROLE_LABELS[access]} dashboard navigation

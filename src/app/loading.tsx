@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Skeleton } from "@/components/ui/skeleton"
+import { BrandLogo } from "@/components/ui/brand-logo"
 
 export default function Loading() {
   return (
@@ -11,6 +12,7 @@ export default function Loading() {
         <Skeleton variant="2" />
         <Skeleton variant="1" />
       </div>
+      <BrandLogo className="my-6" imageClassName="h-20 w-auto object-contain" />
       <h2 className="title mb-2">Loading GreenBasket</h2>
       <p className="desc">
         Please wait while we load the marketplace. This may take a moment.

@@ -5,6 +5,9 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "GreenBasket",
   description: "Online Grocery Marketplace",
+  icons: {
+    icon: "/greenbasket-logo.png",
+  },
 };
 
 export default function RootLayout({

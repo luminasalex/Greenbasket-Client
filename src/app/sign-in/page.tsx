@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
@@ -87,6 +88,7 @@ export default function SignInPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <BrandLogo className="mb-6" imageClassName="h-20 w-auto object-contain" />
         <h1 className="text-2xl font-bold text-gray-900 mb-1">Sign in</h1>
         <p className="text-gray-600 mb-6">Welcome back to GreenBasket</p>
 

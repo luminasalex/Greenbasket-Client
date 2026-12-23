@@ -1,5 +1,4 @@
-import * as React from "react";
-import { Menu } from "lucide-react";
+import { BrandLogo } from "@/components/ui/brand-logo";
 
 /**
  * Reusable website footer for GreenBasket.
@@ -9,11 +8,11 @@ import { Menu } from "lucide-react";
  */
 export function Footer() {
   return (
-    <footer className="bg-gray-800 text-gray-300 py-8">
+    <footer className="border-t border-gray-200 bg-white py-8 text-gray-700">
       <div className="container mx-auto px-4 text-center">
         <div className="mb-4">
-          <span className="text-xl font-bold text-green-500">GreenBasket</span>
-          <span className="text-base ml-1">Marketplace</span>
+          <BrandLogo imageClassName="mx-auto h-20 w-auto object-contain" />
+          <span className="text-base">Online Grocery Marketplace</span>
         </div>
 
         <p className="text-sm">2026 GreenBasket — Online Grocery Marketplace</p>
@@ -21,14 +20,14 @@ export function Footer() {
         <div className="mt-6 flex justify-center gap-6">
           <a
             href="/"
-            className="text-gray-400 hover:text-green-300 transition-colors"
+            className="text-gray-500 hover:text-green-700 transition-colors"
             aria-label="Home"
           >
             Home
           </a>
           <a
             href="/shop"
-            className="text-gray-400 hover:text-green-300 transition-colors"
+            className="text-gray-500 hover:text-green-700 transition-colors"
             aria-label="Shop"
           >
             Shop

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { BrandLogo } from "@/components/ui/brand-logo";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
 import { useAuth } from "@/hooks/useAuth";
@@ -97,6 +98,7 @@ export default function SignUpPage() {
   return (
     <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
       <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
+        <BrandLogo className="mb-6" imageClassName="h-20 w-auto object-contain" />
         <h1 className="text-2xl font-bold text-gray-900 mb-1">
           Create account
         </h1>
