@@ -5,6 +5,7 @@ import Link from "next/link"
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { motion, useReducedMotion } from "framer-motion"
+import { ShoppingBasket } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { toast } from "@/components/ui/use-toast"
@@ -124,18 +125,33 @@ export function FeaturedProducts() {
   }
 
   const heading = (
-    <h2 className="text-3xl font-bold text-green-600 mb-8">Featured Products</h2>
+    <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+          Featured Products
+        </h2>
+        <p className="mt-1.5 text-sm text-muted-foreground">
+          Handpicked everyday essentials fresh from partner stores.
+        </p>
+      </div>
+      <Link
+        href="/shop"
+        className="whitespace-nowrap shrink-0 text-sm font-semibold text-primary transition-colors hover:text-forest-900"
+      >
+        Browse all →
+      </Link>
+    </div>
   )
 
   if (isLoading) {
     return (
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
+      <section className="py-12 sm:py-14">
+        <div className="gb-container">
           {heading}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <Skeleton className="h-72 rounded-xl" />
-            <Skeleton className="h-72 rounded-xl" />
-            <Skeleton className="h-72 rounded-xl" />
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-80 rounded-xl" />
+            <Skeleton className="h-80 rounded-xl" />
+            <Skeleton className="h-80 rounded-xl" />
           </div>
         </div>
       </section>
@@ -144,13 +160,17 @@ export function FeaturedProducts() {
 
   if (hasError) {
     return (
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 text-center">
+      <section className="py-12 sm:py-14">
+        <div className="gb-container">
           {heading}
-          <p className="text-gray-600 mb-6">Unable to load products at this time.</p>
-          <Button onClick={() => setAttempt((n) => n + 1)} variant="outline">
-            Retry
-          </Button>
+          <div className="rounded-xl border border-border/80 bg-white px-6 py-12 text-center shadow-card">
+            <p className="mb-5 text-sm text-muted-foreground">
+              Unable to load products at this time.
+            </p>
+            <Button onClick={() => setAttempt((n) => n + 1)} variant="outline">
+              Retry
+            </Button>
+          </div>
         </div>
       </section>
     )
@@ -158,23 +178,25 @@ export function FeaturedProducts() {
 
   if (products.length === 0) {
     return (
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 text-center">
+      <section className="py-12 sm:py-14">
+        <div className="gb-container">
           {heading}
-          <p className="text-gray-600">
-            No featured products available right now. Check back later!
-          </p>
+          <div className="rounded-xl border border-border/80 bg-white px-6 py-12 text-center shadow-card">
+            <p className="text-sm text-muted-foreground">
+              No featured products available right now. Check back later!
+            </p>
+          </div>
         </div>
       </section>
     )
   }
 
   return (
-    <section className="py-12 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4">
+    <section className="py-12 sm:py-14">
+      <div className="gb-container">
         {heading}
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {products.map((product, index) => {
             const imageUrl = product.images?.find(isHttpImageUrl)
             const { current, original } = getPrices(product)
@@ -189,43 +211,48 @@ export function FeaturedProducts() {
                   duration: reducedMotion ? 0 : 0.4,
                   delay: reducedMotion ? 0 : index * 0.06,
                 }}
-                whileHover={reducedMotion ? undefined : { y: -4 }}
-                className="bg-white rounded-xl shadow-sm hover:shadow-lg transition-shadow overflow-hidden flex flex-col"
+                whileHover={reducedMotion ? undefined : { y: -3 }}
+                className="group flex flex-col overflow-hidden rounded-xl border border-border/80 bg-card shadow-card transition-all hover:border-forest-200 hover:shadow-card-hover"
               >
                 <Link
                   href={`/product/${encodeURIComponent(product.slug)}`}
-                  className="block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-green-600"
+                  className="block flex-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  {imageUrl ? (
-                    <Image
-                      src={imageUrl}
-                      alt={product.name}
-                      width={400}
-                      height={250}
-                      unoptimized
-                      className="w-full h-48 object-cover"
-                    />
-                  ) : (
-                    <div className="h-48 w-full bg-gray-200" />
-                  )}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-forest-50/70">
+                    {imageUrl ? (
+                      <Image
+                        src={imageUrl}
+                        alt={product.name}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-forest-700/60">
+                        <ShoppingBasket className="h-8 w-8" aria-hidden="true" />
+                        <span className="text-xs font-medium">No image</span>
+                      </div>
+                    )}
+                  </div>
 
-                  <div className="p-4">
-                    <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
+                  <div className="p-4 sm:p-5">
+                    <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">
                       {product.name}
                     </h3>
 
                     {product.unit && (
-                      <p className="text-sm text-gray-500 line-clamp-1">
+                      <p className="mt-1 line-clamp-1 text-xs font-medium text-muted-foreground">
                         {product.unit}
                       </p>
                     )}
 
-                    <div className="mt-3 flex items-baseline gap-2">
-                      <span className="text-lg font-bold text-green-600">
+                    <div className="mt-3 flex items-baseline gap-2 tabular-nums">
+                      <span className="text-lg font-bold text-primary">
                         {formatCurrency(current)}
                       </span>
                       {original !== undefined && (
-                        <span className="text-sm text-gray-400 line-through">
+                        <span className="text-sm text-muted-foreground line-through">
                           {formatCurrency(original)}
                         </span>
                       )}
@@ -233,9 +260,9 @@ export function FeaturedProducts() {
                   </div>
                 </Link>
 
-                <div className="mt-auto px-4 pb-4">
+                <div className="mt-auto border-t border-border/60 bg-background/40 p-4">
                   {outOfStock && (
-                    <p className="mb-2 text-xs font-medium text-red-600">
+                    <p className="mb-2.5 text-xs font-semibold text-destructive">
                       Out of stock
                     </p>
                   )}
@@ -244,6 +271,8 @@ export function FeaturedProducts() {
                     <Button
                       type="button"
                       variant="outline"
+                      size="sm"
+                      className="h-10 whitespace-nowrap"
                       onClick={() => handleCartAction(product, false)}
                       disabled={
                         authLoading ||
@@ -258,6 +287,8 @@ export function FeaturedProducts() {
                     </Button>
                     <Button
                       type="button"
+                      size="sm"
+                      className="h-10 whitespace-nowrap"
                       onClick={() => handleCartAction(product, true)}
                       disabled={
                         authLoading ||

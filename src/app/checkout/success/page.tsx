@@ -109,21 +109,23 @@ function OrderSuccessContent() {
 
   if (authLoading || (isAuthenticated && orderIds.length > 0 && isLoading)) {
     return (
-      <div className="max-w-3xl mx-auto space-y-6">
-        <Skeleton className="h-32 w-full rounded-lg" />
-        <Skeleton className="h-64 w-full rounded-lg" />
+      <div className="mx-auto max-w-3xl space-y-6">
+        <Skeleton className="h-32 w-full rounded-xl" />
+        <Skeleton className="h-64 w-full rounded-xl" />
       </div>
     );
   }
 
   if (!isAuthenticated) {
     return (
-      <Card className="max-w-lg mx-auto text-center">
+      <Card className="mx-auto max-w-lg text-center">
         <CardHeader>
-          <CardTitle className="text-xl">Sign in to view your order</CardTitle>
+          <CardTitle className="font-display text-2xl">
+            Sign in to view your order
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Please sign in with the customer account used to place this order.
           </p>
         </CardContent>
@@ -141,15 +143,17 @@ function OrderSuccessContent() {
 
   if (orderIds.length === 0) {
     return (
-      <Card className="max-w-lg mx-auto text-center">
+      <Card className="mx-auto max-w-lg text-center">
         <CardHeader>
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
-            <PackageCheck className="h-6 w-6" />
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-forest-700 ring-1 ring-forest-200">
+            <PackageCheck className="h-6 w-6" aria-hidden="true" />
           </div>
-          <CardTitle className="text-xl">No order reference found</CardTitle>
+          <CardTitle className="font-display text-2xl">
+            No order reference found
+          </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             We could not find an order ID in this URL. You can view your placed
             orders from your account page.
           </p>
@@ -168,17 +172,17 @@ function OrderSuccessContent() {
 
   if (error) {
     return (
-      <Card className="max-w-lg mx-auto text-center border-red-200">
+      <Card className="mx-auto max-w-lg border-red-200 text-center">
         <CardHeader>
-          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-            <AlertCircle className="h-6 w-6" />
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200">
+            <AlertCircle className="h-6 w-6" aria-hidden="true" />
           </div>
-          <CardTitle className="text-xl text-red-700">
+          <CardTitle className="font-display text-2xl text-red-700">
             Could not load order confirmation
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-600">{error}</p>
+          <p className="text-sm text-muted-foreground">{error}</p>
         </CardContent>
         <CardFooter className="justify-center gap-3">
           <Button onClick={() => void loadOrders()}>Try Again</Button>
@@ -191,17 +195,17 @@ function OrderSuccessContent() {
   }
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      <Card className="border-green-200 bg-green-50">
-        <CardContent className="p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-green-600 text-white">
-            <CheckCircle2 className="h-7 w-7" />
+    <div className="mx-auto max-w-3xl space-y-6">
+      <Card className="border-forest-200 bg-forest-50/90">
+        <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
+            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-green-900">
+            <h1 className="font-display text-2xl font-semibold text-forest-950 sm:text-3xl">
               Order Placed Successfully!
             </h1>
-            <p className="text-sm text-green-800 mt-1">
+            <p className="mt-1 text-sm leading-relaxed text-forest-800">
               Thank you for shopping with GreenBasket.{" "}
               {orders.every((order) => order.paymentProvider === "cod")
                 ? "Pay the delivery person when your order arrives. You can track its status below."
@@ -215,10 +219,12 @@ function OrderSuccessContent() {
 
       {orders.map((order) => (
         <Card key={order._id}>
-          <CardHeader className="space-y-2">
+          <CardHeader className="space-y-2 border-b border-border/60 bg-background/40">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-lg">Order #{order._id}</CardTitle>
-              <div className="flex flex-wrap gap-2">
+              <CardTitle className="text-lg font-semibold">
+                Order #{order._id}
+              </CardTitle>
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge className="capitalize">
                   {order.status.replaceAll("_", " ")}
                 </Badge>
@@ -233,7 +239,7 @@ function OrderSuccessContent() {
                 <PaymentNowButton order={order} />
               </div>
             </div>
-            <p className="text-xs text-gray-500">
+            <p className="text-xs text-muted-foreground">
               Placed on{" "}
               {new Date(order.createdAt).toLocaleString("en-US", {
                 dateStyle: "medium",
@@ -242,9 +248,9 @@ function OrderSuccessContent() {
             </p>
           </CardHeader>
 
-          <CardContent className="space-y-5">
+          <CardContent className="space-y-5 pt-5">
             {order.paymentProvider === "sslcommerz" && (
-              <div className="rounded-md border border-blue-200 bg-blue-50 p-3 text-xs text-blue-800">
+              <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-sky-900">
                 SSLCommerz is configured in Sandbox/Test Mode. No live payment
                 was initiated or charged for this order.
               </div>
@@ -252,16 +258,16 @@ function OrderSuccessContent() {
 
             {/* Delivery Address Snapshot */}
             <div className="text-sm">
-              <h2 className="font-semibold text-gray-900 mb-1">
+              <h2 className="mb-1.5 font-semibold text-foreground">
                 Delivery Address
               </h2>
-              <p className="text-gray-700">
+              <p className="font-medium text-foreground">
                 {[order.address.firstName, order.address.lastName]
                   .filter(Boolean)
                   .join(" ")}
               </p>
-              <p className="text-gray-600">{order.address.street}</p>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">{order.address.street}</p>
+              <p className="text-muted-foreground">
                 {[
                   order.address.city,
                   order.address.state,
@@ -270,9 +276,9 @@ function OrderSuccessContent() {
                   .filter(Boolean)
                   .join(", ")}
               </p>
-              <p className="text-gray-600">{order.address.country}</p>
+              <p className="text-muted-foreground">{order.address.country}</p>
               {order.address.phone && (
-                <p className="text-gray-500 mt-0.5">
+                <p className="mt-1 text-muted-foreground tabular-nums">
                   Phone: {order.address.phone}
                 </p>
               )}
@@ -282,24 +288,24 @@ function OrderSuccessContent() {
 
             {/* Ordered Items */}
             <div>
-              <h2 className="text-sm font-semibold text-gray-900 mb-2">
+              <h2 className="mb-2.5 text-sm font-semibold text-foreground">
                 Items Ordered
               </h2>
-              <div className="space-y-2 text-sm">
+              <div className="space-y-2.5 text-sm tabular-nums">
                 {order.items.map((item) => (
                   <div
                     key={`${order._id}-${item.productId}`}
                     className="flex items-center justify-between gap-4"
                   >
                     <div className="min-w-0">
-                      <p className="font-medium text-gray-900 truncate">
+                      <p className="truncate font-medium text-foreground">
                         {item.name}
                       </p>
-                      <p className="text-xs text-gray-500">
+                      <p className="text-xs text-muted-foreground">
                         {item.quantity} × {formatCurrency(item.price)}
                       </p>
                     </div>
-                    <span className="font-medium text-gray-900 shrink-0">
+                    <span className="shrink-0 font-medium text-foreground">
                       {formatCurrency(item.total)}
                     </span>
                   </div>
@@ -310,35 +316,35 @@ function OrderSuccessContent() {
             <Separator />
 
             {/* Authoritative Totals */}
-            <div className="space-y-2 text-sm">
-              <div className="flex justify-between text-gray-600">
+            <div className="space-y-2 text-sm tabular-nums">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Subtotal</span>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-foreground">
                   {formatCurrency(order.subtotal)}
                 </span>
               </div>
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Discount</span>
-                <span className="font-medium text-green-700">
+                <span className="font-medium text-primary">
                   -{formatCurrency(order.discount)}
                 </span>
               </div>
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Tax</span>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-foreground">
                   {formatCurrency(order.tax)}
                 </span>
               </div>
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-muted-foreground">
                 <span>Delivery charge</span>
-                <span className="font-medium text-gray-900">
+                <span className="font-medium text-foreground">
                   {formatCurrency(order.shippingFee)}
                 </span>
               </div>
               <Separator />
-              <div className="flex justify-between text-base font-bold text-gray-900">
+              <div className="flex justify-between text-base font-bold text-foreground">
                 <span>Total</span>
-                <span className="text-green-700">
+                <span className="text-primary">
                   {formatCurrency(order.total)}
                 </span>
               </div>
@@ -361,14 +367,14 @@ function OrderSuccessContent() {
 
 export default function CheckoutSuccessPage() {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10">
+      <main className="gb-container flex-1 py-10 sm:py-12">
         <Suspense
           fallback={
-            <div className="max-w-3xl mx-auto space-y-6">
-              <Skeleton className="h-32 w-full rounded-lg" />
-              <Skeleton className="h-64 w-full rounded-lg" />
+            <div className="mx-auto max-w-3xl space-y-6">
+              <Skeleton className="h-32 w-full rounded-xl" />
+              <Skeleton className="h-64 w-full rounded-xl" />
             </div>
           }
         >

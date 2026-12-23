@@ -31,29 +31,33 @@ import {
 } from "@/lib/dashboard-routing";
 
 function CartLink({
-  count,
+  cartCount,
   mobile = false,
 }: {
-  count: number;
+  cartCount: number;
   mobile?: boolean;
 }) {
   return (
     <Link
       href="/cart"
-      className={`relative inline-flex items-center gap-1.5 ${
+      className={`relative inline-flex items-center gap-2 whitespace-nowrap shrink-0 text-sm font-medium transition-colors ${
         mobile
-          ? "py-2 px-4 text-gray-700 hover:bg-gray-100 rounded"
-          : "text-gray-600 hover:text-green-600"
-      } transition-colors`}
-      aria-label={`Cart${count ? `, ${count} items` : ""}`}
+          ? "min-h-11 w-full rounded-lg px-3.5 py-2.5 text-foreground hover:bg-forest-50 hover:text-forest-900"
+          : "text-foreground/80 hover:text-primary"
+      }`}
+      aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
     >
-      <ShoppingCart className="h-4 w-4" />
-      Cart
+      <ShoppingCart className="h-4 w-4 shrink-0" />
+      <span>Cart</span>
       <span
         aria-live="polite"
-        className="inline-flex min-w-5 items-center justify-center rounded-full bg-green-100 px-1.5 text-xs font-semibold text-green-800"
+        className={`inline-flex min-w-5 h-5 items-center justify-center rounded-md px-1.5 text-xs font-semibold tabular-nums ${
+          cartCount > 0
+            ? "bg-primary text-primary-foreground"
+            : "bg-forest-50 text-forest-800 border border-forest-200/70"
+        }`}
       >
-        {count}
+        {cartCount}
       </span>
     </Link>
   );
@@ -61,82 +65,66 @@ function CartLink({
 
 export function Navbar() {
   const { user, isAuthenticated, loading } = useAuth();
-  const [accessState, setAccessState] = React.useState<{
-    userId: string;
-    access: DashboardAccess;
-  } | null>(null);
-  const [cartState, setCartState] = React.useState<{
-    userId: string;
-    count: number;
-  } | null>(null);
+  const [dashboardHref, setDashboardHref] = React.useState("/dashboard");
+  const [cartCount, setCartCount] = React.useState(0);
+  const [dashboardAccess, setDashboardAccess] =
+    React.useState<DashboardAccess | null>(null);
   const [signOutError, setSignOutError] = React.useState<string | null>(null);
-  const dashboardAccess =
-    user?.id && accessState?.userId === user.id ? accessState.access : null;
-  const dashboardHref =
-    getDashboardRedirect("/dashboard", dashboardAccess ?? "invalid") ??
-    "/dashboard";
-  const cartCount =
-    user?.id && cartState?.userId === user.id ? cartState.count : 0;
 
+  const visibleCartCount = isAuthenticated ? cartCount : 0;
   const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
+  const showCustomerLinks = !isAuthenticated || dashboardAccess === "customer";
 
   React.useEffect(() => {
-    if (!isAuthenticated || !user?.id) return;
+    if (!isAuthenticated) return;
 
     let cancelled = false;
-    let loadCartCount: (() => void) | null = null;
-    const userId = user.id;
+    let cartCountListener: (() => void) | null = null;
+    const loadCartCount = () => {
+      if (cancelled) return;
+      api
+        .get<Cart | null>("/api/carts", { cache: "no-store" })
+        .then((cart) => {
+          if (!cancelled) {
+            setCartCount(
+              cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0,
+            );
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          console.error("Could not load cart count:", error);
+          setCartCount(0);
+        });
+    };
 
     api
       .get<unknown>("/api/dashboard/me", { cache: "no-store" })
       .then((profile) => {
         if (cancelled) return;
         const access = classifyDashboardProfile(profile);
-        setAccessState({ userId, access });
-        if (access !== "customer") {
-          return;
+        setDashboardAccess(access);
+        setDashboardHref(getDashboardRedirect("/dashboard", access) ?? "/dashboard");
+        if (access === "customer") {
+          cartCountListener = loadCartCount;
+          loadCartCount();
+          window.addEventListener("greenbasket:cart-updated", loadCartCount);
         }
-
-        loadCartCount = () => {
-          api
-            .get<Cart | null>("/api/carts", { cache: "no-store" })
-            .then((cart) => {
-              if (!cancelled) {
-                setCartState({
-                  userId,
-                  count:
-                    cart?.items.reduce(
-                      (total, item) => total + item.quantity,
-                      0,
-                    ) ?? 0,
-                });
-              }
-            })
-            .catch((error: unknown) => {
-              if (cancelled) return;
-              console.error("Could not load cart count:", error);
-              setCartState({ userId, count: 0 });
-            });
-        };
-        loadCartCount();
-        window.addEventListener("greenbasket:cart-updated", loadCartCount);
       })
       .catch((error: unknown) => {
         if (!cancelled) {
-          setAccessState({ userId, access: "invalid" });
+          setDashboardAccess("invalid");
           console.error("Could not load dashboard role:", error);
         }
       });
 
     return () => {
       cancelled = true;
-      if (loadCartCount) {
-        window.removeEventListener("greenbasket:cart-updated", loadCartCount);
+      if (cartCountListener) {
+        window.removeEventListener("greenbasket:cart-updated", cartCountListener);
       }
     };
-  }, [isAuthenticated, user?.id]);
-
-  const showCustomerLinks = !isAuthenticated || dashboardAccess === "customer";
+  }, [isAuthenticated]);
 
   const signOut = async () => {
     setSignOutError(null);
@@ -156,170 +144,247 @@ export function Navbar() {
 
   if (loading) {
     return (
-      <div className="flex h-16 w-full items-center justify-center gap-3">
-        <BrandLogo imageClassName="h-14 w-auto object-contain" />
-        <span>Loading...</span>
-      </div>
+      <header className="sticky top-0 z-40 h-16 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+        <div className="gb-container flex h-full items-center justify-between gap-4">
+          <BrandLogo imageClassName="h-10 w-auto object-contain" priority />
+          <span className="text-sm text-muted-foreground">Loading...</span>
+        </div>
+      </header>
     );
   }
 
   return (
-    <nav className="bg-white border-b border-border px-4 sm:px-6 h-16 flex items-center justify-between sm:flex-row sm:items-center">
-      <div className="flex items-center gap-3">
-        <BrandLogo imageClassName="h-14 w-auto object-contain" priority />
-      </div>
+    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <nav
+        aria-label="Main navigation"
+        className="gb-container flex h-16 items-center justify-between gap-4 lg:gap-8"
+      >
+        <div className="flex items-center shrink-0">
+          <BrandLogo imageClassName="h-10 sm:h-11 w-auto object-contain" priority />
+        </div>
 
-      <div className="hidden sm:flex items-center gap-6">
-        <Link
-          href="/"
-          className="text-gray-600 hover:text-green-600 transition-colors"
-        >
-          Home
-        </Link>
-        <Link
-          href="/shop"
-          className="text-gray-600 hover:text-green-600 transition-colors"
-        >
-          Shop
-        </Link>
-        <Link
-          href="/ai-assistant"
-          className="inline-flex items-center gap-1.5 text-gray-600 hover:text-green-600 transition-colors"
-        >
-          <Sparkles className="h-4 w-4" />
-          AI Assistant
-        </Link>
-        {showCustomerLinks && <CartLink count={cartCount} />}
+        <div className="hidden md:flex items-center gap-6 lg:gap-7">
+          <Link
+            href="/"
+            className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+          >
+            Home
+          </Link>
+          <Link
+            href="/shop"
+            className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+          >
+            Shop
+          </Link>
+          <Link
+            href="/ai-assistant"
+            className="inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+          >
+            <Sparkles className="h-3.5 w-3.5 text-forest-700" aria-hidden="true" />
+            AI Assistant
+          </Link>
+          {showCustomerLinks && <CartLink cartCount={visibleCartCount} />}
 
-        {isAuthenticated ? (
-          <>
-            <Link href={visibleDashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
-              Dashboard
-            </Link>
-            {dashboardAccess === "customer" && (
-              <Link href="/account/orders" className="text-gray-600 hover:text-green-600 transition-colors">
-                My orders
+          {isAuthenticated ? (
+            <>
+              <Link
+                href={visibleDashboardHref}
+                className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+              >
+                Dashboard
               </Link>
-            )}
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="inline-flex items-center gap-1 text-gray-600 hover:text-green-600">
-                  {user?.name || "Profile"}
-                  <ChevronDown className="h-4 w-4" />
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                <DropdownMenuLabel>{user?.email || "My account"}</DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem asChild>
-                  <Link href="/account/profile">Profile settings</Link>
-                </DropdownMenuItem>
-                {dashboardAccess === "customer" && (
+              {dashboardAccess === "customer" && (
+                <Link
+                  href="/account/orders"
+                  className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+                >
+                  My orders
+                </Link>
+              )}
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button
+                    type="button"
+                    className="inline-flex h-9 max-w-[10rem] items-center gap-1.5 rounded-lg border border-border bg-forest-50/70 px-3 text-sm font-medium text-foreground transition-colors hover:border-forest-300 hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <span className="truncate">{user?.name || "Profile"}</span>
+                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-56">
+                  <DropdownMenuLabel className="truncate font-medium text-foreground">
+                    {user?.email || "My account"}
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
                   <DropdownMenuItem asChild>
-                    <Link href="/account/addresses">Delivery addresses</Link>
+                    <Link href="/account/profile" className="cursor-pointer">
+                      Profile settings
+                    </Link>
                   </DropdownMenuItem>
-                )}
-                <DropdownMenuItem onSelect={() => void signOut()}>
-                  Sign out
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </>
-        ) : (
-          <>
-            <Link
-              href="/sign-in"
-              className="text-gray-600 hover:text-green-600 transition-colors"
-            >
-              Sign in
-            </Link>
-            <Link
-              href="/sign-up"
-              className="text-gray-600 hover:text-green-600 transition-colors"
-            >
-              Sign up
-            </Link>
-          </>
+                  {dashboardAccess === "customer" && (
+                    <DropdownMenuItem asChild>
+                      <Link href="/account/addresses" className="cursor-pointer">
+                        Delivery addresses
+                      </Link>
+                    </DropdownMenuItem>
+                  )}
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem
+                    onSelect={() => void signOut()}
+                    className="cursor-pointer text-red-700 focus:bg-red-50 focus:text-red-800"
+                  >
+                    Sign out
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </>
+          ) : (
+            <div className="flex items-center gap-3 pl-2 border-l border-border">
+              <Link
+                href="/sign-in"
+                className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="inline-flex h-9 items-center justify-center whitespace-nowrap shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                Sign up
+              </Link>
+            </div>
+          )}
+        </div>
+
+        {signOutError && (
+          <p role="alert" className="sr-only">
+            {signOutError}
+          </p>
         )}
-      </div>
 
-      {signOutError && (
-        <p role="alert" className="sr-only">
-          {signOutError}
-        </p>
-      )}
-
-      {/* Mobile menu button */}
-      <Sheet>
-        <SheetTrigger asChild>
-          <button className="sm:hidden p-2">
-            <Menu className="h-6 w-6" />
-          </button>
-        </SheetTrigger>
-
-        <SheetContent className="w-full sm:max-w-sm bg-white shadow-lg pt-6">
-          <SheetHeader>
-            <BrandLogo imageClassName="h-14 w-auto object-contain" />
-          </SheetHeader>
-
-          <SheetFooter className="pt-4 flex-col items-stretch gap-2">
-            <Link href="/" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-              Home
-            </Link>
-            <Link href="/shop" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-              Shop
-            </Link>
+        {/* Mobile menu button */}
+        <div className="flex items-center gap-2 md:hidden">
+          {showCustomerLinks && (
             <Link
-              href="/ai-assistant"
-              className="inline-flex items-center gap-1.5 py-2 px-4 text-gray-700 hover:bg-gray-100 rounded"
+              href="/cart"
+              aria-label={`Cart${visibleCartCount ? `, ${visibleCartCount} items` : ""}`}
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50"
             >
-              <Sparkles className="h-4 w-4" />
-              AI Assistant
+              <ShoppingCart className="h-4 w-4" />
+              {visibleCartCount > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground">
+                  {visibleCartCount}
+                </span>
+              )}
             </Link>
-            {showCustomerLinks && <CartLink count={cartCount} mobile />}
-            {isAuthenticated ? (
-              <>
-                <Link href={visibleDashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-                  Dashboard
-                </Link>
-                <Link href="/account/profile" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-                  Profile
-                </Link>
-                {dashboardAccess === "customer" && (
-                  <Link href="/account/orders" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-                    My orders
-                  </Link>
-                )}
-                {dashboardAccess === "customer" && (
-                  <Link href="/account/addresses" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
-                    Delivery addresses
-                  </Link>
-                )}
-                <button onClick={() => void signOut()} className="text-red-600 hover:text-red-800">
-                  Sign out
-                </button>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/sign-in"
-                  className="block py-2 px-4 hover:bg-gray-100"
-                >
-                  Sign in
-                </Link>
-                <Link
-                  href="/sign-up"
-                  className="block py-2 px-4 hover:bg-gray-100"
-                >
-                  Sign up
-                </Link>
-              </>
-            )}
+          )}
+          <Sheet>
+            <SheetTrigger asChild>
+              <button
+                type="button"
+                aria-label="Open navigation menu"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <Menu className="h-5 w-5" />
+              </button>
+            </SheetTrigger>
 
-            <SheetClose className="hidden sm:block">Close</SheetClose>
-          </SheetFooter>
-        </SheetContent>
-      </Sheet>
-    </nav>
+            <SheetContent className="flex w-[85vw] max-w-sm flex-col bg-white p-0 shadow-card-hover">
+              <SheetHeader className="border-b border-border/80 px-5 py-4 pr-14 text-left">
+                <BrandLogo imageClassName="h-10 w-auto object-contain" />
+              </SheetHeader>
+
+              <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
+                <Link
+                  href="/"
+                  className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                >
+                  Home
+                </Link>
+                <Link
+                  href="/shop"
+                  className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                >
+                  Shop
+                </Link>
+                <Link
+                  href="/ai-assistant"
+                  className="flex min-h-11 items-center gap-2 rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                >
+                  <Sparkles className="h-4 w-4 text-forest-700" aria-hidden="true" />
+                  AI Assistant
+                </Link>
+                {showCustomerLinks && (
+                  <CartLink cartCount={visibleCartCount} mobile />
+                )}
+
+                <div className="my-2 h-px bg-border/80" />
+
+                {isAuthenticated ? (
+                  <>
+                    <Link
+                      href={visibleDashboardHref}
+                      className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                    >
+                      Dashboard
+                    </Link>
+                    {dashboardAccess === "customer" && (
+                      <>
+                        <Link
+                          href="/account/orders"
+                          className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                        >
+                          My orders
+                        </Link>
+                        <Link
+                          href="/account/addresses"
+                          className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                        >
+                          Delivery addresses
+                        </Link>
+                      </>
+                    )}
+                    <Link
+                      href="/account/profile"
+                      className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                    >
+                      Profile
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => void signOut()}
+                      className="mt-2 flex min-h-11 w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                    >
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <div className="flex flex-col gap-2 pt-1">
+                    <Link
+                      href="/sign-in"
+                      className="flex min-h-11 items-center justify-center rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-forest-50"
+                    >
+                      Sign in
+                    </Link>
+                    <Link
+                      href="/sign-up"
+                      className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900"
+                    >
+                      Sign up
+                    </Link>
+                  </div>
+                )}
+              </div>
+
+              <SheetFooter className="border-t border-border/80 p-4">
+                <SheetClose className="hidden sm:block text-sm text-muted-foreground hover:text-foreground">
+                  Close
+                </SheetClose>
+              </SheetFooter>
+            </SheetContent>
+          </Sheet>
+        </div>
+      </nav>
+    </header>
   );
 }

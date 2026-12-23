@@ -3,6 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { motion } from "framer-motion";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "@/lib/api";
 import { parseBanners, type Banner } from "@/lib/banners";
 import { usePrefersReducedMotion } from "@/hooks/usePrefersReducedMotion";
@@ -62,84 +63,91 @@ export function HeroSlider() {
 
   return (
     <section
-      className="relative mb-8 w-full"
+      className="gb-container pb-6 pt-6 sm:pt-8"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
       aria-label="Promotional banners"
     >
-      <div className="overflow-hidden rounded-2xl">
-        <motion.div
-          className="flex"
-          style={{ width: `${(total / visibleCount) * 100}%` }}
-          animate={{ x: `${-safeIndex * (100 / total)}%` }}
-          transition={{
-            duration: reducedMotion ? 0 : 0.6,
-            ease: "easeInOut",
-          }}
-        >
-          {banners.map((banner, bannerIndex) => (
-            <div
-              key={banner.id}
-              className="shrink-0 px-2"
-              style={{ width: `${100 / total}%` }}
-              aria-roledescription="slide"
-            >
-              <a
-                href={banner.redirectUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={banner.altText}
-                className="relative block aspect-[16/7] overflow-hidden rounded-xl bg-slate-100"
+      <div className="relative">
+        <div className="overflow-hidden rounded-2xl">
+          <motion.div
+            className="flex"
+            style={{ width: `${(total / visibleCount) * 100}%` }}
+            animate={{ x: `${-safeIndex * (100 / total)}%` }}
+            transition={{
+              duration: reducedMotion ? 0 : 0.6,
+              ease: "easeInOut",
+            }}
+          >
+            {banners.map((banner, bannerIndex) => (
+              <div
+                key={banner.id}
+                className="shrink-0 px-1.5 sm:px-2"
+                style={{ width: `${100 / total}%` }}
+                aria-roledescription="slide"
               >
-                <Image
-                  src={banner.imageUrl}
-                  alt={banner.altText}
-                  fill
-                  unoptimized
-                  priority={bannerIndex < visibleCount}
-                  sizes="(max-width: 767px) 100vw, 33vw"
-                  className="object-cover"
-                />
-              </a>
-            </div>
-          ))}
-        </motion.div>
+                <a
+                  href={banner.redirectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={banner.altText}
+                  className="relative block aspect-[16/7] overflow-hidden rounded-xl border border-border/80 bg-forest-50 shadow-card transition-shadow hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+                >
+                  <Image
+                    src={banner.imageUrl}
+                    alt={banner.altText}
+                    fill
+                    unoptimized
+                    priority={bannerIndex < visibleCount}
+                    sizes="(max-width: 767px) 100vw, 33vw"
+                    className="object-cover"
+                  />
+                </a>
+              </div>
+            ))}
+          </motion.div>
+        </div>
+
+        {maxIndex > 0 && (
+          <>
+            <button
+              type="button"
+              onClick={previous}
+              aria-label="Previous banners"
+              className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-white/95 text-foreground shadow-soft backdrop-blur-sm transition-colors hover:bg-forest-50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              onClick={next}
+              aria-label="Next banners"
+              className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-border/80 bg-white/95 text-foreground shadow-soft backdrop-blur-sm transition-colors hover:bg-forest-50 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            >
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </>
+        )}
       </div>
 
       {maxIndex > 0 && (
-        <>
-          <button
-            type="button"
-            onClick={previous}
-            aria-label="Previous banners"
-            className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-xl shadow hover:bg-white"
-          >
-            ‹
-          </button>
-          <button
-            type="button"
-            onClick={next}
-            aria-label="Next banners"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-white/90 p-2 text-xl shadow hover:bg-white"
-          >
-            ›
-          </button>
-          <div className="mt-3 flex justify-center gap-2">
-            {Array.from({ length: maxIndex + 1 }, (_, dotIndex) => (
-              <button
-                key={dotIndex}
-                type="button"
-                onClick={() => goTo(dotIndex)}
-                aria-label={`Go to banner ${dotIndex + 1}`}
-                aria-current={safeIndex === dotIndex}
-                className={`h-2.5 rounded-full transition-all ${
-                  safeIndex === dotIndex ? "w-6 bg-green-600" : "w-2.5 bg-gray-300"
-                }`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="mt-4 flex justify-center gap-2">
+          {Array.from({ length: maxIndex + 1 }, (_, dotIndex) => (
+            <button
+              key={dotIndex}
+              type="button"
+              onClick={() => goTo(dotIndex)}
+              aria-label={`Go to banner ${dotIndex + 1}`}
+              aria-current={safeIndex === dotIndex}
+              className={`h-2 rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                safeIndex === dotIndex
+                  ? "w-7 bg-primary"
+                  : "w-2 bg-forest-200 hover:bg-forest-400"
+              }`}
+            />
+          ))}
+        </div>
       )}
     </section>
   );

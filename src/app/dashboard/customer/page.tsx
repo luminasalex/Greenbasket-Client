@@ -97,8 +97,8 @@ function DashboardLoading() {
   return (
     <div className="space-y-8" role="status">
       <div>
-        <Skeleton className="h-4 w-36" />
-        <Skeleton className="mt-3 h-8 w-64" />
+        <Skeleton className="h-4 w-32" />
+        <Skeleton className="mt-3 h-9 w-64" />
         <span className="sr-only">Loading your customer dashboard...</span>
       </div>
       <div className="grid gap-4 sm:grid-cols-3">
@@ -112,8 +112,8 @@ function DashboardLoading() {
           </Card>
         ))}
       </div>
-      <Skeleton className="h-44 rounded-lg" />
-      <Skeleton className="h-72 rounded-lg" />
+      <Skeleton className="h-44 rounded-xl" />
+      <Skeleton className="h-72 rounded-xl" />
     </div>
   );
 }
@@ -122,9 +122,9 @@ function DashboardError({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
     >
-      <span className="flex items-start gap-2">
+      <span className="flex items-start gap-2.5">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         {message}
       </span>
@@ -153,16 +153,16 @@ function OverviewCard({
   icon: typeof Package;
 }) {
   return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-4 p-5">
+    <Card className="transition-shadow hover:shadow-card-hover">
+      <CardContent className="flex items-start justify-between gap-4 p-5 sm:p-6">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-600">{label}</p>
-          <p className="mt-2 break-words text-xl font-semibold tabular-nums text-slate-950 sm:text-2xl">
+          <p className="text-sm font-medium text-muted-foreground">{label}</p>
+          <p className="mt-2 break-words font-display text-2xl font-semibold tabular-nums text-foreground sm:text-3xl">
             {value}
           </p>
-          <p className="mt-1 text-xs text-slate-500">{detail}</p>
+          <p className="mt-1.5 text-xs text-muted-foreground">{detail}</p>
         </div>
-        <span className="shrink-0 rounded-lg bg-emerald-50 p-3 text-emerald-700">
+        <span className="shrink-0 rounded-xl bg-forest-50 p-3 text-primary ring-1 ring-forest-200/70">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </CardContent>
@@ -184,21 +184,21 @@ function QuickLink({
   return (
     <Link
       href={href}
-      className="group flex min-h-24 items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition-colors hover:border-emerald-300 hover:bg-emerald-50/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700"
+      className="group flex min-h-24 items-center justify-between gap-4 rounded-xl border border-border/80 bg-white p-5 shadow-card transition-all hover:border-forest-200 hover:bg-forest-50/40 hover:shadow-card-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
     >
-      <span className="flex min-w-0 items-center gap-4">
-        <span className="rounded-lg bg-emerald-50 p-3 text-emerald-700">
+      <span className="flex min-w-0 items-center gap-3.5">
+        <span className="shrink-0 rounded-xl bg-forest-50 p-3 text-primary ring-1 ring-forest-200/70 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
         <span className="min-w-0">
-          <span className="block font-semibold text-slate-900">{label}</span>
-          <span className="mt-1 block break-words text-sm text-slate-500">
+          <span className="block font-semibold text-foreground">{label}</span>
+          <span className="mt-0.5 block break-words text-xs text-muted-foreground">
             {description}
           </span>
         </span>
       </span>
       <ArrowRight
-        className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1"
+        className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1 group-hover:text-primary"
         aria-hidden="true"
       />
     </Link>
@@ -209,7 +209,9 @@ function StatusSummary({ overview }: { overview: CustomerOrderOverview }) {
   return (
     <Card>
       <CardHeader>
-        <CardTitle className="text-lg">Order status overview</CardTitle>
+        <CardTitle className="font-display text-xl">
+          Order status overview
+        </CardTitle>
         <CardDescription>
           Current status totals for your orders.
         </CardDescription>
@@ -218,7 +220,7 @@ function StatusSummary({ overview }: { overview: CustomerOrderOverview }) {
         {overview.totalOrders === 0 ? (
           <p
             role="status"
-            className="rounded-lg bg-slate-50 px-4 py-8 text-center text-sm text-slate-500"
+            className="rounded-xl bg-background px-4 py-8 text-center text-sm text-muted-foreground"
           >
             Order status counts will appear here after your first order.
           </p>
@@ -227,12 +229,12 @@ function StatusSummary({ overview }: { overview: CustomerOrderOverview }) {
             {ORDER_STATUSES.map((status) => (
               <div
                 key={status}
-                className="rounded-lg border border-slate-100 bg-slate-50 p-3"
+                className="rounded-xl border border-border/70 bg-background/70 p-3.5"
               >
-                <p className="text-xs capitalize leading-5 text-slate-500">
+                <p className="text-xs capitalize leading-5 text-muted-foreground">
                   {statusLabel(status)}
                 </p>
-                <p className="mt-1 text-lg font-semibold tabular-nums text-slate-900">
+                <p className="mt-1 text-xl font-semibold tabular-nums text-foreground">
                   {formatNumber(overview.byStatus[status])}
                 </p>
               </div>
@@ -258,17 +260,17 @@ function RecentOrders({
           role="status"
           className="flex flex-col items-center px-6 py-12 text-center"
         >
-          <span className="rounded-full bg-emerald-50 p-4 text-emerald-700">
+          <span className="rounded-full bg-forest-50 p-4 text-primary ring-1 ring-forest-200">
             <ShoppingBag className="h-6 w-6" aria-hidden="true" />
           </span>
-          <h3 className="mt-4 text-lg font-semibold text-slate-900">
+          <h3 className="mt-4 font-display text-xl font-semibold text-foreground">
             No orders yet
           </h3>
-          <p className="mt-2 max-w-md text-sm leading-6 text-slate-600">
+          <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
             Your recent orders and their delivery status will appear here after
             checkout.
           </p>
-          <Button asChild className="mt-5">
+          <Button asChild className="mt-6">
             <Link href="/shop">Browse products</Link>
           </Button>
         </CardContent>
@@ -277,9 +279,9 @@ function RecentOrders({
   }
 
   return (
-    <Card>
+    <Card className="overflow-hidden">
       <div
-        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"
         role="region"
         aria-label="Recent orders table"
         tabIndex={0}
@@ -289,45 +291,48 @@ function RecentOrders({
             Recent orders showing order identifier, date, status, payment, and
             total
           </caption>
-          <thead className="border-b bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-b border-border/80 bg-background/80 text-xs uppercase tracking-wide text-muted-foreground">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3.5 font-semibold">
                 Order
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3.5 font-semibold">
                 Date
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3.5 font-semibold">
                 Status
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3.5 font-semibold">
                 Payment
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="px-5 py-3.5 text-right font-semibold">
                 Total
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-100">
+          <tbody className="divide-y divide-border/60">
             {data.recentOrders.map((order) => (
-              <tr key={order._id} className="bg-white hover:bg-slate-50">
+              <tr
+                key={order._id}
+                className="bg-white transition-colors hover:bg-forest-50/40"
+              >
                 <td
-                  className="whitespace-nowrap px-4 py-3 font-medium text-slate-900"
+                  className="whitespace-nowrap px-5 py-3.5 font-semibold tabular-nums text-foreground"
                   title={order._id}
                 >
                   #{order._id.slice(-8)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                <td className="whitespace-nowrap px-5 py-3.5 text-muted-foreground">
                   {formatDate(order.createdAt)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3">
+                <td className="whitespace-nowrap px-5 py-3.5">
                   <Badge variant={getOrderStatusVariant(order.status)}>
                     <span className="capitalize">
                       {statusLabel(order.status)}
                     </span>
                   </Badge>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3">
+                <td className="whitespace-nowrap px-5 py-3.5">
                   <div className="flex flex-col items-start gap-2">
                     <Badge
                       variant={
@@ -343,7 +348,7 @@ function RecentOrders({
                     <PaymentNowButton order={order} />
                   </div>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-slate-900">
+                <td className="whitespace-nowrap px-5 py-3.5 text-right font-semibold tabular-nums text-foreground">
                   {formatCurrency(order.total)}
                 </td>
               </tr>
@@ -352,8 +357,11 @@ function RecentOrders({
         </table>
       </div>
       {data.pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
-          <p className="text-sm text-slate-600" aria-live="polite">
+        <div className="flex items-center justify-between gap-3 border-t border-border/70 bg-background/40 px-5 py-3.5">
+          <p
+            className="text-sm text-muted-foreground tabular-nums"
+            aria-live="polite"
+          >
             Page {data.pagination.page} of {data.pagination.totalPages}
           </p>
           <div className="flex gap-2">
@@ -438,21 +446,21 @@ export default function CustomerDashboardPage() {
   return (
     <div className="space-y-8">
       <header>
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+        <p className="text-xs font-semibold uppercase tracking-wider text-primary">
           Your account
         </p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-950 sm:text-3xl">
+        <h1 className="mt-1 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
           Customer dashboard
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-1.5 text-sm text-muted-foreground">
           Track your orders and get back to the things you need.
         </p>
       </header>
 
       <section aria-label="Order overview">
         <div className="mb-4 flex items-center gap-2">
-          <Package className="h-5 w-5 text-emerald-700" aria-hidden="true" />
-          <h2 className="text-lg font-semibold text-slate-900">
+          <Package className="h-5 w-5 text-primary" aria-hidden="true" />
+          <h2 className="font-display text-xl font-semibold text-foreground">
             Order overview
           </h2>
         </div>
@@ -483,7 +491,7 @@ export default function CustomerDashboardPage() {
       <section aria-labelledby="quick-links-heading">
         <h2
           id="quick-links-heading"
-          className="mb-4 text-lg font-semibold text-slate-900"
+          className="mb-4 font-display text-xl font-semibold text-foreground"
         >
           Quick links
         </h2>
@@ -520,20 +528,20 @@ export default function CustomerDashboardPage() {
           <div>
             <h2
               id="recent-orders-heading"
-              className="text-lg font-semibold text-slate-900"
+              className="font-display text-xl font-semibold text-foreground"
             >
               Recent orders
             </h2>
-            <p className="mt-1 text-sm text-slate-600">
+            <p className="mt-1 text-sm text-muted-foreground tabular-nums">
               Showing the latest {data.recentOrders.length} of{" "}
               {formatNumber(data.pagination.total)} orders.
             </p>
           </div>
           <Link
             href="/account/orders"
-            className="text-sm font-medium text-emerald-700 hover:text-emerald-800"
+            className="whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:text-forest-900"
           >
-            View all orders
+            View all orders →
           </Link>
         </div>
         <RecentOrders data={data} onPageChange={changePage} />

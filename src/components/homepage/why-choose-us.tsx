@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion } from "framer-motion";
+import { ShieldCheck, ShoppingBasket, Tag, Truck } from "lucide-react";
 
 /**
  * Why Choose Us section — highlights the value proposition and trust factors.
@@ -46,27 +47,34 @@ export function WhyChooseUs() {
 
   const baseDuration = reducedMotion ? 0 : 0.5;
 
+  const renderIcon = (id: number) => {
+    switch (id) {
+      case 1:
+        return <ShoppingBasket className="h-5 w-5" aria-hidden="true" />;
+      case 2:
+        return <Tag className="h-5 w-5" aria-hidden="true" />;
+      case 3:
+        return <Truck className="h-5 w-5" aria-hidden="true" />;
+      default:
+        return <ShieldCheck className="h-5 w-5" aria-hidden="true" />;
+    }
+  };
+
   return (
-    <section
-      className="py-12 bg-gray-50"
-      style={{
-        transitionProperty: "background-color",
-        transitionDuration: "0.3s",
-      }}
-    >
-      <div className="max-w-7xl mx-auto px-4">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl font-bold text-green-600 mb-4">
+    <section className="border-y border-border/70 bg-white py-14 sm:py-16">
+      <div className="gb-container">
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
             Why Choose GreenBasket?
           </h2>
-          <p className="text-gray-600 max-w-2xl mx-auto">
+          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
             We&apos;re committed to providing the freshest groceries and finest
             service for your family&apos;s table.
           </p>
         </div>
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
+          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
           initial={reducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -75,19 +83,21 @@ export function WhyChooseUs() {
           {reasons.map((reason) => (
             <motion.div
               key={reason.id}
-              whileHover={reducedMotion ? undefined : { scale: 1.02 }}
+              whileHover={reducedMotion ? undefined : { y: -2 }}
               transition={{ duration: reducedMotion ? 0 : 0.2 }}
-              className={`bg-white rounded-2xl p-6 border border-gray-100 hover:border-green-200 transition-colors ${
+              className={`rounded-xl border border-border/80 bg-background/60 p-6 transition-all hover:border-forest-200 hover:bg-white hover:shadow-card ${
                 reducedMotion ? "" : "group"
               }`}
             >
-              <div className="text-4xl mb-3">{reason.icon}</div>
+              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-forest-50 text-forest-800 ring-1 ring-forest-200/70 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                {renderIcon(reason.id)}
+              </div>
 
-              <h3 className="text-xl font-bold text-gray-900 mb-2">
+              <h3 className="text-base font-semibold leading-snug text-foreground">
                 {reason.title}
               </h3>
 
-              <p className="text-gray-600 text-sm line-clamp-2">
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                 {reason.description}
               </p>
             </motion.div>

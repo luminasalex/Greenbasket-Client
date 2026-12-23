@@ -227,14 +227,16 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10">
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <main className="gb-container flex-1 py-8 sm:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Checkout</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Checkout
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Select your delivery address and payment method to complete your
               order.
             </p>
@@ -245,20 +247,22 @@ export default function CheckoutPage() {
         </div>
 
         {authLoading || (isAuthenticated && isLoading) ? (
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-6">
-              <Skeleton className="h-48 w-full rounded-lg" />
-              <Skeleton className="h-44 w-full rounded-lg" />
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-2">
+              <Skeleton className="h-48 w-full rounded-xl" />
+              <Skeleton className="h-44 w-full rounded-xl" />
             </div>
-            <Skeleton className="h-80 w-full rounded-lg" />
+            <Skeleton className="h-80 w-full rounded-xl" />
           </div>
         ) : !isAuthenticated ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <CardTitle className="text-xl">Sign in to check out</CardTitle>
+              <CardTitle className="font-display text-2xl">
+                Sign in to check out
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Please sign in with your customer account to select a saved
                 delivery address and place your order.
               </p>
@@ -273,17 +277,17 @@ export default function CheckoutPage() {
             </CardFooter>
           </Card>
         ) : error ? (
-          <Card className="max-w-lg mx-auto text-center border-red-200">
+          <Card className="mx-auto max-w-lg border-red-200 text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertCircle className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200">
+                <AlertCircle className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl text-red-700">
+              <CardTitle className="font-display text-2xl text-red-700">
                 Could not load checkout
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">{error}</p>
+              <p className="text-sm text-muted-foreground">{error}</p>
             </CardContent>
             <CardFooter className="justify-center gap-3">
               <Button onClick={() => void loadCheckoutData()}>Try Again</Button>
@@ -293,15 +297,17 @@ export default function CheckoutPage() {
             </CardFooter>
           </Card>
         ) : items.length === 0 ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
-                <ShoppingCart className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-forest-700 ring-1 ring-forest-200">
+                <ShoppingCart className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">Your cart is empty</CardTitle>
+              <CardTitle className="font-display text-2xl">
+                Your cart is empty
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Add items to your cart before proceeding to checkout.
               </p>
             </CardContent>
@@ -312,15 +318,19 @@ export default function CheckoutPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid lg:grid-cols-3 gap-6 items-start">
+          <div className="grid items-start gap-6 lg:grid-cols-3">
             {/* Left column: Address & Payment Method */}
-            <div className="lg:col-span-2 space-y-6">
+            <div className="space-y-6 lg:col-span-2">
               {/* Delivery Address */}
               <Card>
-                <CardHeader className="flex flex-row items-center justify-between gap-2 space-y-0">
-                  <div className="flex items-center gap-2">
-                    <MapPin className="h-5 w-5 text-green-600" />
-                    <CardTitle className="text-xl">Delivery Address</CardTitle>
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest-50 text-primary">
+                      <MapPin className="h-4.5 w-4.5" aria-hidden="true" />
+                    </div>
+                    <CardTitle className="font-display text-xl">
+                      Delivery Address
+                    </CardTitle>
                   </div>
                   <Button variant="link" size="sm" asChild>
                     <Link href="/account/addresses">Manage Addresses</Link>
@@ -328,8 +338,8 @@ export default function CheckoutPage() {
                 </CardHeader>
                 <CardContent>
                   {addresses.length === 0 ? (
-                    <div className="rounded-lg border border-dashed border-gray-300 p-6 text-center">
-                      <p className="text-sm text-gray-600 mb-3">
+                    <div className="rounded-xl border border-dashed border-forest-200 bg-forest-50/40 p-6 text-center">
+                      <p className="mb-4 text-sm text-muted-foreground">
                         You do not have any saved delivery addresses yet. Add an
                         address in your account before placing an order.
                       </p>
@@ -340,7 +350,7 @@ export default function CheckoutPage() {
                       </Button>
                     </div>
                   ) : (
-                    <div className="grid sm:grid-cols-2 gap-3">
+                    <div className="grid gap-3 sm:grid-cols-2">
                       {addresses.map((address) => {
                         const isSelected = selectedAddressId === address._id;
                         return (
@@ -348,33 +358,33 @@ export default function CheckoutPage() {
                             key={address._id}
                             type="button"
                             onClick={() => setSelectedAddressId(address._id)}
-                            className={`text-left rounded-lg border p-4 transition-colors ${
+                            className={`rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                               isSelected
-                                ? "border-green-600 bg-green-50 ring-1 ring-green-600"
-                                : "border-gray-200 bg-white hover:border-green-300"
+                                ? "border-primary bg-forest-50/70 ring-1 ring-primary"
+                                : "border-border bg-white hover:border-forest-300"
                             }`}
                           >
-                            <div className="flex items-center justify-between gap-2 mb-1.5">
-                              <span className="text-sm font-semibold capitalize text-gray-900">
+                            <div className="mb-1.5 flex items-center justify-between gap-2">
+                              <span className="text-sm font-semibold capitalize text-foreground">
                                 {address.label}
                               </span>
                               {address.isDefault && (
                                 <Badge variant="secondary">Default</Badge>
                               )}
                             </div>
-                            <p className="text-sm font-medium text-gray-800">
+                            <p className="text-sm font-medium text-foreground">
                               {address.firstName} {address.lastName}
                             </p>
-                            <p className="text-xs text-gray-600 mt-0.5">
+                            <p className="mt-0.5 text-xs text-muted-foreground">
                               {address.street}
                             </p>
-                            <p className="text-xs text-gray-600">
+                            <p className="text-xs text-muted-foreground">
                               {address.city}, {address.state} {address.zipCode}
                             </p>
-                            <p className="text-xs text-gray-600">
+                            <p className="text-xs text-muted-foreground">
                               {address.country}
                             </p>
-                            <p className="text-xs text-gray-500 mt-1">
+                            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
                               Phone: {address.phone}
                             </p>
                           </button>
@@ -388,8 +398,10 @@ export default function CheckoutPage() {
               {/* Payment Method */}
               <Card>
                 <CardHeader>
-                  <CardTitle className="text-xl">Payment Method</CardTitle>
-                  <p className="text-xs text-gray-500">
+                  <CardTitle className="font-display text-xl">
+                    Payment Method
+                  </CardTitle>
+                  <p className="text-xs leading-relaxed text-muted-foreground">
                     Choose cash on delivery or pay online. Only online orders
                     that remain unpaid for one hour are automatically cancelled.
                   </p>
@@ -399,22 +411,25 @@ export default function CheckoutPage() {
                     type="button"
                     aria-pressed={paymentProvider === "sslcommerz"}
                     onClick={() => setPaymentProvider("sslcommerz")}
-                    className={`w-full rounded-lg border p-4 text-left ${
+                    className={`w-full rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       paymentProvider === "sslcommerz"
-                        ? "border-green-600 bg-green-50 ring-1 ring-green-600"
-                        : "border-gray-200 bg-white hover:border-green-300"
+                        ? "border-primary bg-forest-50/70 ring-1 ring-primary"
+                        : "border-border bg-white hover:border-forest-300"
                     }`}
                   >
                     <span className="flex items-start gap-3">
-                      <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-green-700" />
+                      <CreditCard
+                        className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
                       <span className="flex-1">
                         <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-gray-900">
+                          <span className="text-sm font-semibold text-foreground">
                             Online payment (SSLCommerz)
                           </span>
                           <Badge variant="secondary">Sandbox / Test Mode</Badge>
                         </span>
-                        <span className="mt-1 block text-xs text-gray-600">
+                        <span className="mt-1 block text-xs text-muted-foreground">
                           Complete payment within one hour to keep the order.
                         </span>
                       </span>
@@ -424,19 +439,22 @@ export default function CheckoutPage() {
                     type="button"
                     aria-pressed={paymentProvider === "cod"}
                     onClick={() => setPaymentProvider("cod")}
-                    className={`w-full rounded-lg border p-4 text-left ${
+                    className={`w-full rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       paymentProvider === "cod"
-                        ? "border-green-600 bg-green-50 ring-1 ring-green-600"
-                        : "border-gray-200 bg-white hover:border-green-300"
+                        ? "border-primary bg-forest-50/70 ring-1 ring-primary"
+                        : "border-border bg-white hover:border-forest-300"
                     }`}
                   >
                     <span className="flex items-start gap-3">
-                      <ShoppingCart className="mt-0.5 h-5 w-5 shrink-0 text-green-700" />
+                      <ShoppingCart
+                        className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                        aria-hidden="true"
+                      />
                       <span className="flex-1">
-                        <span className="text-sm font-semibold text-gray-900">
+                        <span className="text-sm font-semibold text-foreground">
                           Cash on Delivery (COD)
                         </span>
-                        <span className="mt-1 block text-xs text-gray-600">
+                        <span className="mt-1 block text-xs text-muted-foreground">
                           Pay the delivery person when your order arrives. COD
                           orders are not cancelled by the online-payment timer.
                         </span>
@@ -445,14 +463,15 @@ export default function CheckoutPage() {
                   </button>
                 </CardContent>
               </Card>
-
             </div>
 
             {/* Right column: Order Summary */}
-            <Card className="sticky top-6">
+            <Card className="sticky top-24">
               <CardHeader>
-                <CardTitle className="text-xl">Order Summary</CardTitle>
-                <p className="text-xs text-gray-500">
+                <CardTitle className="font-display text-xl">
+                  Order Summary
+                </CardTitle>
+                <p className="text-xs text-muted-foreground tabular-nums">
                   {summary.itemCount}{" "}
                   {summary.itemCount === 1 ? "item" : "items"}
                   {summary.storeCount > 1
@@ -461,7 +480,7 @@ export default function CheckoutPage() {
                 </p>
               </CardHeader>
               <CardContent className="space-y-4">
-                <div className="space-y-3 max-h-64 overflow-y-auto pr-1">
+                <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
                   {items.map((item) => {
                     const product = productsById.get(item.productId);
                     const imageUrl = getFirstValidImageUrl(product?.images);
@@ -476,7 +495,7 @@ export default function CheckoutPage() {
                         key={item.productId}
                         className="flex items-center gap-3 text-sm"
                       >
-                        <div className="h-12 w-12 shrink-0 rounded overflow-hidden bg-gray-100 flex items-center justify-center">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-forest-50/70">
                           {imageUrl ? (
                             <Image
                               src={imageUrl}
@@ -487,20 +506,20 @@ export default function CheckoutPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-[10px] text-gray-400">
+                            <span className="text-[10px] font-medium text-forest-700/60">
                               N/A
                             </span>
                           )}
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <p className="font-medium text-gray-900 truncate">
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium text-foreground">
                             {product?.name ?? "Unavailable product"}
                           </p>
-                          <p className="text-xs text-gray-500">
+                          <p className="text-xs text-muted-foreground tabular-nums">
                             Qty: {item.quantity}
                           </p>
                         </div>
-                        <span className="font-medium text-gray-900 shrink-0">
+                        <span className="shrink-0 font-medium text-foreground tabular-nums">
                           {unitPrice !== undefined
                             ? formatCurrency(unitPrice * item.quantity)
                             : "—"}
@@ -512,42 +531,45 @@ export default function CheckoutPage() {
 
                 <Separator />
 
-                <div className="space-y-2 text-sm">
-                  <div className="flex justify-between text-gray-600">
+                <div className="space-y-2 text-sm tabular-nums">
+                  <div className="flex justify-between text-muted-foreground">
                     <span>Subtotal (est.)</span>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-foreground">
                       {formatCurrency(summary.subtotal)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-muted-foreground">
                     <span>Discount (est.)</span>
-                    <span className="font-medium text-green-700">
+                    <span className="font-medium text-primary">
                       -{formatCurrency(summary.discount)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-muted-foreground">
                     <span>Tax (5% est.)</span>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-foreground">
                       {formatCurrency(summary.tax)}
                     </span>
                   </div>
-                  <div className="flex justify-between text-gray-600">
+                  <div className="flex justify-between text-muted-foreground">
                     <span>Delivery charge (est.)</span>
-                    <span className="font-medium text-gray-900">
+                    <span className="font-medium text-foreground">
                       {formatCurrency(summary.deliveryCharge)}
                     </span>
                   </div>
                   <Separator />
-                  <div className="flex justify-between text-base font-bold text-gray-900">
+                  <div className="flex justify-between text-base font-bold text-foreground">
                     <span>Estimated Total</span>
-                    <span className="text-green-700">
+                    <span className="text-primary">
                       {formatCurrency(summary.total)}
                     </span>
                   </div>
                 </div>
 
-                <div className="flex items-start gap-2 rounded-md bg-gray-100 p-3 text-xs text-gray-600">
-                  <ShieldCheck className="h-4 w-4 text-green-700 shrink-0 mt-0.5" />
+                <div className="flex items-start gap-2.5 rounded-lg border border-border/70 bg-forest-50/50 p-3 text-xs leading-relaxed text-muted-foreground">
+                  <ShieldCheck
+                    className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
                   <span>
                     Authoritative pricing: your browser never sends prices or
                     totals. The server recalculates subtotal, discount, tax, and
@@ -556,7 +578,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {summary.hasUnavailableItems && (
-                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
                     Your cart contains unavailable or out-of-stock items. Return
                     to your cart to resolve them.
                   </div>
@@ -576,10 +598,10 @@ export default function CheckoutPage() {
                         ? "Placing COD Order..."
                         : "Starting Sandbox Payment..."}
                     </>
+                  ) : paymentProvider === "cod" ? (
+                    "Place COD Order"
                   ) : (
-                    paymentProvider === "cod"
-                      ? "Place COD Order"
-                      : "Place Order (Sandbox / Test Mode)"
+                    "Place Order (Sandbox / Test Mode)"
                   )}
                 </Button>
               </CardFooter>

@@ -179,14 +179,16 @@ export default function CartPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <main className="gb-container flex-1 py-8 sm:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Shopping Cart</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Shopping Cart
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Review your items before proceeding to checkout.
             </p>
           </div>
@@ -196,7 +198,7 @@ export default function CartPage() {
               size="sm"
               onClick={() => void handleClearCart()}
               disabled={isClearing || busyItemId !== null}
-              className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+              className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
             >
               {isClearing ? (
                 <Loader2 className="animate-spin" />
@@ -209,23 +211,25 @@ export default function CartPage() {
         </div>
 
         {authLoading || (isAuthenticated && isLoading) ? (
-          <div className="grid lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 space-y-4">
-              <Skeleton className="h-32 w-full rounded-lg" />
-              <Skeleton className="h-32 w-full rounded-lg" />
+          <div className="grid gap-6 lg:grid-cols-3">
+            <div className="space-y-4 lg:col-span-2">
+              <Skeleton className="h-36 w-full rounded-xl" />
+              <Skeleton className="h-36 w-full rounded-xl" />
             </div>
-            <Skeleton className="h-72 w-full rounded-lg" />
+            <Skeleton className="h-80 w-full rounded-xl" />
           </div>
         ) : !isAuthenticated ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-                <ShoppingCart className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-primary ring-1 ring-forest-200">
+                <ShoppingCart className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">Sign in to view your cart</CardTitle>
+              <CardTitle className="font-display text-2xl">
+                Sign in to view your cart
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Your shopping cart is tied to your customer account so we can
                 keep your items and prices synchronized securely.
               </p>
@@ -240,17 +244,17 @@ export default function CartPage() {
             </CardFooter>
           </Card>
         ) : error ? (
-          <Card className="max-w-lg mx-auto text-center border-red-200">
+          <Card className="mx-auto max-w-lg border-red-200 text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertCircle className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200">
+                <AlertCircle className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl text-red-700">
+              <CardTitle className="font-display text-2xl text-red-700">
                 Could not load cart
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">{error}</p>
+              <p className="text-sm text-muted-foreground">{error}</p>
             </CardContent>
             <CardFooter className="justify-center gap-3">
               <Button onClick={() => void loadCartData()}>Try Again</Button>
@@ -260,15 +264,17 @@ export default function CartPage() {
             </CardFooter>
           </Card>
         ) : items.length === 0 ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
-                <ShoppingCart className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-forest-700 ring-1 ring-forest-200">
+                <ShoppingCart className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">Your cart is empty</CardTitle>
+              <CardTitle className="font-display text-2xl">
+                Your cart is empty
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Add fresh groceries from our catalog to get started.
               </p>
             </CardContent>
@@ -279,9 +285,9 @@ export default function CartPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid lg:grid-cols-3 gap-6 items-start">
+          <div className="grid items-start gap-6 lg:grid-cols-3">
             {/* Cart Items */}
-            <div className="lg:col-span-2 space-y-4">
+            <div className="space-y-4 lg:col-span-2">
               {items.map((item) => {
                 const product = productsById.get(item.productId);
                 const imageUrl = getFirstValidImageUrl(product?.images);
@@ -297,10 +303,13 @@ export default function CartPage() {
                   : product?.price;
 
                 return (
-                  <Card key={item.productId}>
+                  <Card
+                    key={item.productId}
+                    className="overflow-hidden transition-shadow hover:shadow-card-hover"
+                  >
                     <CardContent className="p-4 sm:p-5">
-                      <div className="flex flex-col sm:flex-row gap-4">
-                        <div className="w-full sm:w-28 h-28 shrink-0 rounded-md overflow-hidden bg-gray-100 flex items-center justify-center">
+                      <div className="flex flex-col gap-4 sm:flex-row">
+                        <div className="flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-forest-50/70 sm:h-28 sm:w-28">
                           {imageUrl ? (
                             <Image
                               src={imageUrl}
@@ -308,33 +317,33 @@ export default function CartPage() {
                               width={112}
                               height={112}
                               unoptimized
-                              className="w-full h-full object-cover"
+                              className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-xs text-gray-400">
+                            <span className="text-xs font-medium text-forest-700/60">
                               No image
                             </span>
                           )}
                         </div>
 
-                        <div className="flex-1 min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-start justify-between gap-3">
                             <div className="min-w-0">
                               {product ? (
                                 <Link
                                   href={`/product/${product.slug}`}
-                                  className="text-base font-semibold text-gray-900 hover:text-green-700 transition-colors line-clamp-2"
+                                  className="line-clamp-2 text-base font-semibold leading-snug text-foreground transition-colors hover:text-primary"
                                 >
                                   {product.name}
                                 </Link>
                               ) : (
-                                <p className="text-base font-semibold text-gray-900">
+                                <p className="text-base font-semibold text-foreground">
                                   Unavailable product
                                 </p>
                               )}
-                              <p className="text-xs text-gray-500 mt-1">
+                              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                                 {product
-                                  ? `Unit: ${product.unit} • ${product.stock} in stock`
+                                  ? `${product.unit} · ${product.stock} in stock`
                                   : `Product ID: ${item.productId}`}
                               </p>
                             </div>
@@ -347,18 +356,18 @@ export default function CartPage() {
                               }
                               disabled={isBusy}
                               aria-label="Remove item"
-                              className="text-gray-400 hover:text-red-600 shrink-0"
+                              className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600"
                             >
                               {busyItemId === item.productId ? (
                                 <Loader2 className="animate-spin" />
                               ) : (
-                                <Trash2 />
+                                <Trash2 className="h-4 w-4" />
                               )}
                             </Button>
                           </div>
 
                           {(isUnavailable || exceedsStock) && (
-                            <div className="mt-2">
+                            <div className="mt-2.5">
                               <Badge variant="destructive">
                                 {isUnavailable
                                   ? "Currently unavailable — remove to checkout"
@@ -367,13 +376,13 @@ export default function CartPage() {
                             </div>
                           )}
 
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-4">
+                          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-3.5">
                             {/* Quantity controls */}
-                            <div className="flex items-center gap-2">
+                            <div className="inline-flex items-center rounded-lg border border-input bg-white p-0.5">
                               <Button
-                                variant="outline"
+                                variant="ghost"
                                 size="icon"
-                                className="h-8 w-8"
+                                className="h-8 w-8 rounded-md"
                                 onClick={() =>
                                   void handleUpdateQuantity(
                                     item.productId,
@@ -385,13 +394,13 @@ export default function CartPage() {
                               >
                                 <Minus className="h-3.5 w-3.5" />
                               </Button>
-                              <span className="min-w-[2.5rem] text-center text-sm font-medium">
+                              <span className="min-w-[2.5rem] text-center text-sm font-semibold tabular-nums">
                                 {item.quantity}
                               </span>
                               <Button
-                                variant="outline"
+                                variant="ghost"
                                 size="icon"
-                                className="h-8 w-8"
+                                className="h-8 w-8 rounded-md"
                                 onClick={() =>
                                   void handleUpdateQuantity(
                                     item.productId,
@@ -410,27 +419,27 @@ export default function CartPage() {
                             </div>
 
                             {/* Live price display */}
-                            <div className="text-right">
+                            <div className="text-right tabular-nums">
                               {effectiveUnitPrice !== undefined ? (
                                 <>
                                   <div className="flex items-baseline justify-end gap-2">
                                     {hasDiscount && (
-                                      <span className="text-xs text-gray-400 line-through">
+                                      <span className="text-xs text-muted-foreground line-through">
                                         {formatCurrency(product.price)}
                                       </span>
                                     )}
-                                    <span className="text-sm text-gray-600">
+                                    <span className="text-xs text-muted-foreground">
                                       {formatCurrency(effectiveUnitPrice)} each
                                     </span>
                                   </div>
-                                  <p className="text-base font-bold text-green-700">
+                                  <p className="text-base font-bold text-primary">
                                     {formatCurrency(
                                       effectiveUnitPrice * item.quantity,
                                     )}
                                   </p>
                                 </>
                               ) : (
-                                <p className="text-sm text-gray-500">
+                                <p className="text-xs text-muted-foreground">
                                   Price confirmed at checkout
                                 </p>
                               )}
@@ -445,34 +454,36 @@ export default function CartPage() {
             </div>
 
             {/* Summary Sidebar */}
-            <Card className="sticky top-6">
+            <Card className="sticky top-24">
               <CardHeader>
-                <CardTitle className="text-xl">Order Summary</CardTitle>
-                <p className="text-xs text-gray-500">
+                <CardTitle className="font-display text-xl">
+                  Order Summary
+                </CardTitle>
+                <p className="text-xs text-muted-foreground tabular-nums">
                   Estimated from live product prices ({summary.itemCount}{" "}
                   {summary.itemCount === 1 ? "item" : "items"})
                 </p>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm">
-                <div className="flex justify-between text-gray-600">
+              <CardContent className="space-y-3 text-sm tabular-nums">
+                <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-foreground">
                     {formatCurrency(summary.subtotal)}
                   </span>
                 </div>
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-muted-foreground">
                   <span>Discount</span>
-                  <span className="font-medium text-green-700">
+                  <span className="font-medium text-primary">
                     -{formatCurrency(summary.discount)}
                   </span>
                 </div>
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-muted-foreground">
                   <span>Tax (5% est.)</span>
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-foreground">
                     {formatCurrency(summary.tax)}
                   </span>
                 </div>
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-muted-foreground">
                   <span>
                     Delivery charge
                     {summary.storeCount > 0
@@ -481,32 +492,32 @@ export default function CartPage() {
                         })`
                       : ""}
                   </span>
-                  <span className="font-medium text-gray-900">
+                  <span className="font-medium text-foreground">
                     {formatCurrency(summary.deliveryCharge)}
                   </span>
                 </div>
                 <Separator />
-                <div className="flex justify-between text-base font-bold text-gray-900">
+                <div className="flex justify-between text-base font-bold text-foreground">
                   <span>Estimated Total</span>
-                  <span className="text-green-700">
+                  <span className="text-primary">
                     {formatCurrency(summary.total)}
                   </span>
                 </div>
 
-                <p className="text-xs text-gray-500 pt-1">
+                <p className="pt-1 text-xs leading-relaxed text-muted-foreground">
                   Final prices, discounts, tax, and delivery charges are
                   recalculated and confirmed by the server when you place your
                   order.
                 </p>
 
                 {summary.hasUnavailableItems && (
-                  <div className="rounded-md border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
+                  <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-800">
                     Some items in your cart are unavailable or exceed available
                     stock. Please update or remove them before checking out.
                   </div>
                 )}
               </CardContent>
-              <CardFooter className="flex flex-col gap-3">
+              <CardFooter className="flex flex-col gap-2.5">
                 <Button
                   className="w-full"
                   size="lg"

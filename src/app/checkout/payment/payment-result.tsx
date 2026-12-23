@@ -284,8 +284,8 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
 
   if (authLoading) {
     return (
-      <div className="max-w-lg mx-auto space-y-5">
-        <Skeleton className="h-48 w-full rounded-lg" />
+      <div className="mx-auto max-w-lg space-y-5">
+        <Skeleton className="h-52 w-full rounded-xl" />
       </div>
     );
   }
@@ -295,14 +295,14 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
     const currentPath = pathname ?? "/checkout/payment/failure";
     const callbackUrl = query ? `${currentPath}?${query}` : currentPath;
     return (
-      <Card className="max-w-lg mx-auto text-center">
+      <Card className="mx-auto max-w-lg text-center">
         <CardHeader>
-          <CardTitle className="text-xl">
+          <CardTitle className="font-display text-2xl">
             Sign in to verify your payment
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-gray-600">
+          <p className="text-sm text-muted-foreground">
             Sign in with the customer account used for this order. Payment
             status is only confirmed by the server.
           </p>
@@ -322,8 +322,8 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
 
   if (status === "loading" || status === "redirecting") {
     return (
-      <div className="max-w-lg mx-auto space-y-5">
-        <Skeleton className="h-48 w-full rounded-lg" />
+      <div className="mx-auto max-w-lg space-y-5">
+        <Skeleton className="h-52 w-full rounded-xl" />
       </div>
     );
   }
@@ -345,68 +345,74 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
             : "Payment verification needed";
 
   return (
-    <Card className="max-w-lg mx-auto">
+    <Card className="mx-auto max-w-lg">
       <CardHeader className="text-center">
         <div
-          className={`mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full ${
+          className={`mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full ring-1 ${
             isPaid
-              ? "bg-green-100 text-green-700"
+              ? "bg-forest-50 text-primary ring-forest-200"
               : isServerFailed || status === "error"
-                ? "bg-red-100 text-red-600"
-                : "bg-amber-100 text-amber-700"
+                ? "bg-red-50 text-red-600 ring-red-200"
+                : "bg-amber-50 text-amber-700 ring-amber-200"
           }`}
         >
           {isPaid ? (
-            <CheckCircle2 className="h-6 w-6" />
+            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
           ) : isServerFailed || status === "error" ? (
-            <XCircle className="h-6 w-6" />
+            <XCircle className="h-6 w-6" aria-hidden="true" />
           ) : (
-            <AlertCircle className="h-6 w-6" />
+            <AlertCircle className="h-6 w-6" aria-hidden="true" />
           )}
         </div>
-        <CardTitle className="text-xl">{title}</CardTitle>
+        <CardTitle className="font-display text-2xl">{title}</CardTitle>
         {order && (
-          <div className="flex justify-center">
+          <div className="flex justify-center pt-1">
             <Badge variant="outline">Order #{order._id}</Badge>
           </div>
         )}
       </CardHeader>
       <CardContent className="space-y-4 text-center">
         {isPaid ? (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             The authenticated payment API verified this transaction. No URL
             status value was used as proof of payment.
           </p>
         ) : isServerFailed ? (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             The server marked this sandbox attempt as failed. You may retry only
             if the server accepts the retry as safe.
           </p>
         ) : status === "pending" ? (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             The server has not confirmed a successful payment. This attempt
             remains pending, so another attempt is not available yet. Check your
             orders again before taking further action.
           </p>
         ) : (
-          <p className="text-sm text-gray-600">
+          <p className="text-sm leading-relaxed text-muted-foreground">
             Payment status has not been confirmed. Do not retry unless the
             server reports the attempt as safely retryable.
           </p>
         )}
 
         {order && (
-          <div className="rounded-md border bg-gray-50 p-3 text-left text-sm">
-            <div className="flex items-center justify-between">
-              <span className="text-gray-600">Server payment status</span>
+          <div className="rounded-xl border border-border/80 bg-forest-50/40 p-4 text-left text-sm">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-muted-foreground">
+                Server payment status
+              </span>
               <Badge
                 variant={order.paymentStatus === "paid" ? "default" : "outline"}
+                className="capitalize"
               >
                 {order.paymentStatus}
               </Badge>
             </div>
-            <div className="mt-2 flex items-center gap-2 text-xs text-gray-500">
-              <ShieldCheck className="h-4 w-4 text-green-700" />
+            <div className="mt-2.5 flex items-center gap-2 text-xs text-muted-foreground">
+              <ShieldCheck
+                className="h-4 w-4 shrink-0 text-primary"
+                aria-hidden="true"
+              />
               Status is read from the authenticated order API.
             </div>
           </div>
@@ -415,13 +421,13 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
         {error && (
           <div
             role="alert"
-            className="rounded-md border border-red-200 bg-red-50 p-3 text-left text-sm text-red-800"
+            className="rounded-lg border border-red-200 bg-red-50 p-3 text-left text-sm text-red-800"
           >
             {error}
           </div>
         )}
       </CardContent>
-      <CardFooter className="flex flex-wrap justify-center gap-3">
+      <CardFooter className="flex flex-wrap justify-center gap-2.5">
         {isServerFailed && order?.paymentProvider === "sslcommerz" && (
           <Button onClick={() => void handleRetry()} disabled={isRetrying}>
             {isRetrying ? (
@@ -456,13 +462,13 @@ function PaymentResultContent({ outcome }: PaymentResultProps) {
 
 export default function PaymentResultPage({ outcome }: PaymentResultProps) {
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-10">
+      <main className="gb-container flex-1 py-12 sm:py-16">
         <Suspense
           fallback={
-            <div className="max-w-lg mx-auto">
-              <Skeleton className="h-48 w-full rounded-lg" />
+            <div className="mx-auto max-w-lg">
+              <Skeleton className="h-52 w-full rounded-xl" />
             </div>
           }
         >

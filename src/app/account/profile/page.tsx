@@ -189,14 +189,16 @@ export default function CustomerProfilePage() {
       : undefined;
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">My Profile</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              My Profile
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               View and update your personal account information.
             </p>
           </div>
@@ -215,16 +217,16 @@ export default function CustomerProfilePage() {
         {feedback && (
           <div
             role="status"
-            className={`mb-6 flex items-start gap-3 rounded-lg border p-4 text-sm ${
+            className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm ${
               feedback.type === "success"
-                ? "border-green-200 bg-green-50 text-green-800"
+                ? "border-forest-200 bg-forest-50 text-forest-900"
                 : "border-red-200 bg-red-50 text-red-800"
             }`}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             )}
             <span>{feedback.message}</span>
           </div>
@@ -234,29 +236,29 @@ export default function CustomerProfilePage() {
           <Card>
             <CardHeader className="flex flex-row items-center gap-4">
               <Skeleton className="h-16 w-16 rounded-full" />
-              <div className="space-y-2 flex-1">
+              <div className="flex-1 space-y-2">
                 <Skeleton className="h-5 w-48" />
                 <Skeleton className="h-4 w-64" />
               </div>
             </CardHeader>
             <CardContent className="space-y-4">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-10 w-full" />
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-11 w-full" />
+              <Skeleton className="h-11 w-full" />
             </CardContent>
           </Card>
         ) : !isAuthenticated ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-                <User className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-primary ring-1 ring-forest-200">
+                <User className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">
+              <CardTitle className="font-display text-2xl">
                 Sign in to view your profile
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Your profile details are tied to your GreenBasket account.
               </p>
             </CardContent>
@@ -270,52 +272,52 @@ export default function CustomerProfilePage() {
             </CardFooter>
           </Card>
         ) : error ? (
-          <Card className="max-w-lg mx-auto text-center border-red-200">
+          <Card className="mx-auto max-w-lg border-red-200 text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertCircle className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200">
+                <AlertCircle className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl text-red-700">
+              <CardTitle className="font-display text-2xl text-red-700">
                 Could not load profile
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">{error}</p>
+              <p className="text-sm text-muted-foreground">{error}</p>
             </CardContent>
             <CardFooter className="justify-center">
               <Button onClick={() => void loadProfile()}>Try Again</Button>
             </CardFooter>
           </Card>
         ) : profile ? (
-          <Card>
-            <CardHeader>
-              <div className="flex flex-col sm:flex-row sm:items-center gap-4">
-                <Avatar className="h-16 w-16 border border-gray-200">
+          <Card className="overflow-hidden">
+            <CardHeader className="bg-background/50">
+              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <Avatar className="h-16 w-16 border border-forest-200">
                   {previewAvatarUrl && (
                     <AvatarImage
                       src={previewAvatarUrl}
                       alt={profile.name || "Profile avatar"}
                     />
                   )}
-                  <AvatarFallback className="bg-green-100 text-green-800 text-lg font-semibold">
+                  <AvatarFallback className="bg-forest-50 text-lg font-semibold text-forest-800">
                     {getInitials(profile.name, profile.email)}
                   </AvatarFallback>
                 </Avatar>
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="text-xl truncate">
+                    <CardTitle className="truncate font-display text-2xl">
                       {profile.name}
                     </CardTitle>
                     <Badge variant="secondary" className="capitalize">
                       {profile.role.replaceAll("_", " ")}
                     </Badge>
                   </div>
-                  <CardDescription className="truncate mt-1">
+                  <CardDescription className="mt-1 truncate">
                     {profile.email}
                   </CardDescription>
                   {profile.phone && (
-                    <p className="text-xs text-gray-500 mt-1">
+                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                       Phone: {profile.phone}
                     </p>
                   )}
@@ -330,7 +332,7 @@ export default function CustomerProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-email"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="mb-1.5 block text-sm font-medium text-foreground"
                   >
                     Email Address
                   </label>
@@ -340,9 +342,9 @@ export default function CustomerProfilePage() {
                     value={profile.email}
                     readOnly
                     disabled
-                    className="bg-gray-100 text-gray-600"
+                    className="bg-muted/70 text-muted-foreground"
                   />
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     Email is linked to your account sign-in and cannot be edited
                     here.
                   </p>
@@ -351,7 +353,7 @@ export default function CustomerProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-name"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="mb-1.5 block text-sm font-medium text-foreground"
                   >
                     Full Name
                   </label>
@@ -372,7 +374,7 @@ export default function CustomerProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-phone"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="mb-1.5 block text-sm font-medium text-foreground"
                   >
                     Phone Number
                   </label>
@@ -394,7 +396,7 @@ export default function CustomerProfilePage() {
                 <div>
                   <label
                     htmlFor="profile-image"
-                    className="block text-sm font-medium text-gray-700 mb-1"
+                    className="mb-1.5 block text-sm font-medium text-foreground"
                   >
                     Avatar URL (HTTP/HTTPS)
                   </label>
@@ -405,7 +407,7 @@ export default function CustomerProfilePage() {
                     onChange={(e) => handleFieldChange("image", e.target.value)}
                     placeholder="https://example.com/avatar.jpg"
                   />
-                  <p className="mt-1 text-xs text-gray-500">
+                  <p className="mt-1.5 text-xs text-muted-foreground">
                     Enter a direct http:// or https:// image URL. File uploads
                     are not supported.
                   </p>
@@ -417,7 +419,7 @@ export default function CustomerProfilePage() {
                 </div>
               </CardContent>
 
-              <CardFooter className="flex flex-wrap justify-between gap-3 pt-2">
+              <CardFooter className="flex flex-wrap justify-between gap-3 border-t border-border/60 bg-background/40 pt-4">
                 <Button
                   type="button"
                   variant="outline"
