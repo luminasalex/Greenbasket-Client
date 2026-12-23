@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type FormEvent,
+} from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Plus, RefreshCw, Search, Trash2 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -195,8 +202,10 @@ export function AdminProductManagement() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
   const [busyProductId, setBusyProductId] = useState<string | null>(null);
+  const productRequestId = useRef(0);
 
   const loadProducts = useCallback(async () => {
+    const requestId = ++productRequestId.current;
     try {
       const params = new URLSearchParams({
         page: String(page),
@@ -210,18 +219,27 @@ export function AdminProductManagement() {
         api.get<StoreOption[]>("/api/stores", { cache: "no-store" }),
         api.get<CategoryOption[]>("/api/categories", { cache: "no-store" }),
       ]);
+      if (requestId !== productRequestId.current) return;
       setProducts(productPage);
       setStores(storeOptions.filter((store) => store.isActive));
       setCategories(categoryOptions.filter((category) => category.isActive));
     } catch (loadError) {
+      if (requestId !== productRequestId.current) return;
       setError(getApiErrorMessage(loadError, "Unable to load admin products."));
     } finally {
-      setIsLoading(false);
+      if (requestId === productRequestId.current) setIsLoading(false);
     }
   }, [page, query]);
 
   useEffect(() => {
-    void Promise.resolve().then(() => loadProducts());
+    let cancelled = false;
+    void Promise.resolve().then(() => {
+      if (!cancelled) return loadProducts();
+    });
+    return () => {
+      cancelled = true;
+      productRequestId.current += 1;
+    };
   }, [loadProducts]);
 
   const categoriesForStore = useMemo(
@@ -519,7 +537,7 @@ export function AdminProductManagement() {
               />
             </label>
             <label className="block text-sm font-medium text-slate-700">
-              Image URLs (one HTTP/HTTPS URL per line, 1–5)
+              Image URLs (one HTTP/HTTPS URL per line, 1-5)
               <textarea
                 required
                 rows={3}
@@ -668,7 +686,7 @@ export function AdminProductManagement() {
             {products.totalPages > 1 && (
               <div className="flex items-center justify-between border-t border-slate-100 p-4">
                 <span className="text-sm text-slate-600">
-                  Page {products.page} of {products.totalPages} · {products.total} products
+                  Page {products.page} of {products.totalPages} | {products.total} products
                 </span>
                 <div className="flex gap-2">
                   <Button
