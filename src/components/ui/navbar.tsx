@@ -78,6 +78,8 @@ export function Navbar() {
   const cartCount =
     user?.id && cartState?.userId === user.id ? cartState.count : 0;
 
+  const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
+
   React.useEffect(() => {
     if (!isAuthenticated || !user?.id) return;
 
@@ -191,7 +193,7 @@ export function Navbar() {
 
         {isAuthenticated ? (
           <>
-            <Link href={dashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
+            <Link href={visibleDashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
               Dashboard
             </Link>
             {dashboardAccess === "customer" && (
@@ -277,7 +279,7 @@ export function Navbar() {
             {showCustomerLinks && <CartLink count={cartCount} mobile />}
             {isAuthenticated ? (
               <>
-                <Link href={dashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                <Link href={visibleDashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
                   Dashboard
                 </Link>
                 <Link href="/account/profile" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
