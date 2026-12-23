@@ -73,6 +73,11 @@ export function Navbar() {
     React.useState<DashboardAccess | null>(null);
   const [signOutError, setSignOutError] = React.useState<string | null>(null);
   const [navbarSearch, setNavbarSearch] = React.useState("");
+  const [searchSuggestions, setSearchSuggestions] = React.useState<
+    Array<{ id: string; name: string; slug: string; image?: string }>
+  >([]);
+  const [showSuggestions, setShowSuggestions] = React.useState(false);
+  const [isSearching, setIsSearching] = React.useState(false);
 
   const visibleCartCount = isAuthenticated ? cartCount : 0;
   const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
@@ -149,7 +154,73 @@ export function Navbar() {
     event.preventDefault();
     const query = navbarSearch.trim();
     router.push(query ? `/shop?search=${encodeURIComponent(query)}` : "/shop");
+    setShowSuggestions(false);
   };
+
+  React.useEffect(() => {
+    const query = navbarSearch.trim();
+    if (query.length < 2) {
+      queueMicrotask(() => {
+        setSearchSuggestions([]);
+        setShowSuggestions(false);
+        setIsSearching(false);
+      });
+      return;
+    }
+
+    const controller = new AbortController();
+    queueMicrotask(() => setIsSearching(true));
+    const timer = window.setTimeout(async () => {
+      try {
+        const response = await fetch(
+          `${process.env.NEXT_PUBLIC_API_URL ?? ""}/api/products?search=${encodeURIComponent(query)}&page=1&limit=6&sortBy=name`,
+          { cache: "no-store", signal: controller.signal },
+        );
+        if (!response.ok) throw new Error("Search suggestions failed");
+        const payload = await response.json();
+        const data =
+          payload?.data && Array.isArray(payload.data.products)
+            ? payload.data
+            : payload && Array.isArray(payload.products)
+              ? payload
+              : null;
+        const suggestions = Array.isArray(data?.products)
+          ? data.products
+              .slice(0, 6)
+              .map((product: Record<string, unknown>) => ({
+                id: String(product._id ?? product.id ?? ""),
+                name: typeof product.name === "string" ? product.name : "",
+                slug: typeof product.slug === "string" ? product.slug : "",
+                image: Array.isArray(product.images)
+                  ? product.images.find(
+                      (image): image is string =>
+                        typeof image === "string" &&
+                        /^https?:\/\//i.test(image),
+                    )
+                  : undefined,
+              }))
+              .filter(
+                (product: { id: string; name: string; slug: string }) =>
+                  product.name && product.slug,
+              )
+          : [];
+        setSearchSuggestions(suggestions);
+        setShowSuggestions(true);
+      } catch (error) {
+        if (!controller.signal.aborted) {
+          console.error("Could not load search suggestions:", error);
+          setSearchSuggestions([]);
+        }
+      } finally {
+        if (!controller.signal.aborted) setIsSearching(false);
+      }
+    }, 250);
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [navbarSearch]);
 
   if (loading) {
     return (
@@ -413,7 +484,49 @@ export function Navbar() {
               placeholder="Search products..."
               aria-label="Search products"
               className="gb-field h-10 pl-9"
+              onFocus={() => {
+                if (searchSuggestions.length > 0) setShowSuggestions(true);
+              }}
             />
+            {showSuggestions && (
+              <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-xl border border-border/80 bg-white shadow-card-hover">
+                {isSearching ? (
+                  <p className="px-4 py-3 text-sm text-muted-foreground">
+                    Searching...
+                  </p>
+                ) : searchSuggestions.length > 0 ? (
+                  <ul role="listbox" className="divide-y divide-border/60">
+                    {searchSuggestions.map((product) => (
+                      <li key={product.id}>
+                        <Link
+                          href={`/product/${encodeURIComponent(product.slug)}`}
+                          onClick={() => setShowSuggestions(false)}
+                          className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-forest-50"
+                        >
+                          {product.image ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={product.image}
+                              alt=""
+                              className="h-10 w-10 rounded-lg object-cover"
+                            />
+                          ) : (
+                            <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-50">
+                              <Search className="h-4 w-4 text-forest-700" />
+                            </span>
+                          )}
+                          <span className="line-clamp-2 font-medium">{product.name}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="px-4 py-3 text-sm text-muted-foreground">
+                    No matching products
+                  </p>
+                )}
+              </div>
+            )}
           </div>
           <button
             type="submit"

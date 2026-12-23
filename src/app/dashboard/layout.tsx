@@ -21,6 +21,7 @@ import {
   PanelLeftOpen,
   ShieldCheck,
   ShoppingBag,
+  ShoppingCart,
   Store,
   UserRound,
   Users,
@@ -117,6 +118,7 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
         icon: LayoutDashboard,
       },
       { label: "My orders", href: "/account/orders", icon: Package },
+      { label: "My cart", href: "/cart", icon: ShoppingCart },
       { label: "My profile", href: "/account/profile", icon: UserRound },
       { label: "Shop", href: "/shop", icon: ShoppingBag },
     ];

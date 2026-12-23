@@ -11,7 +11,6 @@ import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { FeaturedProducts } from "@/components/homepage/featured-products";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { toast } from "@/components/ui/use-toast";
@@ -173,7 +172,6 @@ function ShopPageContent() {
     return () => observer.disconnect();
   }, [state.isLoading, state.isLoadingMore, state.page, state.totalPages]);
 
-  // Category filter change
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setState((prev) => ({
       ...prev,
@@ -182,7 +180,6 @@ function ShopPageContent() {
     }));
   };
 
-  // Sort change
   const handleSortChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setState((prev) => ({
       ...prev,
@@ -232,14 +229,11 @@ function ShopPageContent() {
     }
   };
 
-  const featuredProductsSection = <FeaturedProducts />;
-
   if (state.isLoading) {
     return (
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
         <main className="flex-1">
-          {featuredProductsSection}
           <section className="py-10 sm:py-12">
             <div className="gb-container">
               <div className="mb-8">
@@ -272,7 +266,6 @@ function ShopPageContent() {
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
         <main className="flex-1">
-          {featuredProductsSection}
           <section className="py-12">
             <div className="gb-container">
               <div className="mx-auto max-w-lg rounded-xl border border-border/80 bg-white px-6 py-12 text-center shadow-card">
@@ -302,7 +295,6 @@ function ShopPageContent() {
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
         <main className="flex-1">
-          {featuredProductsSection}
           <section className="py-12">
             <div className="gb-container">
               <div className="mx-auto max-w-lg rounded-xl border border-border/80 bg-white px-6 py-12 text-center shadow-card">
@@ -329,7 +321,6 @@ function ShopPageContent() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
       <main className="flex-1">
-        {featuredProductsSection}
         <section className="border-t border-border/70 py-10 sm:py-14">
           <div className="gb-container">
             <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
@@ -343,7 +334,6 @@ function ShopPageContent() {
               </div>
             </div>
 
-            {/* Filters Section */}
             <div className="mb-8 rounded-xl border border-border/80 bg-white p-5 shadow-card sm:p-6">
               <form
                 onSubmit={handleSearch}
@@ -378,7 +368,6 @@ function ShopPageContent() {
                   </div>
                 </div>
 
-                {/* Category Filter */}
                 <div className="min-w-0">
                   <label
                     htmlFor="shop-category"
@@ -429,7 +418,6 @@ function ShopPageContent() {
                   </select>
                 </div>
 
-                {/* Sort By */}
                 <div className="min-w-0">
                   <label
                     htmlFor="shop-sort"
@@ -452,7 +440,6 @@ function ShopPageContent() {
               </form>
             </div>
 
-            {/* Product Grid */}
             <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {state.products.map((product) => {
                 const imageUrl = Array.isArray(product.images)
