@@ -741,7 +741,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
 
   useEffect(() => {
     if (profileLoading || !access) return;
-    const destination = getDashboardRedirect(pathname, access);
+    const destination =
+      pathname === "/dashboard" && access === "customer"
+        ? "/"
+        : getDashboardRedirect(pathname, access);
     if (destination) router.replace(destination);
   }, [access, pathname, profileLoading, router]);
 
@@ -790,7 +793,10 @@ export default function DashboardLayout({ children }: DashboardLayoutProps) {
     );
   }
 
-  if (getDashboardRedirect(pathname, access)) {
+  if (
+    (pathname === "/dashboard" && access === "customer") ||
+    getDashboardRedirect(pathname, access)
+  ) {
     return <DashboardLoading />;
   }
 
