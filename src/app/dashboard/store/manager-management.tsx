@@ -843,7 +843,7 @@ function StockAdjustmentDialog({
   );
 }
 
-function ProductsPanel() {
+export function ProductsPanel() {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<ManagerProductFilters>(
     EMPTY_MANAGER_PRODUCT_FILTERS,
@@ -1697,7 +1697,7 @@ function OrderActions({
   );
 }
 
-function OrdersPanel() {
+export function OrdersPanel() {
   const [page, setPage] = useState(1);
   const [filters, setFilters] = useState<ManagerOrderFilters>(
     EMPTY_MANAGER_ORDER_FILTERS,

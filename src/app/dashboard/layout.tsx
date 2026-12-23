@@ -66,8 +66,41 @@ const ROLE_LABELS: Record<DashboardAccess, string> = {
 
 function getPageHeading(access: DashboardAccess, pathname: string): string {
   if (pathname.startsWith("/dashboard/products")) return "Product Management";
+
+  if (pathname.startsWith("/dashboard/admin/analytics")) {
+    return "Reports & Analytics";
+  }
+  if (pathname.startsWith("/dashboard/admin/banners")) {
+    return "Homepage Banners";
+  }
+  if (pathname.startsWith("/dashboard/admin/users")) {
+    return "Users & Managers";
+  }
+  if (pathname.startsWith("/dashboard/admin/approvals")) {
+    return "Manager Approvals";
+  }
+  if (pathname.startsWith("/dashboard/admin/transactions")) {
+    return "Transaction & Payment";
+  }
+  if (pathname.startsWith("/dashboard/admin/profile")) {
+    return "Admin Profile";
+  }
   if (pathname.startsWith("/dashboard/admin")) return "Overview Dashboard";
-  if (pathname.startsWith("/dashboard/store")) return "My Store Dashboard";
+
+  if (pathname.startsWith("/dashboard/store/inventory")) {
+    return "Inventory Management";
+  }
+  if (pathname.startsWith("/dashboard/store/analytics")) {
+    return "Reports & Analytics";
+  }
+  if (pathname.startsWith("/dashboard/store/products")) {
+    return "Product Management";
+  }
+  if (pathname.startsWith("/dashboard/store/orders")) {
+    return "Order Management";
+  }
+  if (pathname.startsWith("/dashboard/store")) return "Overview Dashboard";
+
   if (pathname.startsWith("/dashboard/customer")) return "Customer Dashboard";
   if (pathname.startsWith("/dashboard/pending-approval")) {
     return "Approval Pending";
@@ -99,25 +132,25 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
       },
       {
         label: "Inventory Management",
-        href: "/dashboard/store#inventory",
+        href: "/dashboard/store/inventory",
         icon: Boxes,
         group: "Workspace",
       },
       {
         label: "Reports & Analytics",
-        href: "/dashboard/store#sales",
+        href: "/dashboard/store/analytics",
         icon: BarChart3,
         group: "Workspace",
       },
       {
         label: "Product Management",
-        href: "/dashboard/store#products",
+        href: "/dashboard/store/products",
         icon: Package,
         group: "Operations",
       },
       {
         label: "Order Management",
-        href: "/dashboard/store#orders",
+        href: "/dashboard/store/orders",
         icon: ClipboardList,
         group: "Operations",
       },
@@ -140,25 +173,25 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
       },
       {
         label: "Reports & Analytics",
-        href: "/dashboard/admin#analytics",
+        href: "/dashboard/admin/analytics",
         icon: BarChart3,
         group: "Workspace",
       },
       {
         label: "Homepage Banners",
-        href: "/dashboard/admin#banners",
+        href: "/dashboard/admin/banners",
         icon: ImageIcon,
         group: "Workspace",
       },
       {
         label: "Users & Managers",
-        href: "/dashboard/admin#users",
+        href: "/dashboard/admin/users",
         icon: Users,
         group: "Management",
       },
       {
         label: "Manager Approvals",
-        href: "/dashboard/admin#approvals",
+        href: "/dashboard/admin/approvals",
         icon: ShieldCheck,
         group: "Management",
       },
@@ -170,13 +203,13 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
       },
       {
         label: "Transaction & Payment",
-        href: "/dashboard/admin#transactions",
+        href: "/dashboard/admin/transactions",
         icon: CreditCard,
         group: "Management",
       },
       {
         label: "Admin Profile",
-        href: "/dashboard/admin#admin-profile",
+        href: "/dashboard/admin/profile",
         icon: Store,
         group: "Account",
       },
@@ -305,11 +338,13 @@ function DashboardNavigation({
             </p>
           )}
           {items.map(({ label, href, icon: Icon }) => {
-            const isAnchor = href.includes("#");
-            const isActive =
-              !isAnchor &&
-              (pathname === href ||
-                (href !== "/dashboard" && pathname.startsWith(`${href}/`)));
+            const isRootOverview =
+              href === "/dashboard/admin" ||
+              href === "/dashboard/store" ||
+              href === "/dashboard/customer";
+            const isActive = isRootOverview
+              ? pathname === href
+              : pathname === href || pathname.startsWith(`${href}/`);
 
             return (
               <Link

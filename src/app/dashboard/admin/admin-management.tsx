@@ -569,14 +569,16 @@ function PaymentList({
   );
 }
 
-export function AdminManagement({
+export function AdminUsersPanel({
   adminProfileId,
+  initialFilters = initialUserFilters,
 }: {
   adminProfileId?: string;
+  initialFilters?: AdminUserFilters;
 }) {
   const [userPage, setUserPage] = useState(1);
   const [userFilters, setUserFilters] =
-    useState<AdminUserFilters>(initialUserFilters);
+    useState<AdminUserFilters>(initialFilters);
   const [users, setUsers] = useState<{
     queryKey: string;
     state: ResourceState<AdminApiPage<AdminUserRecord>>;
@@ -585,35 +587,13 @@ export function AdminManagement({
   const [busyUserId, setBusyUserId] = useState<string | null>(null);
   const [userFeedback, setUserFeedback] = useState<MutationFeedback>(null);
 
-  const [paymentPage, setPaymentPage] = useState(1);
-  const [paymentFilters, setPaymentFilters] = useState<AdminPaymentFilters>(
-    initialPaymentFilters,
-  );
-  const [payments, setPayments] = useState<{
-    queryKey: string;
-    state: ResourceState<AdminApiPage<AdminPaymentRecord>>;
-  } | null>(null);
-  const [paymentRequestKey, setPaymentRequestKey] = useState(0);
-  const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(
-    null,
-  );
-
   const userQueryKey = JSON.stringify({
     page: userPage,
     filters: userFilters,
     request: userRequestKey,
   });
-  const paymentQueryKey = JSON.stringify({
-    page: paymentPage,
-    filters: paymentFilters,
-    request: paymentRequestKey,
-  });
   const userState: ResourceState<AdminApiPage<AdminUserRecord>> =
     users?.queryKey === userQueryKey ? users.state : { status: "loading" };
-  const paymentState: ResourceState<AdminApiPage<AdminPaymentRecord>> =
-    payments?.queryKey === paymentQueryKey
-      ? payments.state
-      : { status: "loading" };
 
   useEffect(() => {
     let cancelled = false;
@@ -648,41 +628,6 @@ export function AdminManagement({
       cancelled = true;
     };
   }, [userFilters, userPage, userQueryKey]);
-
-  useEffect(() => {
-    let cancelled = false;
-    api
-      .get<unknown>(
-        buildAdminPaymentListUrl(paymentPage, PAGE_SIZE, paymentFilters),
-        { cache: "no-store" },
-      )
-      .then((response) => {
-        const parsed = adminPaymentsPageSchema.parse(response);
-        if (cancelled) return;
-        if (parsed.totalPages > 0 && paymentPage > parsed.totalPages) {
-          setPaymentPage(parsed.totalPages);
-          return;
-        }
-        setPayments({
-          queryKey: paymentQueryKey,
-          state: { status: "success", data: parsed },
-        });
-      })
-      .catch((error: unknown) => {
-        if (!cancelled) {
-          setPayments({
-            queryKey: paymentQueryKey,
-            state: {
-              status: "error",
-              message: getApiErrorMessage(error, "Unable to load payments."),
-            },
-          });
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [paymentFilters, paymentPage, paymentQueryKey]);
 
   const mutateUser = async (
     user: AdminUserRecord,
@@ -731,6 +676,174 @@ export function AdminManagement({
     setUserPage(1);
   };
 
+  return (
+    <section
+      id="users"
+      aria-labelledby="admin-users-heading"
+      className="scroll-mt-24"
+    >
+      <Card className="overflow-hidden border-slate-200/80 shadow-sm">
+        <CardHeader className="space-y-4">
+          <div>
+            <CardTitle id="admin-users-heading" className="font-display text-xl">
+              Users
+            </CardTitle>
+            <CardDescription className="mt-1 text-panel-gray">
+              Paginated user records with manager approval and account status
+              controls. Changes are authorized by the server.
+            </CardDescription>
+          </div>
+          <div className="grid gap-3 rounded-xl border border-slate-100 bg-panel-canvas/70 p-4 sm:grid-cols-3">
+            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
+              Role
+              <select
+                className={SELECT_CLASS}
+                value={userFilters.role}
+                onChange={(event) => {
+                  const parsed = adminRoleFilterSchema.safeParse(
+                    event.currentTarget.value,
+                  );
+                  if (parsed.success) updateUserFilter("role", parsed.data);
+                }}
+              >
+                <option value="">All roles</option>
+                <option value="customer">Customer</option>
+                <option value="store_manager">Store manager</option>
+                <option value="admin">Admin</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
+              Account status
+              <select
+                className={SELECT_CLASS}
+                value={userFilters.isActive}
+                onChange={(event) => {
+                  const parsed = adminBooleanFilterSchema.safeParse(
+                    event.currentTarget.value,
+                  );
+                  if (parsed.success)
+                    updateUserFilter("isActive", parsed.data);
+                }}
+              >
+                <option value="">All statuses</option>
+                <option value="true">Active</option>
+                <option value="false">Inactive</option>
+              </select>
+            </label>
+            <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
+              Approval status
+              <select
+                className={SELECT_CLASS}
+                value={userFilters.isApproved}
+                onChange={(event) => {
+                  const parsed = adminBooleanFilterSchema.safeParse(
+                    event.currentTarget.value,
+                  );
+                  if (parsed.success)
+                    updateUserFilter("isApproved", parsed.data);
+                }}
+              >
+                <option value="">All approval states</option>
+                <option value="true">Approved</option>
+                <option value="false">Pending</option>
+              </select>
+            </label>
+          </div>
+        </CardHeader>
+        <CardContent className="p-0">
+          {userState.status === "error" ? (
+            <RequestError
+              message={userState.message}
+              onRetry={() => setUserRequestKey((value) => value + 1)}
+            />
+          ) : (
+            <UserList
+              state={userState}
+              adminProfileId={adminProfileId}
+              busyUserId={busyUserId}
+              onApprove={(user) => void mutateUser(user, "approve")}
+              onActivate={(user) => void mutateUser(user, "activate")}
+              onPageChange={setUserPage}
+            />
+          )}
+          {userFeedback && (
+            <p
+              className={`border-t px-5 py-3.5 text-sm font-medium ${
+                userFeedback.kind === "error"
+                  ? "border-red-100 bg-red-50 text-red-800"
+                  : "border-panel-fresh/20 bg-panel-fresh/10 text-panel-forest"
+              }`}
+              role={userFeedback.kind === "error" ? "alert" : "status"}
+              aria-live="polite"
+            >
+              {userFeedback.message}
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </section>
+  );
+}
+
+export function AdminPaymentsPanel() {
+  const [paymentPage, setPaymentPage] = useState(1);
+  const [paymentFilters, setPaymentFilters] = useState<AdminPaymentFilters>(
+    initialPaymentFilters,
+  );
+  const [payments, setPayments] = useState<{
+    queryKey: string;
+    state: ResourceState<AdminApiPage<AdminPaymentRecord>>;
+  } | null>(null);
+  const [paymentRequestKey, setPaymentRequestKey] = useState(0);
+  const [selectedPaymentId, setSelectedPaymentId] = useState<string | null>(
+    null,
+  );
+
+  const paymentQueryKey = JSON.stringify({
+    page: paymentPage,
+    filters: paymentFilters,
+    request: paymentRequestKey,
+  });
+  const paymentState: ResourceState<AdminApiPage<AdminPaymentRecord>> =
+    payments?.queryKey === paymentQueryKey
+      ? payments.state
+      : { status: "loading" };
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .get<unknown>(
+        buildAdminPaymentListUrl(paymentPage, PAGE_SIZE, paymentFilters),
+        { cache: "no-store" },
+      )
+      .then((response) => {
+        const parsed = adminPaymentsPageSchema.parse(response);
+        if (cancelled) return;
+        if (parsed.totalPages > 0 && paymentPage > parsed.totalPages) {
+          setPaymentPage(parsed.totalPages);
+          return;
+        }
+        setPayments({
+          queryKey: paymentQueryKey,
+          state: { status: "success", data: parsed },
+        });
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
+          setPayments({
+            queryKey: paymentQueryKey,
+            state: {
+              status: "error",
+              message: getApiErrorMessage(error, "Unable to load payments."),
+            },
+          });
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [paymentFilters, paymentPage, paymentQueryKey]);
+
   const updatePaymentFilter = <K extends keyof AdminPaymentFilters>(
     key: K,
     value: AdminPaymentFilters[K],
@@ -740,113 +853,7 @@ export function AdminManagement({
   };
 
   return (
-    <div className="space-y-8">
-      <section
-        id="users"
-        aria-labelledby="admin-users-heading"
-        className="scroll-mt-24"
-      >
-        <Card className="overflow-hidden border-slate-200/80 shadow-sm">
-          <CardHeader className="space-y-4">
-            <div>
-              <CardTitle id="admin-users-heading" className="font-display text-xl">
-                Users
-              </CardTitle>
-              <CardDescription className="mt-1 text-panel-gray">
-                Paginated user records with manager approval and account status
-                controls. Changes are authorized by the server.
-              </CardDescription>
-            </div>
-            <div className="grid gap-3 rounded-xl border border-slate-100 bg-panel-canvas/70 p-4 sm:grid-cols-3">
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
-                Role
-                <select
-                  className={SELECT_CLASS}
-                  value={userFilters.role}
-                  onChange={(event) => {
-                    const parsed = adminRoleFilterSchema.safeParse(
-                      event.currentTarget.value,
-                    );
-                    if (parsed.success) updateUserFilter("role", parsed.data);
-                  }}
-                >
-                  <option value="">All roles</option>
-                  <option value="customer">Customer</option>
-                  <option value="store_manager">Store manager</option>
-                  <option value="admin">Admin</option>
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
-                Account status
-                <select
-                  className={SELECT_CLASS}
-                  value={userFilters.isActive}
-                  onChange={(event) => {
-                    const parsed = adminBooleanFilterSchema.safeParse(
-                      event.currentTarget.value,
-                    );
-                    if (parsed.success)
-                      updateUserFilter("isActive", parsed.data);
-                  }}
-                >
-                  <option value="">All statuses</option>
-                  <option value="true">Active</option>
-                  <option value="false">Inactive</option>
-                </select>
-              </label>
-              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
-                Approval status
-                <select
-                  className={SELECT_CLASS}
-                  value={userFilters.isApproved}
-                  onChange={(event) => {
-                    const parsed = adminBooleanFilterSchema.safeParse(
-                      event.currentTarget.value,
-                    );
-                    if (parsed.success)
-                      updateUserFilter("isApproved", parsed.data);
-                  }}
-                >
-                  <option value="">All approval states</option>
-                  <option value="true">Approved</option>
-                  <option value="false">Pending</option>
-                </select>
-              </label>
-            </div>
-          </CardHeader>
-          <CardContent className="p-0">
-            {userState.status === "error" ? (
-              <RequestError
-                message={userState.message}
-                onRetry={() => setUserRequestKey((value) => value + 1)}
-              />
-            ) : (
-              <UserList
-                state={userState}
-                adminProfileId={adminProfileId}
-                busyUserId={busyUserId}
-                onApprove={(user) => void mutateUser(user, "approve")}
-                onActivate={(user) => void mutateUser(user, "activate")}
-                onPageChange={setUserPage}
-              />
-            )}
-            {userFeedback && (
-              <p
-                className={`border-t px-5 py-3.5 text-sm font-medium ${
-                  userFeedback.kind === "error"
-                    ? "border-red-100 bg-red-50 text-red-800"
-                    : "border-panel-fresh/20 bg-panel-fresh/10 text-panel-forest"
-                }`}
-                role={userFeedback.kind === "error" ? "alert" : "status"}
-                aria-live="polite"
-              >
-                {userFeedback.message}
-              </p>
-            )}
-          </CardContent>
-        </Card>
-      </section>
-
+    <>
       <section
         id="transactions"
         aria-labelledby="admin-payments-heading"
@@ -929,6 +936,19 @@ export function AdminManagement({
         paymentId={selectedPaymentId}
         onClose={() => setSelectedPaymentId(null)}
       />
+    </>
+  );
+}
+
+export function AdminManagement({
+  adminProfileId,
+}: {
+  adminProfileId?: string;
+}) {
+  return (
+    <div className="space-y-8">
+      <AdminUsersPanel adminProfileId={adminProfileId} />
+      <AdminPaymentsPanel />
     </div>
   );
 }
