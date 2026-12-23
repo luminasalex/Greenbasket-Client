@@ -55,10 +55,10 @@ function ResourceError({ message }: { message: string }) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col items-start gap-3 rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
     >
-      <span className="flex items-start gap-2">
-        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+      <span className="flex items-start gap-2.5">
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
         {message}
       </span>
       <Button
@@ -66,6 +66,7 @@ function ResourceError({ message }: { message: string }) {
         variant="outline"
         size="sm"
         onClick={() => window.location.reload()}
+        className="border-red-200 bg-white text-red-800 hover:bg-red-50"
       >
         <RefreshCw aria-hidden="true" />
         Retry
@@ -86,16 +87,18 @@ function StatCard({
   icon: typeof Store;
 }) {
   return (
-    <Card>
-      <CardContent className="flex items-start justify-between gap-4 p-5">
+    <Card className="border-slate-200/80 bg-white shadow-card transition-all duration-200 hover:border-panel-fresh/35 hover:shadow-card-hover">
+      <CardContent className="flex items-start justify-between gap-4 p-5 sm:p-6">
         <div className="min-w-0">
-          <p className="text-sm font-medium text-slate-600">{label}</p>
-          <p className="mt-2 break-words text-xl font-semibold tabular-nums text-slate-950 sm:text-2xl">
+          <p className="text-sm font-medium text-panel-gray">{label}</p>
+          <p className="mt-2.5 break-words font-display text-2xl font-semibold tabular-nums tracking-tight text-slate-950 sm:text-[1.75rem]">
             {value}
           </p>
-          <p className="mt-1 text-xs text-slate-500">{detail}</p>
+          <p className="mt-1.5 text-xs leading-relaxed text-panel-gray">
+            {detail}
+          </p>
         </div>
-        <span className="shrink-0 rounded-lg bg-emerald-50 p-3 text-emerald-700">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-panel-forest/8 text-panel-forest ring-1 ring-panel-forest/15">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </CardContent>
@@ -108,8 +111,8 @@ function LoadingCards() {
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" role="status">
       <span className="sr-only">Loading platform statistics...</span>
       {Array.from({ length: 4 }, (_, index) => (
-        <Card key={index}>
-          <CardContent className="space-y-3 p-5">
+        <Card key={index} className="border-slate-200/80 bg-white shadow-card">
+          <CardContent className="space-y-3 p-5 sm:p-6">
             <Skeleton className="h-4 w-28" />
             <Skeleton className="h-8 w-24" />
             <Skeleton className="h-3 w-36" />
@@ -132,8 +135,8 @@ function TablePagination({
   if (totalPages <= 1) return null;
 
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
-      <p className="text-sm text-slate-600" aria-live="polite">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-panel-canvas/40 px-4 py-3 sm:px-5">
+      <p className="text-sm tabular-nums text-panel-gray" aria-live="polite">
         Page {page} of {totalPages}
       </p>
       <div className="flex gap-2">
@@ -164,7 +167,7 @@ function EmptyTable({ message }: { message: string }) {
   return (
     <div
       role="status"
-      className="px-4 py-10 text-center text-sm text-slate-500"
+      className="px-6 py-12 text-center text-sm text-panel-gray"
     >
       {message}
     </div>
@@ -173,12 +176,12 @@ function EmptyTable({ message }: { message: string }) {
 
 function TableLoading({ columns }: { columns: number }) {
   return (
-    <div className="space-y-4 p-4" role="status">
+    <div className="space-y-4 p-5" role="status">
       <span className="sr-only">Loading dashboard data...</span>
       {Array.from({ length: 4 }, (_, row) => (
         <div key={row} className="flex gap-4">
           {Array.from({ length: columns }, (_, column) => (
-            <Skeleton key={column} className="h-8 flex-1" />
+            <Skeleton key={column} className="h-8 flex-1 rounded-md" />
           ))}
         </div>
       ))}
@@ -209,7 +212,7 @@ function UserSummaryTable({
   return (
     <>
       <div
-        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-panel-forest"
         role="region"
         aria-label="User role and status summary table"
         tabIndex={0}
@@ -221,29 +224,32 @@ function UserSummaryTable({
           <caption className="sr-only">
             Profile counts grouped by role, account status, and approval status
           </caption>
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-y border-slate-100 bg-panel-canvas/90 text-[11px] uppercase tracking-wider text-panel-gray">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Category
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Group
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="px-5 py-3 text-right font-semibold">
                 Profiles
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {paginated.items.map((row) => (
-              <tr key={`${row.category}-${row.label}`} className="bg-white">
-                <td className="whitespace-nowrap px-4 py-3 text-slate-500">
+              <tr
+                key={`${row.category}-${row.label}`}
+                className="bg-white transition-colors hover:bg-panel-canvas/60"
+              >
+                <td className="whitespace-nowrap px-5 py-3.5 text-panel-gray">
                   {row.category}
                 </td>
-                <td className="px-4 py-3 font-medium text-slate-900">
+                <td className="px-5 py-3.5 font-medium text-slate-900">
                   {row.label}
                 </td>
-                <td className="px-4 py-3 text-right tabular-nums text-slate-700">
+                <td className="px-5 py-3.5 text-right font-medium tabular-nums text-slate-800">
                   {formatNumber(row.count)}
                 </td>
               </tr>
@@ -256,7 +262,7 @@ function UserSummaryTable({
         totalPages={paginated.totalPages}
         onPageChange={onPageChange}
       />
-      <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+      <p className="border-t border-slate-100 bg-panel-canvas/40 px-5 py-3 text-xs text-panel-gray">
         <span id="user-summary-note">
           This section shows role and status totals. Paginated user records and
           account actions are available below.
@@ -289,7 +295,7 @@ function PaymentSummaryTable({
   return (
     <>
       <div
-        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-panel-forest"
         role="region"
         aria-label="Payment summary table"
         tabIndex={0}
@@ -301,35 +307,38 @@ function PaymentSummaryTable({
           <caption className="sr-only">
             Payment transaction totals grouped by status and provider
           </caption>
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-y border-slate-100 bg-panel-canvas/90 text-[11px] uppercase tracking-wider text-panel-gray">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Breakdown
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Value
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="px-5 py-3 text-right font-semibold">
                 Transactions
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="px-5 py-3 text-right font-semibold">
                 Amount
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {paginated.items.map((row) => (
-              <tr key={`${row.category}-${row.label}`} className="bg-white">
-                <td className="whitespace-nowrap px-4 py-3 text-slate-500">
+              <tr
+                key={`${row.category}-${row.label}`}
+                className="bg-white transition-colors hover:bg-panel-canvas/60"
+              >
+                <td className="whitespace-nowrap px-5 py-3.5 text-panel-gray">
                   {row.category}
                 </td>
-                <td className="px-4 py-3 font-medium text-slate-900">
+                <td className="px-5 py-3.5 font-medium text-slate-900">
                   {row.label}
                 </td>
-                <td className="px-4 py-3 text-right tabular-nums text-slate-700">
+                <td className="px-5 py-3.5 text-right tabular-nums text-slate-700">
                   {formatNumber(row.count)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right tabular-nums text-slate-700">
+                <td className="whitespace-nowrap px-5 py-3.5 text-right font-medium tabular-nums text-slate-900">
                   {formatCurrency(row.amount)}
                 </td>
               </tr>
@@ -342,7 +351,7 @@ function PaymentSummaryTable({
         totalPages={paginated.totalPages}
         onPageChange={onPageChange}
       />
-      <p className="border-t border-slate-100 px-4 py-3 text-xs text-slate-500">
+      <p className="border-t border-slate-100 bg-panel-canvas/40 px-5 py-3 text-xs text-panel-gray">
         <span id="payment-summary-note">
           These are status/provider aggregates. Individual transaction records
           are available in the transaction list below.
@@ -354,7 +363,7 @@ function PaymentSummaryTable({
 
 function ApprovalAvailability({ state }: { state: ResourceState<UserCounts> }) {
   if (state.status === "loading") {
-    return <Skeleton className="h-16 w-full" />;
+    return <Skeleton className="h-20 w-full rounded-xl" />;
   }
   if (state.status === "error")
     return <ResourceError message={state.message} />;
@@ -362,15 +371,25 @@ function ApprovalAvailability({ state }: { state: ResourceState<UserCounts> }) {
   const pendingCount = state.data.pendingManagerApprovals;
 
   return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-      <p className="font-medium text-amber-950">
-        {formatNumber(pendingCount)} manager
-        {pendingCount === 1 ? "" : "s"} awaiting approval
-      </p>
-      <p className="mt-1 text-sm leading-6 text-amber-900">
-        Review pending managers and use the approval actions in the user list
-        below.
-      </p>
+    <div className="rounded-xl border border-amber-200/80 bg-amber-50/80 p-5">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wider text-amber-800">
+            Pending queue
+          </p>
+          <p className="mt-1.5 text-xl font-semibold tabular-nums text-amber-950">
+            {formatNumber(pendingCount)} manager
+            {pendingCount === 1 ? "" : "s"} awaiting approval
+          </p>
+          <p className="mt-1.5 text-sm leading-6 text-amber-900/90">
+            Review pending managers and use the approval actions in the user list
+            below.
+          </p>
+        </div>
+        <span className="shrink-0 rounded-xl bg-amber-100 px-3 py-2 text-lg font-bold tabular-nums text-amber-900">
+          {formatNumber(pendingCount)}
+        </span>
+      </div>
     </div>
   );
 }
@@ -403,20 +422,20 @@ function AdminProfile({
 
   return (
     <div className="px-6 pb-6">
-      <dl className="divide-y divide-slate-100">
+      <dl className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-panel-canvas/50 px-4">
         {rows.map(([label, value]) => (
           <div
             key={label}
-            className="flex flex-col gap-1 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+            className="flex flex-col gap-1 py-3.5 sm:flex-row sm:items-center sm:justify-between"
           >
-            <dt className="text-sm text-slate-500">{label}</dt>
-            <dd className="break-all text-sm font-medium text-slate-900">
+            <dt className="text-sm text-panel-gray">{label}</dt>
+            <dd className="break-all text-sm font-semibold text-slate-900">
               {value}
             </dd>
           </div>
         ))}
       </dl>
-      <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-5 text-slate-500">
+      <p className="mt-4 text-xs leading-5 text-panel-gray">
         The authenticated dashboard identity endpoint does not include profile
         name or email.
       </p>
@@ -500,25 +519,30 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-8">
-      <header>
-        <p className="text-sm font-medium uppercase tracking-wide text-emerald-700">
+      <header
+        id="overview"
+        className="scroll-mt-24 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7"
+      >
+        <p className="text-xs font-semibold uppercase tracking-widest text-panel-fresh">
           Platform administration
         </p>
-        <h1 className="mt-1 text-2xl font-semibold text-slate-950 sm:text-3xl">
+        <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
           Admin dashboard
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-1.5 max-w-2xl text-sm text-panel-gray">
           Platform-wide operational summaries from the authorized dashboard
           APIs.
         </p>
       </header>
 
       <section aria-labelledby="platform-statistics-heading">
-        <div className="mb-4 flex items-center gap-2">
-          <Boxes className="h-5 w-5 text-emerald-700" aria-hidden="true" />
+        <div className="mb-4 flex items-center gap-2.5">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-panel-forest/10 text-panel-forest">
+            <Boxes className="h-4 w-4" aria-hidden="true" />
+          </span>
           <h2
             id="platform-statistics-heading"
-            className="text-lg font-semibold text-slate-900"
+            className="font-display text-lg font-semibold text-slate-900"
           >
             Platform statistics
           </h2>
@@ -562,8 +586,8 @@ export default function AdminDashboardPage() {
       ) : stats.status === "loading" ? (
         <div className="grid gap-6 xl:grid-cols-2" role="status">
           <span className="sr-only">Loading platform charts...</span>
-          <Skeleton className="h-80 rounded-lg" />
-          <Skeleton className="h-80 rounded-lg" />
+          <Skeleton className="h-80 rounded-2xl" />
+          <Skeleton className="h-80 rounded-2xl" />
         </div>
       ) : null}
 
@@ -577,12 +601,12 @@ export default function AdminDashboardPage() {
 
       <div className="grid gap-6 xl:grid-cols-2">
         <section aria-labelledby="users-heading">
-          <Card>
+          <Card className="overflow-hidden border-slate-200/80 shadow-sm">
             <CardHeader>
-              <CardTitle id="users-heading" className="text-lg">
+              <CardTitle id="users-heading" className="font-display text-lg">
                 User role and status summary
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-panel-gray">
                 Aggregate role and account totals from the platform statistics
                 API.
               </CardDescription>
@@ -598,12 +622,12 @@ export default function AdminDashboardPage() {
         </section>
 
         <section aria-labelledby="payments-heading">
-          <Card>
+          <Card className="overflow-hidden border-slate-200/80 shadow-sm">
             <CardHeader>
-              <CardTitle id="payments-heading" className="text-lg">
+              <CardTitle id="payments-heading" className="font-display text-lg">
                 Payment transaction summary
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-panel-gray">
                 Aggregate transaction counts grouped by status and provider.
               </CardDescription>
             </CardHeader>
@@ -619,13 +643,17 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="grid gap-6 xl:grid-cols-2">
-        <section aria-labelledby="approvals-heading">
-          <Card>
+        <section
+          id="approvals"
+          aria-labelledby="approvals-heading"
+          className="scroll-mt-24"
+        >
+          <Card className="h-full border-slate-200/80 shadow-sm">
             <CardHeader>
-              <CardTitle id="approvals-heading" className="text-lg">
+              <CardTitle id="approvals-heading" className="font-display text-lg">
                 Store manager approvals
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-panel-gray">
                 Pending approval count reported by the admin user summary API.
               </CardDescription>
             </CardHeader>
@@ -635,13 +663,17 @@ export default function AdminDashboardPage() {
           </Card>
         </section>
 
-        <section aria-labelledby="profile-heading">
-          <Card>
+        <section
+          id="admin-profile"
+          aria-labelledby="profile-heading"
+          className="scroll-mt-24"
+        >
+          <Card className="h-full border-slate-200/80 shadow-sm">
             <CardHeader>
-              <CardTitle id="profile-heading" className="text-lg">
+              <CardTitle id="profile-heading" className="font-display text-lg">
                 Admin profile
               </CardTitle>
-              <CardDescription>
+              <CardDescription className="text-panel-gray">
                 Verified profile details returned for the signed-in admin.
               </CardDescription>
             </CardHeader>

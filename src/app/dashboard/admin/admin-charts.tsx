@@ -19,7 +19,7 @@ function formatNumber(value: number): string {
 
 function ChartEmptyState() {
   return (
-    <p className="rounded-lg bg-slate-50 px-4 py-10 text-center text-sm text-slate-500">
+    <p className="rounded-xl border border-dashed border-slate-200 bg-panel-canvas px-4 py-12 text-center text-sm text-panel-gray">
       No aggregate data is available yet.
     </p>
   );
@@ -30,7 +30,7 @@ function OrderStatusBarChart({ stats }: { stats: PlatformStats["orders"] }) {
   if (rows.length === 0) return <ChartEmptyState />;
 
   const width = 620;
-  const rowHeight = 34;
+  const rowHeight = 36;
   const top = 14;
   const maxBarWidth = 340;
   const maxCount = Math.max(...rows.map((row) => row.count), 1);
@@ -54,15 +54,29 @@ function OrderStatusBarChart({ stats }: { stats: PlatformStats["orders"] }) {
           const barWidth = (row.count / maxCount) * maxBarWidth;
           return (
             <g key={row.label}>
-              <text x="0" y={y + 20} className="fill-slate-600" fontSize="12">
+              <text
+                x="0"
+                y={y + 20}
+                className="fill-slate-600"
+                fontSize="12"
+                fontWeight="500"
+              >
                 {row.label}
               </text>
               <rect
                 x="170"
-                y={y + 5}
+                y={y + 6}
+                width={maxBarWidth}
+                height="18"
+                rx="6"
+                fill="#F1F5F3"
+              />
+              <rect
+                x="170"
+                y={y + 6}
                 width={barWidth}
-                height="20"
-                rx="4"
+                height="18"
+                rx="6"
                 fill={row.color}
               >
                 <title>
@@ -70,11 +84,13 @@ function OrderStatusBarChart({ stats }: { stats: PlatformStats["orders"] }) {
                 </title>
               </rect>
               <text
-                x="525"
+                x="530"
                 y={y + 20}
-                className="fill-slate-700"
+                className="fill-slate-900"
                 fontSize="12"
+                fontWeight="600"
                 textAnchor="end"
+                style={{ fontVariantNumeric: "tabular-nums" }}
               >
                 {formatNumber(row.count)}
               </text>
@@ -115,7 +131,7 @@ function PaymentProviderPieChart({
   ).rows;
 
   return (
-    <figure className="flex flex-col items-center gap-5 py-3 sm:flex-row sm:justify-center">
+    <figure className="flex flex-col items-center gap-6 py-4 sm:flex-row sm:justify-center sm:gap-10">
       <svg
         viewBox="0 0 100 100"
         role="img"
@@ -134,8 +150,8 @@ function PaymentProviderPieChart({
           cy="50"
           r={radius}
           fill="none"
-          stroke="#e2e8f0"
-          strokeWidth="16"
+          stroke="#E8EEEB"
+          strokeWidth="15"
         />
         {segments.map((segment) => (
           <circle
@@ -145,7 +161,7 @@ function PaymentProviderPieChart({
             r={radius}
             fill="none"
             stroke={segment.color}
-            strokeWidth="16"
+            strokeWidth="15"
             strokeDasharray={`${segment.length} ${circumference - segment.length}`}
             strokeDashoffset={-segment.offset}
             transform="rotate(-90 50 50)"
@@ -156,8 +172,9 @@ function PaymentProviderPieChart({
           y="48"
           textAnchor="middle"
           className="fill-slate-900"
-          fontSize="12"
-          fontWeight="600"
+          fontSize="13"
+          fontWeight="700"
+          style={{ fontVariantNumeric: "tabular-nums" }}
         >
           {formatNumber(total)}
         </text>
@@ -171,16 +188,21 @@ function PaymentProviderPieChart({
           payments
         </text>
       </svg>
-      <figcaption className="space-y-3">
+      <figcaption className="w-full max-w-[14rem] space-y-3">
         {rows.map((row) => (
-          <div key={row.label} className="flex items-center gap-2 text-sm">
-            <span
-              className="h-3 w-3 rounded-sm"
-              style={{ backgroundColor: row.color }}
-              aria-hidden="true"
-            />
-            <span className="text-slate-600">{row.label}</span>
-            <span className="font-medium tabular-nums text-slate-900">
+          <div
+            key={row.label}
+            className="flex items-center justify-between gap-3 rounded-lg border border-slate-100 bg-panel-canvas/70 px-3.5 py-2.5 text-sm"
+          >
+            <span className="flex items-center gap-2.5 text-slate-700">
+              <span
+                className="h-2.5 w-2.5 shrink-0 rounded-sm"
+                style={{ backgroundColor: row.color }}
+                aria-hidden="true"
+              />
+              {row.label}
+            </span>
+            <span className="font-semibold tabular-nums text-slate-900">
               {formatNumber(row.count)}
             </span>
           </div>
@@ -192,27 +214,36 @@ function PaymentProviderPieChart({
 
 export function AdminAggregateCharts({ stats }: { stats: PlatformStats }) {
   return (
-    <section aria-labelledby="admin-analytics-heading">
-      <div className="mb-4">
-        <h2
-          id="admin-analytics-heading"
-          className="text-lg font-semibold text-slate-900"
-        >
-          Platform analytics
-        </h2>
-        <p className="mt-1 text-sm text-slate-600">
-          Visualizations use the existing aggregate dashboard response.
-        </p>
+    <section
+      id="analytics"
+      aria-labelledby="admin-analytics-heading"
+      className="scroll-mt-24"
+    >
+      <div className="mb-4 flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h2
+            id="admin-analytics-heading"
+            className="font-display text-xl font-semibold tracking-tight text-slate-900"
+          >
+            Reports &amp; analytics
+          </h2>
+          <p className="mt-1 text-sm text-panel-gray">
+            Order distribution and payment provider breakdown from the platform
+            statistics API.
+          </p>
+        </div>
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Orders by status</CardTitle>
-            <CardDescription>
+        <Card className="border-slate-200/80 bg-white shadow-card">
+          <CardHeader className="border-b border-slate-100 pb-4">
+            <CardTitle className="font-display text-base font-semibold text-slate-900">
+              Orders by status
+            </CardTitle>
+            <CardDescription className="text-panel-gray">
               Platform-wide order counts by current status.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-5">
             <div className="overflow-x-auto">
               <div className="min-w-[34rem]">
                 <OrderStatusBarChart stats={stats.orders} />
@@ -220,14 +251,16 @@ export function AdminAggregateCharts({ stats }: { stats: PlatformStats }) {
             </div>
           </CardContent>
         </Card>
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Payments by provider</CardTitle>
-            <CardDescription>
+        <Card className="border-slate-200/80 bg-white shadow-card">
+          <CardHeader className="border-b border-slate-100 pb-4">
+            <CardTitle className="font-display text-base font-semibold text-slate-900">
+              Payments by provider
+            </CardTitle>
+            <CardDescription className="text-panel-gray">
               Transaction counts grouped by payment provider.
             </CardDescription>
           </CardHeader>
-          <CardContent>
+          <CardContent className="pt-5">
             <PaymentProviderPieChart summary={stats.payments} />
           </CardContent>
         </Card>

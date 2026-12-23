@@ -59,8 +59,7 @@ const initialPaymentFilters: AdminPaymentFilters = {
   provider: "",
 };
 
-const SELECT_CLASS =
-  "min-h-10 rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700";
+const SELECT_CLASS = "gb-select min-h-10 w-full";
 
 function formatDate(value: string): string {
   const date = new Date(value);
@@ -78,13 +77,19 @@ function RequestError({
   return (
     <div
       role="alert"
-      className="flex flex-col items-start gap-3 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
+      className="m-4 flex flex-col items-start gap-3 rounded-xl border border-red-200 bg-red-50/90 p-4 text-sm text-red-800 sm:flex-row sm:items-center sm:justify-between"
     >
       <span className="flex items-start gap-2">
         <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
         {message}
       </span>
-      <Button type="button" variant="outline" size="sm" onClick={onRetry}>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="shrink-0 whitespace-nowrap bg-white"
+        onClick={onRetry}
+      >
         <RefreshCw aria-hidden="true" />
         Retry
       </Button>
@@ -94,12 +99,12 @@ function RequestError({
 
 function TableLoading({ columns }: { columns: number }) {
   return (
-    <div className="space-y-4 p-4" role="status">
+    <div className="space-y-4 p-5" role="status">
       <span className="sr-only">Loading records...</span>
       {Array.from({ length: 5 }, (_, row) => (
         <div key={row} className="flex gap-4">
           {Array.from({ length: columns }, (_, column) => (
-            <Skeleton key={column} className="h-8 flex-1" />
+            <Skeleton key={column} className="h-9 flex-1 rounded-md" />
           ))}
         </div>
       ))}
@@ -111,7 +116,7 @@ function EmptyTable({ message }: { message: string }) {
   return (
     <div
       role="status"
-      className="px-4 py-10 text-center text-sm text-slate-500"
+      className="px-6 py-12 text-center text-sm text-panel-gray"
     >
       {message}
     </div>
@@ -131,8 +136,8 @@ function ServerPagination<T>({
   const end = Math.min(data.page * data.limit, data.total);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 px-4 py-3">
-      <p className="text-sm text-slate-600" aria-live="polite">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-panel-canvas/60 px-5 py-3.5">
+      <p className="text-xs font-medium tabular-nums text-panel-gray sm:text-sm" aria-live="polite">
         Showing {start}–{end} of {data.total} records · Page {data.page} of{" "}
         {data.totalPages}
       </p>
@@ -141,6 +146,7 @@ function ServerPagination<T>({
           type="button"
           variant="outline"
           size="sm"
+          className="bg-white"
           disabled={data.page <= 1}
           onClick={() => onPageChange(data.page - 1)}
         >
@@ -150,6 +156,7 @@ function ServerPagination<T>({
           type="button"
           variant="outline"
           size="sm"
+          className="bg-white"
           disabled={data.page >= data.totalPages}
           onClick={() => onPageChange(data.page + 1)}
         >
@@ -161,8 +168,23 @@ function ServerPagination<T>({
 }
 
 function StatusBadge({ children }: { children: string }) {
+  const normalized = children.toLowerCase();
+  const tone =
+    normalized === "active" ||
+    normalized === "approved" ||
+    normalized === "paid"
+      ? "border-panel-fresh/30 bg-panel-fresh/10 text-panel-forest"
+      : normalized === "pending"
+        ? "border-amber-200 bg-amber-50 text-amber-900"
+        : normalized === "failed" || normalized === "inactive"
+          ? "border-red-200 bg-red-50 text-red-800"
+          : "border-slate-200 bg-slate-50 text-slate-700";
+
   return (
-    <Badge variant="outline" className="whitespace-nowrap">
+    <Badge
+      variant="outline"
+      className={`whitespace-nowrap rounded-md px-2.5 py-0.5 text-xs font-medium capitalize ${tone}`}
+    >
       {children}
     </Badge>
   );
@@ -194,7 +216,7 @@ function UserList({
   return (
     <>
       <div
-        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-panel-forest"
         role="region"
         aria-label="Paginated admin user list"
         tabIndex={0}
@@ -203,24 +225,24 @@ function UserList({
           <caption className="sr-only">
             User records with account and approval actions
           </caption>
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-y border-slate-100 bg-panel-canvas/90 text-[11px] uppercase tracking-wider text-panel-gray">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 User
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Role
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Account
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Approval
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Joined
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Actions
               </th>
             </tr>
@@ -230,44 +252,52 @@ function UserList({
               const isBusy = busyUserId === user.id;
               const isSelf = adminProfileId === user.id;
               return (
-                <tr key={user.id} className="align-top">
-                  <td className="px-4 py-3">
-                    <p className="font-medium text-slate-900">{user.name}</p>
-                    <p className="mt-1 text-slate-600">{user.email}</p>
+                <tr
+                  key={user.id}
+                  className="bg-white align-top transition-colors hover:bg-panel-canvas/55"
+                >
+                  <td className="px-5 py-4">
+                    <p className="font-semibold text-slate-900">{user.name}</p>
+                    <p className="mt-0.5 text-panel-gray">{user.email}</p>
                     <p
-                      className="mt-1 max-w-48 truncate text-xs text-slate-400"
+                      className="mt-1 max-w-48 truncate font-mono text-[11px] text-slate-400"
                       title={user.id}
                     >
                       {user.id}
                     </p>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                  <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-700">
                     {user.role === "store_manager"
                       ? "Store manager"
                       : user.role === "admin"
                         ? "Admin"
                         : "Customer"}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-4">
                     <StatusBadge>
                       {user.isActive ? "Active" : "Inactive"}
                     </StatusBadge>
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-4">
                     <StatusBadge>
                       {user.isApproved ? "Approved" : "Pending"}
                     </StatusBadge>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                  <td className="whitespace-nowrap px-5 py-4 tabular-nums text-panel-gray">
                     {formatDate(user.createdAt)}
                   </td>
-                  <td className="px-4 py-3">
+                  <td className="px-5 py-4">
                     <div className="flex min-w-44 flex-wrap gap-2">
                       {user.role === "store_manager" && (
                         <Button
                           type="button"
                           size="sm"
                           variant={user.isApproved ? "outline" : "default"}
+                          className={
+                            user.isApproved
+                              ? "whitespace-nowrap"
+                              : "whitespace-nowrap bg-panel-forest text-white hover:bg-panel-deep"
+                          }
                           disabled={isBusy}
                           onClick={() => onApprove(user)}
                           aria-label={`${user.isApproved ? "Reject" : "Approve"} ${user.name}`}
@@ -283,6 +313,7 @@ function UserList({
                         type="button"
                         size="sm"
                         variant="outline"
+                        className="whitespace-nowrap"
                         disabled={isBusy || (isSelf && user.isActive)}
                         onClick={() => onActivate(user)}
                         aria-label={`${user.isActive ? "Deactivate" : "Activate"} ${user.name}`}
@@ -384,10 +415,12 @@ function PaymentDetailsDialog({
       open={paymentId !== null}
       onOpenChange={(open) => !open && onClose()}
     >
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
-        <DialogHeader>
-          <DialogTitle>Payment transaction details</DialogTitle>
-          <DialogDescription>
+      <DialogContent className="max-h-[90vh] overflow-y-auto rounded-2xl border-slate-200/90 sm:max-w-xl">
+        <DialogHeader className="border-b border-slate-100 pb-4">
+          <DialogTitle className="font-display text-xl text-slate-950">
+            Payment transaction details
+          </DialogTitle>
+          <DialogDescription className="text-panel-gray">
             Read-only details from the authorized admin payment API.
           </DialogDescription>
         </DialogHeader>
@@ -395,7 +428,7 @@ function PaymentDetailsDialog({
           <div className="space-y-3 py-3" role="status">
             <span className="sr-only">Loading payment details...</span>
             {Array.from({ length: 6 }, (_, index) => (
-              <Skeleton key={index} className="h-5 w-full" />
+              <Skeleton key={index} className="h-6 w-full rounded-md" />
             ))}
           </div>
         ) : detail.status === "error" ? (
@@ -407,14 +440,14 @@ function PaymentDetailsDialog({
             }}
           />
         ) : (
-          <dl className="divide-y divide-slate-100">
+          <dl className="divide-y divide-slate-100 rounded-xl border border-slate-100 bg-panel-canvas/60 px-4">
             {fields.map(([label, value]) => (
               <div
                 key={label}
                 className="flex flex-col gap-1 py-3 sm:flex-row sm:items-start sm:justify-between sm:gap-4"
               >
-                <dt className="shrink-0 text-sm text-slate-500">{label}</dt>
-                <dd className="break-all text-sm font-medium text-slate-900 sm:text-right">
+                <dt className="shrink-0 text-sm text-panel-gray">{label}</dt>
+                <dd className="break-all text-sm font-semibold tabular-nums text-slate-900 sm:text-right">
                   {value}
                 </dd>
               </div>
@@ -448,7 +481,7 @@ function PaymentList({
   return (
     <>
       <div
-        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700"
+        className="overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-panel-forest"
         role="region"
         aria-label="Paginated payment transaction list"
         tabIndex={0}
@@ -457,64 +490,68 @@ function PaymentList({
           <caption className="sr-only">
             Payment transaction records with detail actions
           </caption>
-          <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+          <thead className="border-y border-slate-100 bg-panel-canvas/90 text-[11px] uppercase tracking-wider text-panel-gray">
             <tr>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Order / transaction
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Provider
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Status
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Created
               </th>
-              <th scope="col" className="px-4 py-3 text-right font-medium">
+              <th scope="col" className="px-5 py-3 text-right font-semibold">
                 Amount
               </th>
-              <th scope="col" className="px-4 py-3 font-medium">
+              <th scope="col" className="px-5 py-3 font-semibold">
                 Details
               </th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100">
             {state.data.items.map((payment) => (
-              <tr key={payment.id} className="align-top">
-                <td className="px-4 py-3">
+              <tr
+                key={payment.id}
+                className="bg-white align-top transition-colors hover:bg-panel-canvas/55"
+              >
+                <td className="px-5 py-4">
                   <p
-                    className="max-w-56 truncate font-medium text-slate-900"
+                    className="max-w-56 truncate font-mono text-xs font-semibold text-slate-900"
                     title={payment.orderId}
                   >
                     {payment.orderId}
                   </p>
                   <p
-                    className="mt-1 max-w-56 truncate text-xs text-slate-500"
+                    className="mt-1 max-w-56 truncate font-mono text-[11px] text-panel-gray"
                     title={payment.transactionId}
                   >
                     {payment.transactionId ?? "No transaction ID"}
                   </p>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-700">
+                <td className="whitespace-nowrap px-5 py-4 font-medium text-slate-700">
                   {payment.provider === "cod"
                     ? "Cash on delivery"
                     : "SSLCommerz"}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-5 py-4">
                   <StatusBadge>{payment.status}</StatusBadge>
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-slate-600">
+                <td className="whitespace-nowrap px-5 py-4 tabular-nums text-panel-gray">
                   {formatDate(payment.createdAt)}
                 </td>
-                <td className="whitespace-nowrap px-4 py-3 text-right font-medium tabular-nums text-slate-900">
+                <td className="whitespace-nowrap px-5 py-4 text-right font-semibold tabular-nums text-slate-950">
                   {formatCurrency(payment.amount)}
                 </td>
-                <td className="px-4 py-3">
+                <td className="px-5 py-4">
                   <Button
                     type="button"
                     size="sm"
                     variant="outline"
+                    className="whitespace-nowrap hover:border-panel-forest/40 hover:text-panel-forest"
                     onClick={() => onView(payment.id)}
                     aria-label={`View transaction details for ${payment.id}`}
                   >
@@ -704,18 +741,24 @@ export function AdminManagement({
 
   return (
     <div className="space-y-8">
-      <section aria-labelledby="admin-users-heading">
-        <Card>
-          <CardHeader>
-            <CardTitle id="admin-users-heading" className="text-lg">
-              Users
-            </CardTitle>
-            <CardDescription>
-              Paginated user records with manager approval and account status
-              controls. Changes are authorized by the server.
-            </CardDescription>
-            <div className="grid gap-3 pt-2 sm:grid-cols-3">
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+      <section
+        id="users"
+        aria-labelledby="admin-users-heading"
+        className="scroll-mt-24"
+      >
+        <Card className="overflow-hidden border-slate-200/80 shadow-sm">
+          <CardHeader className="space-y-4">
+            <div>
+              <CardTitle id="admin-users-heading" className="font-display text-xl">
+                Users
+              </CardTitle>
+              <CardDescription className="mt-1 text-panel-gray">
+                Paginated user records with manager approval and account status
+                controls. Changes are authorized by the server.
+              </CardDescription>
+            </div>
+            <div className="grid gap-3 rounded-xl border border-slate-100 bg-panel-canvas/70 p-4 sm:grid-cols-3">
+              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
                 Role
                 <select
                   className={SELECT_CLASS}
@@ -733,7 +776,7 @@ export function AdminManagement({
                   <option value="admin">Admin</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
                 Account status
                 <select
                   className={SELECT_CLASS}
@@ -751,7 +794,7 @@ export function AdminManagement({
                   <option value="false">Inactive</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
                 Approval status
                 <select
                   className={SELECT_CLASS}
@@ -789,10 +832,10 @@ export function AdminManagement({
             )}
             {userFeedback && (
               <p
-                className={`border-t px-4 py-3 text-sm ${
+                className={`border-t px-5 py-3.5 text-sm font-medium ${
                   userFeedback.kind === "error"
                     ? "border-red-100 bg-red-50 text-red-800"
-                    : "border-emerald-100 bg-emerald-50 text-emerald-800"
+                    : "border-panel-fresh/20 bg-panel-fresh/10 text-panel-forest"
                 }`}
                 role={userFeedback.kind === "error" ? "alert" : "status"}
                 aria-live="polite"
@@ -804,18 +847,27 @@ export function AdminManagement({
         </Card>
       </section>
 
-      <section aria-labelledby="admin-payments-heading">
-        <Card>
-          <CardHeader>
-            <CardTitle id="admin-payments-heading" className="text-lg">
-              Payment transactions
-            </CardTitle>
-            <CardDescription>
-              Paginated transaction records from the admin payment API. Select
-              Details to load a transaction record.
-            </CardDescription>
-            <div className="grid gap-3 pt-2 sm:grid-cols-2">
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+      <section
+        id="transactions"
+        aria-labelledby="admin-payments-heading"
+        className="scroll-mt-24"
+      >
+        <Card className="overflow-hidden border-slate-200/80 shadow-sm">
+          <CardHeader className="space-y-4">
+            <div>
+              <CardTitle
+                id="admin-payments-heading"
+                className="font-display text-xl"
+              >
+                Payment transactions
+              </CardTitle>
+              <CardDescription className="mt-1 text-panel-gray">
+                Paginated transaction records from the admin payment API. Select
+                Details to load a transaction record.
+              </CardDescription>
+            </div>
+            <div className="grid gap-3 rounded-xl border border-slate-100 bg-panel-canvas/70 p-4 sm:grid-cols-2">
+              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
                 Payment status
                 <select
                   className={SELECT_CLASS}
@@ -835,7 +887,7 @@ export function AdminManagement({
                   <option value="refunded">Refunded</option>
                 </select>
               </label>
-              <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+              <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wide text-panel-gray">
                 Provider
                 <select
                   className={SELECT_CLASS}

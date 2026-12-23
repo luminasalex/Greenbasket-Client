@@ -336,81 +336,97 @@ export function AdminProductManagement() {
   };
 
   return (
-    <section className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <section className="space-y-8">
+      <header className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm sm:p-7">
         <div>
-          <h1 className="text-2xl font-semibold text-slate-900">
+          <p className="text-xs font-semibold uppercase tracking-widest text-panel-fresh">
+            Platform catalog
+          </p>
+          <h1 className="mt-1.5 font-display text-2xl font-semibold tracking-tight text-slate-950 sm:text-3xl">
             Product management
           </h1>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-panel-gray">
             Manage catalog products across active stores.
           </p>
         </div>
         <Button
           type="button"
           variant="outline"
+          className="shrink-0 whitespace-nowrap"
           onClick={() => {
             setIsLoading(true);
             setError(null);
             void loadProducts();
           }}
         >
-          <RefreshCw className="mr-2 h-4 w-4" />
+          <RefreshCw className="h-4 w-4" aria-hidden="true" />
           Refresh
         </Button>
       </header>
 
       {error && (
-        <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800"
+        >
           {error}
         </p>
       )}
 
       <form
         onSubmit={(event) => void submit(event)}
-        className="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+        className="space-y-5 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm"
       >
-        <div className="flex items-center justify-between gap-3">
-          <h2 className="font-semibold text-slate-900">
-            {editingId ? "Edit product" : "Add a product"}
-          </h2>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <h2 className="font-display text-xl font-semibold text-slate-900">
+              {editingId ? "Edit product" : "Add a product"}
+            </h2>
+            <p className="mt-0.5 text-sm text-panel-gray">
+              {editingId
+                ? "Update catalog details and save your changes below."
+                : "Create a new product listing assigned to an active store."}
+            </p>
+          </div>
           {editingId && (
-            <Button type="button" variant="ghost" onClick={resetForm}>
+            <Button type="button" variant="outline" size="sm" onClick={resetForm}>
               Cancel edit
             </Button>
           )}
         </div>
         {stores.length === 0 ? (
-          <p className="text-sm text-amber-800">
+          <p className="rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-sm text-amber-900">
             Create or activate a store before adding products.
           </p>
         ) : (
-          <>
+          <div className="space-y-5 rounded-xl border border-slate-100 bg-panel-canvas/60 p-5">
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              <label className="text-sm font-medium text-slate-700">
-                Product name
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Product name</span>
                 <Input
                   required
+                  className="gb-field"
                   value={form.name}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, name: event.target.value }))
                   }
                 />
-                {fieldErrors.name && <span className="text-xs text-red-600">{fieldErrors.name}</span>}
+                {fieldErrors.name && <span className="block text-xs text-red-600">{fieldErrors.name}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Slug
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Slug</span>
                 <Input
                   required
+                  className="gb-field"
                   value={form.slug}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, slug: event.target.value }))
                   }
                 />
-                {fieldErrors.slug && <span className="text-xs text-red-600">{fieldErrors.slug}</span>}
+                {fieldErrors.slug && <span className="block text-xs text-red-600">{fieldErrors.slug}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Store
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Store</span>
                 <select
                   required
                   value={form.storeId}
@@ -421,7 +437,7 @@ export function AdminProductManagement() {
                       categoryId: "",
                     }))
                   }
-                  className="mt-1 min-h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                  className="gb-select min-h-10 w-full"
                 >
                   <option value="">Select a store</option>
                   {stores.map((store) => (
@@ -430,10 +446,10 @@ export function AdminProductManagement() {
                     </option>
                   ))}
                 </select>
-                {fieldErrors.storeId && <span className="text-xs text-red-600">{fieldErrors.storeId}</span>}
+                {fieldErrors.storeId && <span className="block text-xs text-red-600">{fieldErrors.storeId}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Category
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Category</span>
                 <select
                   value={form.categoryId}
                   onChange={(event) =>
@@ -442,7 +458,7 @@ export function AdminProductManagement() {
                       categoryId: event.target.value,
                     }))
                   }
-                  className="mt-1 min-h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                  className="gb-select min-h-10 w-full"
                 >
                   <option value="">No category</option>
                   {categoriesForStore.map((category) => (
@@ -452,62 +468,66 @@ export function AdminProductManagement() {
                   ))}
                 </select>
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Price
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Price</span>
                 <Input
                   required
                   type="number"
                   min="0"
                   step="0.01"
+                  className="gb-field tabular-nums"
                   value={form.price}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, price: event.target.value }))
                   }
                 />
-                {fieldErrors.price && <span className="text-xs text-red-600">{fieldErrors.price}</span>}
+                {fieldErrors.price && <span className="block text-xs text-red-600">{fieldErrors.price}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Compare price
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Compare price</span>
                 <Input
                   type="number"
                   min="0"
                   step="0.01"
+                  className="gb-field tabular-nums"
                   value={form.comparePrice}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, comparePrice: event.target.value }))
                   }
                 />
-                {fieldErrors.comparePrice && <span className="text-xs text-red-600">{fieldErrors.comparePrice}</span>}
+                {fieldErrors.comparePrice && <span className="block text-xs text-red-600">{fieldErrors.comparePrice}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Discount price
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Discount price</span>
                 <Input
                   type="number"
                   min="0"
                   step="0.01"
+                  className="gb-field tabular-nums"
                   value={form.discountPrice}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, discountPrice: event.target.value }))
                   }
                 />
-                {fieldErrors.discountPrice && <span className="text-xs text-red-600">{fieldErrors.discountPrice}</span>}
+                {fieldErrors.discountPrice && <span className="block text-xs text-red-600">{fieldErrors.discountPrice}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Stock
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Stock</span>
                 <Input
                   required
                   type="number"
                   min="0"
                   step="1"
+                  className="gb-field tabular-nums"
                   value={form.stock}
                   onChange={(event) =>
                     setForm((current) => ({ ...current, stock: event.target.value }))
                   }
                 />
-                {fieldErrors.stock && <span className="text-xs text-red-600">{fieldErrors.stock}</span>}
+                {fieldErrors.stock && <span className="block text-xs text-red-600">{fieldErrors.stock}</span>}
               </label>
-              <label className="text-sm font-medium text-slate-700">
-                Unit
+              <label className="space-y-1.5 text-sm font-medium text-slate-700">
+                <span>Unit</span>
                 <select
                   value={form.unit}
                   onChange={(event) =>
@@ -516,7 +536,7 @@ export function AdminProductManagement() {
                       unit: event.target.value as ProductUnit,
                     }))
                   }
-                  className="mt-1 min-h-10 w-full rounded-md border border-slate-300 bg-white px-3 py-2"
+                  className="gb-select min-h-10 w-full"
                 >
                   {PRODUCT_UNITS.map((unit) => (
                     <option key={unit} value={unit}>{unit}</option>
@@ -524,8 +544,8 @@ export function AdminProductManagement() {
                 </select>
               </label>
             </div>
-            <label className="block text-sm font-medium text-slate-700">
-              Description
+            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <span>Description</span>
               <textarea
                 rows={3}
                 maxLength={2000}
@@ -533,11 +553,11 @@ export function AdminProductManagement() {
                 onChange={(event) =>
                   setForm((current) => ({ ...current, description: event.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+                className="gb-field min-h-[5.5rem] w-full py-2.5"
               />
             </label>
-            <label className="block text-sm font-medium text-slate-700">
-              Image URLs (one HTTP/HTTPS URL per line, 1-5)
+            <label className="block space-y-1.5 text-sm font-medium text-slate-700">
+              <span>Image URLs (one HTTP/HTTPS URL per line, 1-5)</span>
               <textarea
                 required
                 rows={3}
@@ -545,41 +565,49 @@ export function AdminProductManagement() {
                 onChange={(event) =>
                   setForm((current) => ({ ...current, imagesText: event.target.value }))
                 }
-                className="mt-1 w-full rounded-md border border-slate-300 px-3 py-2"
+                className="gb-field min-h-[5.5rem] w-full py-2.5 font-mono text-xs"
               />
-              {fieldErrors.imagesText && <span className="text-xs text-red-600">{fieldErrors.imagesText}</span>}
+              {fieldErrors.imagesText && <span className="block text-xs text-red-600">{fieldErrors.imagesText}</span>}
             </label>
-            <div className="flex flex-wrap gap-5">
-              <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={form.isActive}
-                  onChange={(event) =>
-                    setForm((current) => ({ ...current, isActive: event.target.checked }))
-                  }
-                />
-                Active
-              </label>
-              <label className="inline-flex items-center gap-2 text-sm text-slate-700">
-                <input
-                  type="checkbox"
-                  checked={form.isFeatured}
-                  onChange={(event) =>
-                    setForm((current) => ({ ...current, isFeatured: event.target.checked }))
-                  }
-                />
-                Featured
-              </label>
+            <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200/70 pt-4">
+              <div className="flex flex-wrap gap-6">
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-slate-300 accent-panel-forest"
+                    checked={form.isActive}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, isActive: event.target.checked }))
+                    }
+                  />
+                  Active
+                </label>
+                <label className="inline-flex cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
+                  <input
+                    type="checkbox"
+                    className="h-4 w-4 rounded border-slate-300 accent-panel-forest"
+                    checked={form.isFeatured}
+                    onChange={(event) =>
+                      setForm((current) => ({ ...current, isFeatured: event.target.checked }))
+                    }
+                  />
+                  Featured
+                </label>
+              </div>
+              <Button
+                type="submit"
+                className="bg-panel-forest text-white hover:bg-panel-deep"
+                disabled={isSaving}
+              >
+                {isSaving ? "Saving..." : editingId ? "Save changes" : "Add product"}
+              </Button>
             </div>
             {fieldErrors.categoryId && <p className="text-xs text-red-600">{fieldErrors.categoryId}</p>}
-            <Button type="submit" disabled={isSaving}>
-              {isSaving ? "Saving..." : editingId ? "Save changes" : "Add product"}
-            </Button>
-          </>
+          </div>
         )}
       </form>
 
-      <section className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+      <section className="overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-sm">
         <form
           onSubmit={(event) => {
             event.preventDefault();
@@ -588,7 +616,7 @@ export function AdminProductManagement() {
             setPage(1);
             setQuery(queryInput.trim());
           }}
-          className="flex flex-wrap gap-2 border-b border-slate-100 p-4"
+          className="flex flex-wrap items-center gap-3 border-b border-slate-100 bg-panel-canvas/60 p-4 sm:px-5"
         >
           <Input
             type="search"
@@ -596,63 +624,78 @@ export function AdminProductManagement() {
             maxLength={200}
             onChange={(event) => setQueryInput(event.target.value)}
             placeholder="Search products..."
-            className="max-w-sm"
+            className="gb-field max-w-sm flex-1 bg-white"
           />
-          <Button type="submit" variant="outline">
-            <Search className="mr-2 h-4 w-4" />
+          <Button type="submit" variant="outline" className="shrink-0 whitespace-nowrap bg-white">
+            <Search className="h-4 w-4" aria-hidden="true" />
             Search
           </Button>
         </form>
         {isLoading ? (
-          <div className="space-y-3 p-4" role="status">
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
-            <Skeleton className="h-10 w-full" />
+          <div className="space-y-3 p-5" role="status">
+            <Skeleton className="h-10 w-full rounded-md" />
+            <Skeleton className="h-10 w-full rounded-md" />
+            <Skeleton className="h-10 w-full rounded-md" />
           </div>
         ) : products?.products.length ? (
           <div className="overflow-x-auto">
             <table className="w-full min-w-[54rem] text-left text-sm">
-              <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+              <thead className="border-b border-slate-100 bg-panel-canvas/90 text-[11px] uppercase tracking-wider text-panel-gray">
                 <tr>
-                  <th className="px-4 py-3">Product</th>
-                  <th className="px-4 py-3">Store / Category</th>
-                  <th className="px-4 py-3">Price</th>
-                  <th className="px-4 py-3">Stock</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
+                  <th className="px-5 py-3 font-semibold">Product</th>
+                  <th className="px-5 py-3 font-semibold">Store / Category</th>
+                  <th className="px-5 py-3 text-right font-semibold">Price</th>
+                  <th className="px-5 py-3 text-right font-semibold">Stock</th>
+                  <th className="px-5 py-3 font-semibold">Status</th>
+                  <th className="px-5 py-3 text-right font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {products.products.map((product) => (
-                  <tr key={product._id}>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{product.name}</p>
-                      <p className="text-xs text-slate-500">{product.slug}</p>
+                  <tr
+                    key={product._id}
+                    className="bg-white transition-colors hover:bg-panel-canvas/55"
+                  >
+                    <td className="px-5 py-4">
+                      <p className="font-semibold text-slate-900">{product.name}</p>
+                      <p className="mt-0.5 font-mono text-xs text-panel-gray">{product.slug}</p>
                     </td>
-                    <td className="px-4 py-3 text-slate-600">
-                      {stores.find((store) => store._id === product.storeId)?.name ?? "Unknown store"}
-                      <p className="text-xs text-slate-500">
+                    <td className="px-5 py-4 text-slate-700">
+                      <p className="font-medium">
+                        {stores.find((store) => store._id === product.storeId)?.name ?? "Unknown store"}
+                      </p>
+                      <p className="mt-0.5 text-xs text-panel-gray">
                         {categories.find((category) => category._id === product.categoryId)?.name ?? "No category"}
                       </p>
                     </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium">{formatCurrency(product.discountPrice ?? product.price)}</p>
+                    <td className="px-5 py-4 text-right tabular-nums">
+                      <p className="font-semibold text-slate-950">{formatCurrency(product.discountPrice ?? product.price)}</p>
                       {product.comparePrice !== undefined && (
-                        <p className="text-xs text-slate-500 line-through">{formatCurrency(product.comparePrice)}</p>
+                        <p className="text-xs text-panel-gray line-through">{formatCurrency(product.comparePrice)}</p>
                       )}
                     </td>
-                    <td className="px-4 py-3">{product.stock} {product.unit}</td>
-                    <td className="px-4 py-3">
-                      <Badge variant={product.isActive ? "default" : "secondary"}>
+                    <td className="whitespace-nowrap px-5 py-4 text-right font-medium tabular-nums text-slate-700">
+                      {product.stock} {product.unit}
+                    </td>
+                    <td className="px-5 py-4">
+                      <Badge
+                        variant="outline"
+                        className={`rounded-md px-2.5 py-0.5 text-xs font-medium ${
+                          product.isActive
+                            ? "border-panel-fresh/30 bg-panel-fresh/10 text-panel-forest"
+                            : "border-slate-200 bg-slate-50 text-slate-600"
+                        }`}
+                      >
                         {product.isActive ? "Active" : "Inactive"}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3">
+                    <td className="px-5 py-4">
                       <div className="flex justify-end gap-2">
                         <Button
                           type="button"
                           size="sm"
                           variant="outline"
+                          className="whitespace-nowrap"
                           onClick={() => {
                             setForm(toForm(product));
                             setEditingId(product._id);
@@ -660,20 +703,21 @@ export function AdminProductManagement() {
                             window.scrollTo({ top: 0, behavior: "smooth" });
                           }}
                         >
-                          <Pencil className="mr-1 h-4 w-4" />
+                          <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
                           Edit
                         </Button>
                         <Button
                           type="button"
                           size="sm"
                           variant={product.isActive ? "destructive" : "outline"}
+                          className="whitespace-nowrap"
                           disabled={busyProductId === product._id}
                           onClick={() => void toggleProduct(product)}
                         >
                           {product.isActive ? (
-                            <Trash2 className="mr-1 h-4 w-4" />
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                           ) : (
-                            <Plus className="mr-1 h-4 w-4" />
+                            <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                           )}
                           {product.isActive ? "Deactivate" : "Activate"}
                         </Button>
@@ -684,14 +728,15 @@ export function AdminProductManagement() {
               </tbody>
             </table>
             {products.totalPages > 1 && (
-              <div className="flex items-center justify-between border-t border-slate-100 p-4">
-                <span className="text-sm text-slate-600">
-                  Page {products.page} of {products.totalPages} | {products.total} products
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 bg-panel-canvas/60 px-5 py-3.5">
+                <span className="text-xs font-medium tabular-nums text-panel-gray sm:text-sm">
+                  Page {products.page} of {products.totalPages} · {products.total} products
                 </span>
                 <div className="flex gap-2">
                   <Button
                     variant="outline"
                     size="sm"
+                    className="bg-white"
                     disabled={page <= 1}
                     onClick={() => {
                       setIsLoading(true);
@@ -703,6 +748,7 @@ export function AdminProductManagement() {
                   <Button
                     variant="outline"
                     size="sm"
+                    className="bg-white"
                     disabled={page >= products.totalPages}
                     onClick={() => {
                       setIsLoading(true);
@@ -716,7 +762,7 @@ export function AdminProductManagement() {
             )}
           </div>
         ) : (
-          <p className="p-8 text-center text-sm text-slate-500">
+          <p className="px-6 py-12 text-center text-sm text-panel-gray">
             No products match this search.
           </p>
         )}
@@ -757,11 +803,24 @@ export function ProductManagementPage() {
   }, [router]);
 
   if (isCheckingRole) {
-    return <p role="status" className="text-sm text-slate-600">Loading product management...</p>;
+    return (
+      <div
+        role="status"
+        className="space-y-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-sm"
+      >
+        <span className="sr-only">Loading product management...</span>
+        <Skeleton className="h-6 w-48" />
+        <Skeleton className="h-4 w-72" />
+        <Skeleton className="h-48 w-full rounded-xl" />
+      </div>
+    );
   }
   if (!isAdmin) {
     return (
-      <p role="alert" className="rounded-md border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+      <p
+        role="alert"
+        className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-800"
+      >
         Admin access is required to manage the platform product catalog.
       </p>
     );

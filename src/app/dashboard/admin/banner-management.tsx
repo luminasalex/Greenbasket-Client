@@ -38,8 +38,7 @@ const initialForm: BannerForm = {
   isActive: true,
 };
 
-const inputClassName =
-  "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-700";
+const inputClassName = "gb-field py-2.5";
 
 export function BannerManagement() {
   const [banners, setBanners] = useState<Banner[]>([]);
@@ -173,20 +172,30 @@ export function BannerManagement() {
   };
 
   return (
-    <section aria-labelledby="admin-banners-heading">
-      <Card>
-        <CardHeader>
-          <CardTitle id="admin-banners-heading" className="text-lg">
+    <section
+      id="banners"
+      aria-labelledby="admin-banners-heading"
+      className="scroll-mt-24"
+    >
+      <Card className="border-slate-200/80 bg-white shadow-card">
+        <CardHeader className="border-b border-slate-100 pb-4">
+          <CardTitle
+            id="admin-banners-heading"
+            className="font-display text-lg font-semibold text-slate-900"
+          >
             Homepage slider banners
           </CardTitle>
-          <CardDescription>
+          <CardDescription className="text-panel-gray">
             Add an image URL and the URL customers should open when they click
             the banner. Lower order numbers appear first.
           </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-6">
-          <form onSubmit={(event) => void saveBanner(event)} className="grid gap-4 md:grid-cols-2">
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+        <CardContent className="space-y-6 pt-6">
+          <form
+            onSubmit={(event) => void saveBanner(event)}
+            className="grid gap-4 rounded-xl border border-slate-100 bg-panel-canvas/60 p-4 sm:p-5 md:grid-cols-2"
+          >
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
               Image URL
               <input
                 type="url"
@@ -200,7 +209,7 @@ export function BannerManagement() {
                 className={inputClassName}
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
               Click-through URL
               <input
                 type="url"
@@ -217,7 +226,7 @@ export function BannerManagement() {
                 className={inputClassName}
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
               Image description (alt text)
               <input
                 type="text"
@@ -230,7 +239,7 @@ export function BannerManagement() {
                 className={inputClassName}
               />
             </label>
-            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-700">
+            <label className="flex flex-col gap-1.5 text-sm font-medium text-slate-800">
               Display order
               <input
                 type="number"
@@ -245,10 +254,10 @@ export function BannerManagement() {
                     sortOrder: event.target.value,
                   }))
                 }
-                className={inputClassName}
+                className={`${inputClassName} tabular-nums`}
               />
             </label>
-            <label className="flex items-center gap-2 text-sm text-slate-700 md:col-span-2">
+            <label className="flex items-center gap-2.5 text-sm font-medium text-slate-700 md:col-span-2">
               <input
                 type="checkbox"
                 checked={form.isActive}
@@ -258,12 +267,16 @@ export function BannerManagement() {
                     isActive: event.target.checked,
                   }))
                 }
-                className="h-4 w-4 rounded border-slate-300 text-emerald-700 focus:ring-emerald-700"
+                className="h-4 w-4 rounded border-slate-300 accent-panel-forest"
               />
               Show this banner on the homepage
             </label>
-            <div className="flex flex-wrap gap-2 md:col-span-2">
-              <Button type="submit" disabled={saving}>
+            <div className="flex flex-wrap gap-2.5 pt-1 md:col-span-2">
+              <Button
+                type="submit"
+                disabled={saving}
+                className="bg-panel-forest text-white hover:bg-panel-deep"
+              >
                 {editingId ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
                 {saving ? "Saving..." : editingId ? "Save changes" : "Add banner"}
               </Button>
@@ -283,10 +296,10 @@ export function BannerManagement() {
           {feedback && (
             <p
               role={feedback.kind === "error" ? "alert" : "status"}
-              className={`rounded-md p-3 text-sm ${
+              className={`rounded-xl border px-4 py-3 text-sm font-medium ${
                 feedback.kind === "error"
-                  ? "bg-red-50 text-red-800"
-                  : "bg-emerald-50 text-emerald-800"
+                  ? "border-red-200 bg-red-50 text-red-800"
+                  : "border-emerald-200 bg-emerald-50 text-panel-deep"
               }`}
             >
               {feedback.message}
@@ -294,11 +307,17 @@ export function BannerManagement() {
           )}
 
           {loading ? (
-            <p role="status" className="text-sm text-slate-500">
+            <p
+              role="status"
+              className="rounded-xl border border-dashed border-slate-200 bg-panel-canvas/50 px-4 py-8 text-center text-sm text-panel-gray"
+            >
               Loading banners...
             </p>
           ) : banners.length === 0 ? (
-            <p role="status" className="text-sm text-slate-500">
+            <p
+              role="status"
+              className="rounded-xl border border-dashed border-slate-200 bg-panel-canvas/50 px-4 py-10 text-center text-sm text-panel-gray"
+            >
               No homepage banners yet. Add one using an image URL above.
             </p>
           ) : (
@@ -306,31 +325,42 @@ export function BannerManagement() {
               {banners.map((banner) => (
                 <li
                   key={banner.id}
-                  className="flex flex-col gap-4 rounded-lg border border-slate-200 p-3 sm:flex-row sm:items-center"
+                  className="flex flex-col gap-4 rounded-xl border border-slate-200/80 bg-white p-3.5 transition-colors hover:border-panel-fresh/35 sm:flex-row sm:items-center sm:p-4"
                 >
-                  <Image
-                    src={banner.imageUrl}
-                    alt={banner.altText}
-                    width={240}
-                    height={105}
-                    unoptimized
-                    className="h-auto w-full rounded-md object-cover sm:w-60"
-                  />
+                  <div className="overflow-hidden rounded-lg border border-slate-100 bg-panel-canvas sm:w-56 sm:shrink-0">
+                    <Image
+                      src={banner.imageUrl}
+                      alt={banner.altText}
+                      width={240}
+                      height={105}
+                      unoptimized
+                      className="h-28 w-full object-cover sm:h-24"
+                    />
+                  </div>
                   <div className="min-w-0 flex-1 space-y-1 text-sm">
-                    <p className="font-medium text-slate-900">
-                      {banner.altText} · Order {banner.sortOrder}
+                    <p className="font-semibold text-slate-900">
+                      {banner.altText}{" "}
+                      <span className="font-normal text-panel-gray tabular-nums">
+                        · Order {banner.sortOrder}
+                      </span>
                     </p>
-                    <p className="break-all text-slate-600">{banner.imageUrl}</p>
+                    <p className="break-all text-xs text-panel-gray">
+                      {banner.imageUrl}
+                    </p>
                     <a
                       href={banner.redirectUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block break-all text-emerald-800 underline"
+                      className="block break-all text-xs font-medium text-panel-forest underline-offset-2 hover:underline"
                     >
                       {banner.redirectUrl}
                     </a>
-                    <p className={banner.isActive ? "text-emerald-700" : "text-slate-500"}>
-                      {banner.isActive ? "Active" : "Hidden"}
+                    <p
+                      className={`text-xs font-semibold ${
+                        banner.isActive ? "text-panel-fresh" : "text-panel-gray"
+                      }`}
+                    >
+                      {banner.isActive ? "Active on homepage" : "Hidden"}
                     </p>
                   </div>
                   <div className="flex shrink-0 gap-2">

@@ -67,6 +67,13 @@ const config: Config = {
           900: "#0F341D",
           950: "#081D10",
         },
+        panel: {
+          forest: "#064B38",
+          deep: "#043C2E",
+          fresh: "#2E8B57",
+          canvas: "#F7F8F5",
+          gray: "#64748B",
+        },
       },
       borderRadius: {
         lg: "var(--radius)",
