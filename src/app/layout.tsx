@@ -32,7 +32,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${plusJakartaSans.variable} ${fraunces.variable}`}>
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${plusJakartaSans.variable} ${fraunces.variable}`}
+    >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased">
         <StaffPublicRouteGuard>{children}</StaffPublicRouteGuard>
         <Toaster />

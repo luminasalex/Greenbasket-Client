@@ -15,6 +15,27 @@ function isDashboardRoute(pathname: string): boolean {
   return pathname === "/dashboard" || pathname.startsWith("/dashboard/");
 }
 
+function isKnownPublicRoute(pathname: string): boolean {
+  if (
+    pathname === "/" ||
+    pathname === "/shop" ||
+    pathname === "/cart" ||
+    pathname === "/ai-assistant" ||
+    pathname === "/sign-in" ||
+    pathname === "/sign-up" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password"
+  ) {
+    return true;
+  }
+
+  return (
+    pathname.startsWith("/product/") ||
+    pathname.startsWith("/checkout") ||
+    pathname.startsWith("/account/")
+  );
+}
+
 function destinationForStaff(access: DashboardAccess): string | null {
   if (access === "admin" || access === "store_manager" || access === "pending_approval") {
     return getDashboardRedirect("/dashboard", access);
@@ -33,7 +54,7 @@ export function StaffPublicRouteGuard({
   const [checkedUserId, setCheckedUserId] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    if (isDashboardRoute(pathname)) {
+    if (isDashboardRoute(pathname) || !isKnownPublicRoute(pathname)) {
       return;
     }
     if (loading) return;
@@ -65,6 +86,7 @@ export function StaffPublicRouteGuard({
 
   if (
     !isDashboardRoute(pathname) &&
+    isKnownPublicRoute(pathname) &&
     (loading || (isAuthenticated && checkedUserId !== user?.id))
   ) {
     return (
