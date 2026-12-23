@@ -48,17 +48,24 @@ export function NewsletterSection() {
 
   if (showSuccess) {
     return (
-      <section className="py-12 text-center">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="bg-green-100 rounded-xl p-8 max-w-md mx-auto mb-6">
-            <svg
-              className="w-12 h-12 text-green-600 mx-auto mb-3"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M20 6L9 17l-5-5" />
-            </svg>
-            <p className="text-green-800 font-medium">
+      <section className="py-14">
+        <div className="gb-container">
+          <div className="mx-auto max-w-md rounded-xl border border-forest-200 bg-forest-50 p-8 text-center shadow-card">
+            <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary ring-1 ring-forest-200">
+              <svg
+                className="h-6 w-6"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M20 6L9 17l-5-5" />
+              </svg>
+            </div>
+            <p className="text-sm font-semibold text-forest-900 sm:text-base">
               Thanks for subscribing! Check your email to confirm.
             </p>
           </div>
@@ -71,66 +78,62 @@ export function NewsletterSection() {
   const baseDuration = reducedMotion ? 0 : 0.5;
 
   return (
-    <section className="py-12 bg-gray-50">
-      <div className="max-w-2xl mx-auto px-4">
-        <h2 className="text-2xl font-bold text-green-600 mb-6 text-center">
-          Get Updates & Offers
-        </h2>
+    <section className="py-14">
+      <div className="gb-container">
+        <div className="mx-auto max-w-lg rounded-2xl border border-border/80 bg-white p-6 shadow-card sm:p-8">
+          <h2 className="font-display text-center text-2xl font-semibold tracking-tight text-foreground">
+            Get Updates &amp; Offers
+          </h2>
+          <p className="mt-2 text-center text-sm text-muted-foreground">
+            Seasonal specials and fresh arrivals delivered to your inbox.
+          </p>
 
-        <form
-          onSubmit={handleSubmit}
-          className="bg-white rounded-2xl p-6 border border-gray-100 max-w-md mx-auto"
-        >
-          <motion.div
-            animate={{
-              opacity: reducedMotion ? 1 : 1,
-              y: reducedMotion ? 0 : 0,
-              transition: {
-                duration: baseDuration,
-              },
-            }}
-            className="mb-4"
-            style={{
-              transitionProperty: "opacity, transform",
-              transitionDuration: reducedMotion ? "0ms" : "0.5s",
-            }}
-          >
-            <div className="mb-4">
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <motion.div
+              animate={{
+                opacity: reducedMotion ? 1 : 1,
+                y: reducedMotion ? 0 : 0,
+                transition: {
+                  duration: baseDuration,
+                },
+              }}
+            >
+              <label
+                htmlFor="newsletter-email"
+                className="mb-1.5 block text-sm font-medium text-foreground"
+              >
+                Email address
+              </label>
               <Input
+                id="newsletter-email"
                 type="email"
-                placeholder="Enter your email"
+                placeholder="you@example.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isSubmitting}
-                className="w-full py-3 px-4 rounded-md text-base focus:outline-none focus:ring-2 focus:ring-green-400"
                 required
               />
-            </div>
-          </motion.div>
+            </motion.div>
 
-          <motion.div
-            animate={{
-              opacity: reducedMotion ? 1 : 1,
-              scale: reducedMotion ? 1 : 1,
-              transition: {
-                duration: baseDuration,
-              },
-            }}
-            className="mt-4"
-            style={{
-              transitionProperty: "opacity, transform",
-              transitionDuration: reducedMotion ? "0ms" : "0.3s",
-            }}
-          >
-            <Button
-              type="submit"
-              disabled={isSubmitting}
-              className="w-full py-3 px-6 font-medium text-white transition-colors"
+            <motion.div
+              animate={{
+                opacity: reducedMotion ? 1 : 1,
+                scale: reducedMotion ? 1 : 1,
+                transition: {
+                  duration: baseDuration,
+                },
+              }}
             >
-              {isSubmitting ? "Subscribing..." : "Subscribe"}
-            </Button>
-          </motion.div>
-        </form>
+              <Button
+                type="submit"
+                disabled={isSubmitting}
+                className="w-full"
+              >
+                {isSubmitting ? "Subscribing..." : "Subscribe"}
+              </Button>
+            </motion.div>
+          </form>
+        </div>
       </div>
     </section>
   );

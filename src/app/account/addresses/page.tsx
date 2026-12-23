@@ -254,16 +254,16 @@ export default function AddressesPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Saved Addresses
             </h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Manage your delivery addresses for faster checkout.
             </p>
           </div>
@@ -278,39 +278,39 @@ export default function AddressesPage() {
         {feedback && (
           <div
             role="status"
-            className={`mb-6 flex items-start gap-3 rounded-lg border p-4 text-sm ${
+            className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm ${
               feedback.type === "success"
-                ? "border-green-200 bg-green-50 text-green-800"
+                ? "border-forest-200 bg-forest-50 text-forest-900"
                 : "border-red-200 bg-red-50 text-red-800"
             }`}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             )}
             <span>{feedback.message}</span>
           </div>
         )}
 
         {authLoading || (isAuthenticated && isLoading) ? (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            <Skeleton className="h-52 w-full rounded-lg" />
-            <Skeleton className="h-52 w-full rounded-lg" />
-            <Skeleton className="h-52 w-full rounded-lg" />
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <Skeleton className="h-52 w-full rounded-xl" />
+            <Skeleton className="h-52 w-full rounded-xl" />
+            <Skeleton className="h-52 w-full rounded-xl" />
           </div>
         ) : !isAuthenticated ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-                <MapPin className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-primary ring-1 ring-forest-200">
+                <MapPin className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">
+              <CardTitle className="font-display text-2xl">
                 Sign in to manage addresses
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Saved delivery addresses belong to your customer account.
               </p>
             </CardContent>
@@ -326,32 +326,34 @@ export default function AddressesPage() {
             </CardFooter>
           </Card>
         ) : error ? (
-          <Card className="max-w-lg mx-auto text-center border-red-200">
+          <Card className="mx-auto max-w-lg border-red-200 text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertCircle className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200">
+                <AlertCircle className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl text-red-700">
+              <CardTitle className="font-display text-2xl text-red-700">
                 Could not load addresses
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">{error}</p>
+              <p className="text-sm text-muted-foreground">{error}</p>
             </CardContent>
             <CardFooter className="justify-center">
               <Button onClick={() => void loadAddresses()}>Try Again</Button>
             </CardFooter>
           </Card>
         ) : addresses.length === 0 ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
-                <MapPin className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-forest-700 ring-1 ring-forest-200">
+                <MapPin className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">No saved addresses yet</CardTitle>
+              <CardTitle className="font-display text-2xl">
+                No saved addresses yet
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Add a delivery address so you can select it during checkout.
               </p>
             </CardContent>
@@ -363,20 +365,24 @@ export default function AddressesPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {addresses.map((address) => {
               const isBusy = busyAddressId === address._id;
               return (
                 <Card
                   key={address._id}
                   className={
-                    address.isDefault ? "border-green-500 ring-1 ring-green-200" : ""
+                    address.isDefault
+                      ? "border-primary bg-forest-50/30 ring-1 ring-primary/20"
+                      : "transition-shadow hover:shadow-card-hover"
                   }
                 >
                   <CardHeader className="pb-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <MapPin className="h-4 w-4 text-green-600" />
+                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-forest-50 text-primary">
+                          <MapPin className="h-4 w-4" aria-hidden="true" />
+                        </span>
                         <CardTitle className="text-base capitalize">
                           {address.label}
                         </CardTitle>
@@ -387,8 +393,8 @@ export default function AddressesPage() {
                     </div>
                   </CardHeader>
 
-                  <CardContent className="text-sm space-y-1 text-gray-600">
-                    <p className="font-medium text-gray-900">
+                  <CardContent className="space-y-1 text-sm text-muted-foreground">
+                    <p className="font-semibold text-foreground">
                       {address.firstName} {address.lastName}
                     </p>
                     <p>{address.street}</p>
@@ -396,12 +402,12 @@ export default function AddressesPage() {
                       {address.city}, {address.state} {address.zipCode}
                     </p>
                     <p>{address.country}</p>
-                    <p className="text-xs text-gray-500 pt-1">
+                    <p className="pt-1.5 text-xs tabular-nums">
                       Phone: {address.phone}
                     </p>
                   </CardContent>
 
-                  <CardFooter className="flex flex-wrap gap-2 pt-2">
+                  <CardFooter className="flex flex-wrap gap-2 border-t border-border/60 bg-background/40 pt-3">
                     {!address.isDefault && (
                       <Button
                         variant="outline"
@@ -431,7 +437,7 @@ export default function AddressesPage() {
                       size="sm"
                       disabled={isBusy}
                       onClick={() => setDeleteTarget(address)}
-                      className="text-red-600 hover:bg-red-50 hover:text-red-700"
+                      className="text-red-700 hover:bg-red-50 hover:text-red-800"
                     >
                       <Trash2 />
                       Delete
@@ -448,7 +454,7 @@ export default function AddressesPage() {
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-xl">
           <DialogHeader>
-            <DialogTitle>
+            <DialogTitle className="font-display text-2xl">
               {editingAddressId ? "Edit Address" : "Add New Address"}
             </DialogTitle>
             <DialogDescription>
@@ -461,9 +467,9 @@ export default function AddressesPage() {
             {formError && (
               <div
                 role="alert"
-                className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-xs text-red-700"
+                className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-700"
               >
-                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
                 <span>{formError}</span>
               </div>
             )}
@@ -471,7 +477,7 @@ export default function AddressesPage() {
             <div>
               <label
                 htmlFor="address-label"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="mb-1.5 block text-sm font-medium text-foreground"
               >
                 Label
               </label>
@@ -484,7 +490,7 @@ export default function AddressesPage() {
                     e.target.value as AddressFormInput["label"],
                   )
                 }
-                className="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="gb-select"
               >
                 {ADDRESS_LABELS.map((label) => (
                   <option key={label} value={label}>
@@ -497,11 +503,11 @@ export default function AddressesPage() {
               )}
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="address-firstName"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   First Name
                 </label>
@@ -522,7 +528,7 @@ export default function AddressesPage() {
               <div>
                 <label
                   htmlFor="address-lastName"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   Last Name
                 </label>
@@ -544,7 +550,7 @@ export default function AddressesPage() {
             <div>
               <label
                 htmlFor="address-street"
-                className="block text-sm font-medium text-gray-700 mb-1"
+                className="mb-1.5 block text-sm font-medium text-foreground"
               >
                 Street Address
               </label>
@@ -560,11 +566,11 @@ export default function AddressesPage() {
               )}
             </div>
 
-            <div className="grid sm:grid-cols-3 gap-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div>
                 <label
                   htmlFor="address-city"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   City
                 </label>
@@ -583,7 +589,7 @@ export default function AddressesPage() {
               <div>
                 <label
                   htmlFor="address-state"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   State
                 </label>
@@ -602,7 +608,7 @@ export default function AddressesPage() {
               <div>
                 <label
                   htmlFor="address-zipCode"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   ZIP Code
                 </label>
@@ -619,11 +625,11 @@ export default function AddressesPage() {
               </div>
             </div>
 
-            <div className="grid sm:grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div>
                 <label
                   htmlFor="address-country"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   Country
                 </label>
@@ -642,7 +648,7 @@ export default function AddressesPage() {
               <div>
                 <label
                   htmlFor="address-phone"
-                  className="block text-sm font-medium text-gray-700 mb-1"
+                  className="mb-1.5 block text-sm font-medium text-foreground"
                 >
                   Phone
                 </label>
@@ -659,14 +665,14 @@ export default function AddressesPage() {
               </div>
             </div>
 
-            <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
+            <label className="flex cursor-pointer items-center gap-2.5 text-sm text-foreground">
               <input
                 type="checkbox"
                 checked={form.isDefault}
                 onChange={(e) =>
                   handleFieldChange("isDefault", e.target.checked)
                 }
-                className="h-4 w-4 rounded border-gray-300 text-green-600 focus:ring-green-500"
+                className="h-4 w-4 rounded border-border accent-primary focus:ring-ring"
               />
               Set as default delivery address
             </label>
@@ -698,10 +704,12 @@ export default function AddressesPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Delete Address</DialogTitle>
+            <DialogTitle className="font-display text-xl">
+              Delete Address
+            </DialogTitle>
             <DialogDescription>
               Are you sure you want to remove this saved{" "}
-              <span className="capitalize font-medium">
+              <span className="font-medium capitalize text-foreground">
                 {deleteTarget?.label}
               </span>{" "}
               address?

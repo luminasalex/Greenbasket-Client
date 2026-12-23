@@ -97,13 +97,15 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
 function DashboardLoading() {
   return (
     <main
-      className="flex min-h-screen items-center justify-center bg-slate-50 p-6"
+      className="flex min-h-screen items-center justify-center bg-background p-6"
       role="status"
     >
-      <LoaderCircle className="mr-3 h-5 w-5 animate-spin text-emerald-700" />
-      <span className="text-sm text-slate-600">
-        Verifying your dashboard...
-      </span>
+      <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-white px-6 py-4 shadow-card">
+        <LoaderCircle className="h-5 w-5 animate-spin text-primary" />
+        <span className="text-sm font-medium text-muted-foreground">
+          Verifying your dashboard...
+        </span>
+      </div>
     </main>
   );
 }
@@ -118,18 +120,24 @@ function DashboardProblem({
   showSignIn?: boolean;
 }) {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 p-6">
+    <main className="flex min-h-screen items-center justify-center bg-background p-6">
       <section
         role="alert"
-        className="w-full max-w-lg rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        className="w-full max-w-lg rounded-2xl border border-border/80 bg-white p-7 shadow-card"
       >
-        <AlertCircle className="h-6 w-6 text-amber-600" aria-hidden="true" />
-        <h1 className="mt-4 text-xl font-semibold text-slate-900">{title}</h1>
-        <p className="mt-2 text-sm leading-6 text-slate-600">{message}</p>
+        <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-amber-50 text-amber-700 ring-1 ring-amber-200">
+          <AlertCircle className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <h1 className="mt-4 font-display text-2xl font-semibold text-foreground">
+          {title}
+        </h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          {message}
+        </p>
         {showSignIn ? (
           <Link
             href="/sign-in"
-            className="mt-5 inline-flex items-center gap-2 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+            className="mt-6 inline-flex h-10 items-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900"
           >
             Sign in <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
           </Link>
@@ -137,7 +145,7 @@ function DashboardProblem({
           <button
             type="button"
             onClick={() => window.location.reload()}
-            className="mt-5 rounded-md bg-emerald-700 px-4 py-2 text-sm font-medium text-white hover:bg-emerald-800"
+            className="mt-6 inline-flex h-10 items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900"
           >
             Try again
           </button>
@@ -171,13 +179,16 @@ function DashboardNavigation({
             href={href}
             onClick={onNavigate}
             aria-current={isActive ? "page" : undefined}
-            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+            className={`flex items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
               isActive
-                ? "bg-emerald-50 text-emerald-800"
-                : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                ? "bg-forest-50 font-semibold text-forest-900 ring-1 ring-forest-200/70"
+                : "font-medium text-muted-foreground hover:bg-secondary hover:text-foreground"
             }`}
           >
-            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <Icon
+              className={`h-4 w-4 shrink-0 ${isActive ? "text-primary" : ""}`}
+              aria-hidden="true"
+            />
             {label}
           </Link>
         );
@@ -217,22 +228,22 @@ function DashboardShell({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="border-b border-slate-100 px-6 py-5">
-          <BrandLogo imageClassName="h-20 w-auto object-contain" />
-          <p className="mt-1 text-xs text-slate-500">
+    <div className="min-h-screen bg-background text-foreground">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col border-r border-border bg-white lg:flex">
+        <div className="border-b border-border/70 px-6 py-5">
+          <BrandLogo imageClassName="h-14 w-auto object-contain" />
+          <p className="mt-1.5 text-xs font-medium text-muted-foreground">
             {ROLE_LABELS[access]} workspace
           </p>
         </div>
         <div className="flex-1 px-4 py-5">
           <DashboardNavigation access={access} pathname={pathname} />
         </div>
-        <div className="border-t border-slate-100 p-4">
+        <div className="border-t border-border/70 p-4">
           <button
             type="button"
             onClick={signOut}
-            className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+            className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
             Sign out
@@ -242,26 +253,26 @@ function DashboardShell({
 
       <div className="lg:pl-64">
         <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+          <header className="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-border bg-white/95 px-4 backdrop-blur-md sm:px-6 lg:px-8">
             <div className="flex items-center gap-3">
               <SheetTrigger asChild>
                 <button
                   type="button"
                   aria-label="Open dashboard navigation"
-                  className="rounded-md p-2 text-slate-600 hover:bg-slate-100 lg:hidden"
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring lg:hidden"
                 >
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </button>
               </SheetTrigger>
-              <BrandLogo imageClassName="h-12 w-auto object-contain lg:hidden" />
-              <span className="hidden text-sm font-medium text-slate-600 lg:inline">
+              <BrandLogo imageClassName="h-10 w-auto object-contain lg:hidden" />
+              <span className="hidden text-sm font-medium text-muted-foreground lg:inline">
                 {ROLE_LABELS[access]} workspace
               </span>
             </div>
             <button
               type="button"
               onClick={signOut}
-              className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+              className="inline-flex h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground lg:hidden"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               <span className="sr-only sm:not-sr-only">Sign out</span>
@@ -271,18 +282,21 @@ function DashboardShell({
           {signOutError && (
             <p
               role="alert"
-              className="mx-4 mt-4 rounded-md bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-6 lg:mx-8"
+              className="mx-4 mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700 sm:mx-6 lg:mx-8"
             >
               {signOutError}
             </p>
           )}
 
-          <SheetContent side="left" className="w-72 max-w-[85vw] p-0 lg:hidden">
-            <SheetHeader className="border-b border-slate-100 px-5 py-5 pr-14 text-left">
+          <SheetContent
+            side="left"
+            className="flex w-72 max-w-[85vw] flex-col p-0 lg:hidden"
+          >
+            <SheetHeader className="border-b border-border/70 px-5 py-5 pr-14 text-left">
               <SheetTitle>
                 <BrandLogo
                   onClick={() => setMobileMenuOpen(false)}
-                  imageClassName="h-14 w-auto object-contain"
+                  imageClassName="h-12 w-auto object-contain"
                 />
               </SheetTitle>
               <SheetDescription>
@@ -296,14 +310,14 @@ function DashboardShell({
                 onNavigate={() => setMobileMenuOpen(false)}
               />
             </div>
-            <div className="border-t border-slate-100 p-4">
+            <div className="border-t border-border/70 p-4">
               <button
                 type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   void signOut();
                 }}
-                className="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-100"
+                className="flex w-full items-center gap-3 rounded-lg px-3.5 py-2.5 text-sm font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 Sign out
@@ -312,7 +326,7 @@ function DashboardShell({
           </SheetContent>
         </Sheet>
 
-        <main className="mx-auto w-full max-w-7xl p-4 sm:p-6 lg:p-8">
+        <main className="mx-auto w-full max-w-7xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           {children}
         </main>
       </div>

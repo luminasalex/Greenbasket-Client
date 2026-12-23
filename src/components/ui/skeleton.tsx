@@ -15,7 +15,7 @@ function Skeleton({
   className,
   ...props
 }: { variant?: "1" | "2" | "3" | "square" | "aspect" } & React.HTMLAttributes<HTMLDivElement>) {
-  const baseClasses = "animate-pulse rounded-md bg-muted";
+  const baseClasses = "animate-pulse rounded-lg bg-forest-100/70";
 
   const sizeClasses = {
     "1": "h-6 w-full",

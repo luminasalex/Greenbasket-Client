@@ -146,14 +146,16 @@ export default function OrdersPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10">
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
+        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">My Orders</h1>
-            <p className="text-sm text-gray-500 mt-1">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              My Orders
+            </h1>
+            <p className="mt-1.5 text-sm text-muted-foreground">
               Track your order status, payment status, and item breakdowns.
             </p>
           </div>
@@ -165,16 +167,16 @@ export default function OrdersPage() {
         {feedback && (
           <div
             role="status"
-            className={`mb-6 flex items-start gap-3 rounded-lg border p-4 text-sm ${
+            className={`mb-6 flex items-start gap-3 rounded-xl border p-4 text-sm ${
               feedback.type === "success"
-                ? "border-green-200 bg-green-50 text-green-800"
+                ? "border-forest-200 bg-forest-50 text-forest-900"
                 : "border-red-200 bg-red-50 text-red-800"
             }`}
           >
             {feedback.type === "success" ? (
-              <CheckCircle2 className="h-5 w-5 shrink-0 mt-0.5" />
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
             ) : (
-              <AlertCircle className="h-5 w-5 shrink-0 mt-0.5" />
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" />
             )}
             <span>{feedback.message}</span>
           </div>
@@ -182,22 +184,22 @@ export default function OrdersPage() {
 
         {authLoading || (isAuthenticated && isLoading) ? (
           <div className="space-y-4">
-            <Skeleton className="h-32 w-full rounded-lg" />
-            <Skeleton className="h-32 w-full rounded-lg" />
-            <Skeleton className="h-32 w-full rounded-lg" />
+            <Skeleton className="h-32 w-full rounded-xl" />
+            <Skeleton className="h-32 w-full rounded-xl" />
+            <Skeleton className="h-32 w-full rounded-xl" />
           </div>
         ) : !isAuthenticated ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-green-100 text-green-700">
-                <Package className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-primary ring-1 ring-forest-200">
+                <Package className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">
+              <CardTitle className="font-display text-2xl">
                 Sign in to view your orders
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 Your order history is private to your customer account.
               </p>
             </CardContent>
@@ -211,32 +213,34 @@ export default function OrdersPage() {
             </CardFooter>
           </Card>
         ) : error ? (
-          <Card className="max-w-lg mx-auto text-center border-red-200">
+          <Card className="mx-auto max-w-lg border-red-200 text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600">
-                <AlertCircle className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-red-50 text-red-600 ring-1 ring-red-200">
+                <AlertCircle className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl text-red-700">
+              <CardTitle className="font-display text-2xl text-red-700">
                 Could not load orders
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">{error}</p>
+              <p className="text-sm text-muted-foreground">{error}</p>
             </CardContent>
             <CardFooter className="justify-center">
               <Button onClick={() => void loadOrders()}>Try Again</Button>
             </CardFooter>
           </Card>
         ) : orders.length === 0 ? (
-          <Card className="max-w-lg mx-auto text-center">
+          <Card className="mx-auto max-w-lg text-center">
             <CardHeader>
-              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-gray-100 text-gray-500">
-                <Package className="h-6 w-6" />
+              <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-forest-50 text-forest-700 ring-1 ring-forest-200">
+                <Package className="h-6 w-6" aria-hidden="true" />
               </div>
-              <CardTitle className="text-xl">No orders yet</CardTitle>
+              <CardTitle className="font-display text-2xl">
+                No orders yet
+              </CardTitle>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 When you place an order, it will appear here with full details
                 and tracking status.
               </p>
@@ -257,19 +261,22 @@ export default function OrdersPage() {
               );
 
               return (
-                <Card key={order._id}>
+                <Card
+                  key={order._id}
+                  className="overflow-hidden transition-shadow hover:shadow-card-hover"
+                >
                   <CardHeader className="pb-3">
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <CardTitle className="text-base sm:text-lg break-all">
+                    <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
+                      <div className="min-w-0">
+                        <CardTitle className="break-all text-base font-semibold sm:text-lg">
                           Order #{order._id}
                         </CardTitle>
-                        <p className="text-xs text-gray-500 mt-1">
+                        <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                           {new Date(order.createdAt).toLocaleString("en-US", {
                             dateStyle: "medium",
                             timeStyle: "short",
                           })}{" "}
-                          • {itemCount} {itemCount === 1 ? "item" : "items"}
+                          · {itemCount} {itemCount === 1 ? "item" : "items"}
                         </p>
                       </div>
 
@@ -295,9 +302,9 @@ export default function OrdersPage() {
                     </div>
                   </CardHeader>
 
-                  <CardContent className="pt-0 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
-                      <span className="font-bold text-green-700 text-base">
+                  <CardContent className="space-y-4 pt-0">
+                    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3.5 text-sm">
+                      <span className="text-base font-bold text-primary tabular-nums">
                         Total: {formatCurrency(order.total)}
                       </span>
                       <div className="flex flex-wrap items-center gap-2">
@@ -307,7 +314,7 @@ export default function OrdersPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => setCancelTarget(order)}
-                            className="text-red-600 border-red-200 hover:bg-red-50 hover:text-red-700"
+                            className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
                           >
                             <XCircle />
                             Cancel Order
@@ -327,23 +334,21 @@ export default function OrdersPage() {
                     </div>
 
                     {isExpanded && (
-                      <div className="space-y-4 pt-2">
-                        <Separator />
-
+                      <div className="space-y-4 rounded-xl border border-border/70 bg-background/60 p-4 sm:p-5">
                         {/* Delivery Address */}
                         <div className="text-sm">
-                          <h3 className="font-semibold text-gray-900 mb-1">
+                          <h3 className="mb-1.5 font-semibold text-foreground">
                             Delivery Address
                           </h3>
-                          <p className="text-gray-700">
+                          <p className="font-medium text-foreground">
                             {[order.address.firstName, order.address.lastName]
                               .filter(Boolean)
                               .join(" ")}
                           </p>
-                          <p className="text-gray-600">
+                          <p className="text-muted-foreground">
                             {order.address.street}
                           </p>
-                          <p className="text-gray-600">
+                          <p className="text-muted-foreground">
                             {[
                               order.address.city,
                               order.address.state,
@@ -352,11 +357,11 @@ export default function OrdersPage() {
                               .filter(Boolean)
                               .join(", ")}
                           </p>
-                          <p className="text-gray-600">
+                          <p className="text-muted-foreground">
                             {order.address.country}
                           </p>
                           {order.address.phone && (
-                            <p className="text-gray-500 text-xs mt-0.5">
+                            <p className="mt-1 text-xs text-muted-foreground tabular-nums">
                               Phone: {order.address.phone}
                             </p>
                           )}
@@ -366,25 +371,25 @@ export default function OrdersPage() {
 
                         {/* Items */}
                         <div>
-                          <h3 className="text-sm font-semibold text-gray-900 mb-2">
+                          <h3 className="mb-2 text-sm font-semibold text-foreground">
                             Items
                           </h3>
-                          <div className="space-y-2 text-sm">
+                          <div className="space-y-2 text-sm tabular-nums">
                             {order.items.map((item) => (
                               <div
                                 key={`${order._id}-${item.productId}`}
                                 className="flex items-center justify-between gap-4"
                               >
                                 <div className="min-w-0">
-                                  <p className="font-medium text-gray-900 truncate">
+                                  <p className="truncate font-medium text-foreground">
                                     {item.name}
                                   </p>
-                                  <p className="text-xs text-gray-500">
+                                  <p className="text-xs text-muted-foreground">
                                     {item.quantity} ×{" "}
                                     {formatCurrency(item.price)}
                                   </p>
                                 </div>
-                                <span className="font-medium text-gray-900 shrink-0">
+                                <span className="shrink-0 font-medium text-foreground">
                                   {formatCurrency(item.total)}
                                 </span>
                               </div>
@@ -395,35 +400,35 @@ export default function OrdersPage() {
                         <Separator />
 
                         {/* Price Breakdown */}
-                        <div className="space-y-1.5 text-sm">
-                          <div className="flex justify-between text-gray-600">
+                        <div className="space-y-1.5 text-sm tabular-nums">
+                          <div className="flex justify-between text-muted-foreground">
                             <span>Subtotal</span>
-                            <span className="text-gray-900">
+                            <span className="text-foreground">
                               {formatCurrency(order.subtotal)}
                             </span>
                           </div>
-                          <div className="flex justify-between text-gray-600">
+                          <div className="flex justify-between text-muted-foreground">
                             <span>Discount</span>
-                            <span className="text-green-700">
+                            <span className="text-primary">
                               -{formatCurrency(order.discount)}
                             </span>
                           </div>
-                          <div className="flex justify-between text-gray-600">
+                          <div className="flex justify-between text-muted-foreground">
                             <span>Tax</span>
-                            <span className="text-gray-900">
+                            <span className="text-foreground">
                               {formatCurrency(order.tax)}
                             </span>
                           </div>
-                          <div className="flex justify-between text-gray-600">
+                          <div className="flex justify-between text-muted-foreground">
                             <span>Delivery charge</span>
-                            <span className="text-gray-900">
+                            <span className="text-foreground">
                               {formatCurrency(order.shippingFee)}
                             </span>
                           </div>
                           <Separator />
-                          <div className="flex justify-between font-bold text-gray-900">
+                          <div className="flex justify-between font-bold text-foreground">
                             <span>Total</span>
-                            <span className="text-green-700">
+                            <span className="text-primary">
                               {formatCurrency(order.total)}
                             </span>
                           </div>
@@ -447,10 +452,12 @@ export default function OrdersPage() {
       >
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Cancel Order</DialogTitle>
+            <DialogTitle className="font-display text-xl">
+              Cancel Order
+            </DialogTitle>
             <DialogDescription>
               Are you sure you want to cancel order{" "}
-              <span className="font-medium break-all">
+              <span className="break-all font-medium text-foreground">
                 #{cancelTarget?._id}
               </span>
               ? Stock will be restored automatically.

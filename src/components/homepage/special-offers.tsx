@@ -4,6 +4,7 @@ import * as React from "react"
 import Link from "next/link"
 import Image from "next/image"
 import { motion, useReducedMotion } from "framer-motion"
+import { ArrowRight, Tag } from "lucide-react"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
 import {
   parseHomepageProducts,
@@ -95,12 +96,12 @@ export function SpecialOffers() {
 
   if (isLoading) {
     return (
-      <section className="py-12 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            <div className="h-64 rounded-2xl bg-gray-100" />
-            <div className="h-64 rounded-2xl bg-gray-100" />
-            <div className="h-64 rounded-2xl bg-gray-100" />
+      <section className="py-12 sm:py-14">
+        <div className="gb-container">
+          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="h-72 animate-pulse rounded-xl bg-forest-100/70" />
+            <div className="h-72 animate-pulse rounded-xl bg-forest-100/70" />
+            <div className="h-72 animate-pulse rounded-xl bg-forest-100/70" />
           </div>
         </div>
       </section>
@@ -112,13 +113,18 @@ export function SpecialOffers() {
   }
 
   return (
-    <section className="py-12 bg-gray-50">
-      <div className="max-w-7xl mx-auto px-4">
-        <h2 className="text-3xl font-bold text-green-600 mb-8">
-          Special Offers
-        </h2>
+    <section className="py-12 sm:py-14">
+      <div className="gb-container">
+        <div className="mb-8">
+          <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            Special Offers
+          </h2>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Current savings on popular pantry and fresh picks.
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {offers.map((offer, index) => (
             <motion.div
               key={offer.id}
@@ -128,60 +134,61 @@ export function SpecialOffers() {
                 duration: reducedMotion ? 0 : 0.4,
                 delay: reducedMotion ? 0 : index * 0.08,
               }}
-              whileHover={reducedMotion ? undefined : { y: -4 }}
-              className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
+              whileHover={reducedMotion ? undefined : { y: -3 }}
+              className="group overflow-hidden rounded-xl border border-border/80 bg-card shadow-card transition-all hover:border-forest-200 hover:shadow-card-hover"
             >
               <div className="flex h-full flex-col">
                 <Link
                   href={offer.href}
-                  className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
+                  className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                {offer.image ? (
-                  <Image
-                    src={offer.image}
-                    alt={offer.title}
-                    width={400}
-                    height={200}
-                    unoptimized
-                    className="w-full h-48 object-cover"
-                  />
-                ) : (
-                  <div className="h-48 bg-gray-100" />
-                )}
-
-                <div className="flex flex-1 flex-col p-4">
-                  <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-1">
-                    {offer.title}
-                  </h3>
-
-                  <p className="text-xs text-gray-500 line-clamp-1 mb-2">
-                    {offer.description}
-                  </p>
-
-                  <div className="mt-auto pt-3 flex items-baseline justify-between">
-                    <span className="text-lg font-bold text-green-600">
-                      -{offer.discount}% Off
-                    </span>
-                    <span className="text-xs text-gray-500">
-                      {offer.description}
-                    </span>
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-forest-50/70">
+                    {offer.image ? (
+                      <Image
+                        src={offer.image}
+                        alt={offer.title}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-forest-700/60">
+                        <Tag className="h-8 w-8" aria-hidden="true" />
+                        <span className="text-xs font-medium">Special offer</span>
+                      </div>
+                    )}
                   </div>
-                  <div className="mt-2 flex items-baseline gap-2">
-                    <span className="font-semibold text-gray-900">
-                      {formatCurrency(offer.discountedPrice)}
-                    </span>
-                    <span className="text-sm text-gray-400 line-through">
-                      {formatCurrency(offer.originalPrice)}
-                    </span>
+
+                  <div className="flex flex-1 flex-col p-4 sm:p-5">
+                    <div className="mb-2 flex items-center justify-between gap-2 text-xs font-semibold tabular-nums">
+                      <span className="text-primary">-{offer.discount}% off</span>
+                      <span className="text-muted-foreground">
+                        {offer.description}
+                      </span>
+                    </div>
+
+                    <h3 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">
+                      {offer.title}
+                    </h3>
+
+                    <div className="mt-auto flex items-baseline gap-2 pt-3 tabular-nums">
+                      <span className="text-lg font-bold text-primary">
+                        {formatCurrency(offer.discountedPrice)}
+                      </span>
+                      <span className="text-sm text-muted-foreground line-through">
+                        {formatCurrency(offer.originalPrice)}
+                      </span>
+                    </div>
                   </div>
-                </div>
                 </Link>
-                <div className="px-4 pb-4">
+                <div className="border-t border-border/60 bg-background/40 p-4">
                   <Link
                     href={offer.href}
-                    className="inline-flex min-h-10 items-center justify-center rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2"
+                    className="inline-flex h-10 w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   >
                     Shop Now
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
                   </Link>
                 </div>
               </div>

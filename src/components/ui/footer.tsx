@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { BrandLogo } from "@/components/ui/brand-logo";
 
 /**
@@ -8,34 +9,59 @@ import { BrandLogo } from "@/components/ui/brand-logo";
  */
 export function Footer() {
   return (
-    <footer className="border-t border-gray-200 bg-white py-8 text-gray-700">
-      <div className="container mx-auto px-4 text-center">
-        <div className="mb-4">
-          <BrandLogo imageClassName="mx-auto h-20 w-auto object-contain" />
-          <span className="text-base">Online Grocery Marketplace</span>
+    <footer className="border-t border-border/80 bg-white text-foreground">
+      <div className="gb-container py-12">
+        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div className="space-y-3">
+            <BrandLogo imageClassName="h-12 w-auto object-contain" />
+            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+              Fresh everyday groceries, thoughtfully organized for simple local
+              delivery and secure checkout.
+            </p>
+          </div>
+
+          <nav
+            aria-label="Footer navigation"
+            className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground"
+          >
+            <Link
+              href="/"
+              className="whitespace-nowrap transition-colors hover:text-primary"
+              aria-label="Home"
+            >
+              Home
+            </Link>
+            <Link
+              href="/shop"
+              className="whitespace-nowrap transition-colors hover:text-primary"
+              aria-label="Shop"
+            >
+              Shop
+            </Link>
+            <Link
+              href="/cart"
+              className="whitespace-nowrap transition-colors hover:text-primary"
+            >
+              Cart
+            </Link>
+            <Link
+              href="/account/orders"
+              className="whitespace-nowrap transition-colors hover:text-primary"
+            >
+              Orders
+            </Link>
+            <Link
+              href="/ai-assistant"
+              className="whitespace-nowrap transition-colors hover:text-primary"
+            >
+              AI Assistant
+            </Link>
+          </nav>
         </div>
 
-        <p className="text-sm">2026 GreenBasket — Online Grocery Marketplace</p>
-
-        <div className="mt-6 flex justify-center gap-6">
-          <a
-            href="/"
-            className="text-gray-500 hover:text-green-700 transition-colors"
-            aria-label="Home"
-          >
-            Home
-          </a>
-          <a
-            href="/shop"
-            className="text-gray-500 hover:text-green-700 transition-colors"
-            aria-label="Shop"
-          >
-            Shop
-          </a>
-        </div>
-
-        <div className="mt-4 text-xs text-gray-500">
-          {/* Privacy link, Terms link etc. can be added here */}
+        <div className="mt-8 flex flex-col gap-2 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+          <p>2026 GreenBasket · Online Grocery Marketplace</p>
+          <p>Fresh produce &amp; pantry essentials delivered with care.</p>
         </div>
       </div>
     </footer>

@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { BrandLogo } from "@/components/ui/brand-logo";
 import { z } from "zod";
 import { authClient } from "@/lib/auth";
@@ -31,8 +33,14 @@ export default function SignInPage() {
 
   if (sessionLoading || (isAuthenticated && !success)) {
     return (
-      <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-        <p role="status">Checking your session...</p>
+      <main className="flex min-h-screen items-center justify-center bg-background p-4">
+        <div
+          role="status"
+          className="flex items-center gap-2.5 rounded-xl border border-border/80 bg-card px-5 py-3.5 text-sm font-medium text-muted-foreground shadow-card"
+        >
+          <Loader2 className="h-4 w-4 animate-spin text-primary" aria-hidden="true" />
+          <span>Checking your session...</span>
+        </div>
       </main>
     );
   }
@@ -108,53 +116,77 @@ export default function SignInPage() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-gray-50 p-4">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-sm border border-gray-200 p-8">
-        <BrandLogo className="mb-6" imageClassName="h-20 w-auto object-contain" />
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Sign in</h1>
-        <p className="text-gray-600 mb-6">Welcome back to GreenBasket</p>
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-forest-50/70 via-background to-background px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-border/80 bg-card p-6 shadow-card sm:p-8">
+        <div className="mb-6 flex flex-col items-start">
+          <BrandLogo className="mb-5" imageClassName="h-16 w-auto object-contain" priority />
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
+            Sign in
+          </h1>
+          <p className="mt-1.5 text-sm text-muted-foreground">
+            Welcome back to GreenBasket
+          </p>
+        </div>
 
         {success && (
-          <div className="mb-4 p-3 rounded bg-green-50 text-green-700 text-sm border border-green-100">
-            {success}
+          <div className="mb-5 flex items-start gap-2.5 rounded-lg border border-forest-200 bg-forest-50 p-3.5 text-sm text-forest-900">
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+            <span>{success}</span>
           </div>
         )}
         {error && (
           <div
             role="alert"
-            className="mb-4 p-3 rounded bg-red-50 text-red-700 text-sm border border-red-100"
+            className="mb-5 flex items-start gap-2.5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800"
           >
-            {error}
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" aria-hidden="true" />
+            <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+          <div className="space-y-1.5">
+            <label
+              htmlFor="sign-in-email"
+              className="block text-sm font-medium text-foreground"
+            >
               Email address
             </label>
             <input
+              id="sign-in-email"
               type="email"
               name="email"
               autoComplete="email"
               required
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none disabled:opacity-60"
+              className="gb-field disabled:cursor-not-allowed disabled:opacity-60"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
               disabled={loading}
             />
           </div>
 
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">
-              Password
-            </label>
+          <div className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor="sign-in-password"
+                className="block text-sm font-medium text-foreground"
+              >
+                Password
+              </label>
+              <Link
+                href="/forgot-password"
+                className="text-xs font-medium text-primary transition-colors hover:text-forest-900 hover:underline"
+              >
+                Forgot password?
+              </Link>
+            </div>
             <input
+              id="sign-in-password"
               type="password"
               name="password"
               autoComplete="current-password"
               required
-              className="w-full rounded-md border border-gray-300 px-3 py-2 text-sm focus:ring-2 focus:ring-green-500 focus:border-green-500 outline-none disabled:opacity-60"
+              className="gb-field disabled:cursor-not-allowed disabled:opacity-60"
               value={form.password}
               onChange={(e) => setForm({ ...form, password: e.target.value })}
               disabled={loading}
@@ -164,43 +196,35 @@ export default function SignInPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full flex justify-center py-2.5 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-60 disabled:cursor-not-allowed"
+            className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-soft transition-all hover:bg-forest-900 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {loading ? "Signing in..." : "Sign in"}
+            {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
+            <span>{loading ? "Signing in..." : "Sign in"}</span>
           </button>
         </form>
 
-        <div className="my-5 flex items-center gap-3 text-xs text-gray-400">
-          <span className="h-px flex-1 bg-gray-200" />
-          <span>OR</span>
-          <span className="h-px flex-1 bg-gray-200" />
+        <div className="my-5 flex items-center gap-3 text-xs font-medium uppercase tracking-wider text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          <span>Or</span>
+          <span className="h-px flex-1 bg-border" />
         </div>
         <button
           type="button"
           onClick={() => void handleGoogleSignIn()}
           disabled={loading}
-          className="w-full rounded-md border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-green-500 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-border bg-white px-4 text-sm font-semibold text-foreground shadow-sm transition-colors hover:border-forest-200 hover:bg-forest-50/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {loading ? "Connecting to Google..." : "Continue with Google"}
         </button>
 
-        <p className="mt-6 text-center text-sm text-gray-600">
+        <p className="mt-6 text-center text-sm text-muted-foreground">
           Don&apos;t have an account?{" "}
-          <a
+          <Link
             href="/sign-up"
-            className="font-medium text-green-600 hover:text-green-500"
+            className="font-semibold text-primary transition-colors hover:text-forest-900 hover:underline"
           >
             Sign up
-          </a>
-        </p>
-        <p className="mt-2 text-center text-sm text-gray-600">
-          Forgot your password?{" "}
-          <a
-            href="/forgot-password"
-            className="font-medium text-green-600 hover:text-green-500"
-          >
-            Reset it
-          </a>
+          </Link>
         </p>
       </div>
     </main>

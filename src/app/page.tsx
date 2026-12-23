@@ -9,27 +9,29 @@ import { Footer } from "@/components/ui/footer";
 
 export default function HomePage() {
   return (
-    <main className="flex flex-col min-h-screen">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       {/* Navbar */}
       <Navbar />
 
-      {/* Hero Slider */}
-      <HeroSlider />
+      <main className="flex-1">
+        {/* Hero Slider */}
+        <HeroSlider />
 
-      {/* Featured Products */}
-      <FeaturedProducts />
+        {/* Featured Products */}
+        <FeaturedProducts />
 
-      {/* Special Offers */}
-      <SpecialOffers />
+        {/* Special Offers */}
+        <SpecialOffers />
 
-      {/* Why Choose Us */}
-      <WhyChooseUs />
+        {/* Why Choose Us */}
+        <WhyChooseUs />
 
-      {/* Categories */}
-      <CategoriesSection />
+        {/* Categories */}
+        <CategoriesSection />
+      </main>
 
       {/* Footer */}
       <Footer />
-    </main>
+    </div>
   );
 }
