@@ -27,9 +27,8 @@ interface Product {
   isFeatured: boolean
   unit: string
   description?: string
-  category?: {
-    name: string
-  }
+  storeId: string
+  categoryId?: string
 }
 
 export default function ProductDetailPage() {
@@ -38,12 +37,21 @@ export default function ProductDetailPage() {
   const [product, setProduct] = useState<Product | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
+  const [storeName, setStoreName] = useState<string | null>(null)
+  const [categoryName, setCategoryName] = useState<string | null>(null)
   const [quantity, setQuantity] = useState("1")
   const [cartAction, setCartAction] = useState<"add" | "buy" | null>(null)
   const { isAuthenticated, loading: authLoading } = useAuth()
 
   useEffect(() => {
     if (!id) return
+    if (authLoading) return
+    if (!isAuthenticated) {
+      router.replace(
+        `/sign-in?callbackUrl=${encodeURIComponent(`/product/${id}`)}`,
+      )
+      return
+    }
 
     async function fetchProduct() {
       setIsLoading(true)
@@ -75,6 +83,28 @@ export default function ProductDetailPage() {
         }
 
         setProduct(data.data)
+        try {
+          const store = await api.get<{ name: string }>(
+            `/api/stores/${encodeURIComponent(data.data.storeId)}`,
+            { cache: "no-store" },
+          )
+          setStoreName(store.name)
+        } catch (storeError) {
+          console.error("Failed to fetch product store:", storeError)
+          setStoreName(null)
+        }
+        if (typeof data.data.categoryId === "string") {
+          try {
+            const category = await api.get<{ name: string }>(
+              `/api/categories/${encodeURIComponent(data.data.categoryId)}`,
+              { cache: "no-store" },
+            )
+            setCategoryName(category.name)
+          } catch (categoryError) {
+            console.error("Failed to fetch product category:", categoryError)
+            setCategoryName(null)
+          }
+        }
         setIsLoading(false)
       } catch (err) {
         console.error("Failed to fetch product detail:", err)
@@ -91,7 +121,17 @@ export default function ProductDetailPage() {
     }
 
     fetchProduct()
-  }, [id])
+  }, [authLoading, id, isAuthenticated, router])
+
+  if (authLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+        <p role="status">
+          {authLoading ? "Checking your session..." : "Redirecting to sign in..."}
+        </p>
+      </div>
+    )
+  }
 
   if (!id || error) {
     const errorMessage = error ?? "Product ID is required"
@@ -287,13 +327,18 @@ export default function ProductDetailPage() {
             )}
 
             {/* Category */}
-            {product.category && (
+            {product.categoryId && (
               <div className="mt-4 p-3 rounded bg-gray-100">
                 <p className="text-sm text-gray-500">
-                  Category: {product.category.name}
+                  Category: {categoryName ?? "Category information unavailable"}
                 </p>
               </div>
             )}
+            <div className="mt-4 rounded bg-gray-100 p-3">
+              <p className="text-sm text-gray-500">
+                Store: {storeName ?? "Store information unavailable"}
+              </p>
+            </div>
 
             {/* Cart actions */}
             <div className="mt-8">

@@ -73,7 +73,7 @@ export default function CustomerProfilePage() {
     setIsLoading(true);
     setError(null);
     try {
-      const data = await api.get<CustomerProfile>("/api/customer/profile", {
+      const data = await api.get<CustomerProfile>("/api/profile", {
         cache: "no-store",
       });
       setProfile(data);
@@ -90,7 +90,7 @@ export default function CustomerProfilePage() {
     if (authLoading || !isAuthenticated) return;
     let cancelled = false;
     api
-      .get<CustomerProfile>("/api/customer/profile", { cache: "no-store" })
+      .get<CustomerProfile>("/api/profile", { cache: "no-store" })
       .then((data) => {
         if (cancelled) return;
         setProfile(data);
@@ -162,7 +162,7 @@ export default function CustomerProfilePage() {
       const updated = await api.put<
         CustomerProfile,
         CustomerProfileUpdatePayload
-      >("/api/customer/profile", parsedPayload.data);
+      >("/api/profile", parsedPayload.data);
       setProfile(updated);
       setForm(toFormValues(updated));
       setFeedback({
@@ -255,7 +255,7 @@ export default function CustomerProfilePage() {
             </CardHeader>
             <CardContent>
               <p className="text-sm text-gray-600">
-                Your profile details are tied to your customer account.
+                Your profile details are tied to your GreenBasket account.
               </p>
             </CardContent>
             <CardFooter className="justify-center gap-3">
@@ -292,7 +292,7 @@ export default function CustomerProfilePage() {
                   {previewAvatarUrl && (
                     <AvatarImage
                       src={previewAvatarUrl}
-                      alt={profile.name || "Customer avatar"}
+                      alt={profile.name || "Profile avatar"}
                     />
                   )}
                   <AvatarFallback className="bg-green-100 text-green-800 text-lg font-semibold">

@@ -21,6 +21,16 @@ async function getHttpError(response: Response): Promise<Error> {
   return new Error(fallback);
 }
 
+function notifyCartMutation(path: string, method: string): void {
+  if (
+    typeof window !== "undefined" &&
+    method !== "GET" &&
+    /^\/api\/carts(?:\/|$)/.test(path)
+  ) {
+    window.dispatchEvent(new Event("greenbasket:cart-updated"));
+  }
+}
+
 /**
  * Typed API fetch wrapper for GreenBasket frontend.
  *
@@ -106,6 +116,7 @@ export const api = {
         `API error [${response.status}]: ${json.error || "Unknown error"}`,
       )
     }
+    notifyCartMutation(path, "POST")
     return json.data as T
   },
 
@@ -133,6 +144,7 @@ export const api = {
         `API error [${response.status}]: ${json.error || "Unknown error"}`,
       )
     }
+    notifyCartMutation(path, "PUT")
     return json.data as T
   },
 
@@ -160,6 +172,7 @@ export const api = {
         `API error [${response.status}]: ${json.error || "Unknown error"}`,
       )
     }
+    notifyCartMutation(path, "PATCH")
     return json.data as T
   },
 
@@ -182,6 +195,7 @@ export const api = {
         `API error [${response.status}]: ${json.error || "Unknown error"}`,
       )
     }
+    notifyCartMutation(path, "DELETE")
     return json.data as T
   },
 

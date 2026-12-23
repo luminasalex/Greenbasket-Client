@@ -203,9 +203,11 @@ function OrderSuccessContent() {
             </h1>
             <p className="text-sm text-green-800 mt-1">
               Thank you for shopping with GreenBasket.{" "}
-              {orders.length > 1
-                ? `Your cart was split into ${orders.length} store orders.`
-                : "Your order has been confirmed by the server with authoritative totals below."}
+              {orders.every((order) => order.paymentProvider === "cod")
+                ? "Pay the delivery person when your order arrives. You can track its status below."
+                : orders.length > 1
+                  ? `Your cart was split into ${orders.length} store orders.`
+                  : "Your order has been confirmed by the server with authoritative totals below."}
             </p>
           </div>
         </CardContent>

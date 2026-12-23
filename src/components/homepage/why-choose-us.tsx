@@ -6,10 +6,10 @@ import { motion, useReducedMotion } from "framer-motion";
  * Why Choose Us section — highlights the value proposition and trust factors.
  *
  * Features:
- * - Three reasons with icons and descriptions
+ * - Four reasons with icons and descriptions
  * - Framer Motion section entrance animation
  * - Subtle hover scaling on reason cards
- * - Responsive grid (1 column mobile, 3 columns desktop)
+ * - Responsive grid (1 column mobile, 4 columns desktop)
  * - Accessible with proper heading structure
  * - Prefers-reduced-motion support
  */
@@ -20,24 +20,27 @@ export function WhyChooseUs() {
   const reasons = [
     {
       id: 1,
-      title: "Freshness Guaranteed",
-      description:
-        "Every product is hand-selected and delivered within 24 hours of harvest.",
+      title: "Fresh and Quality Products",
+      description: "Browse grocery products selected for everyday shopping.",
       icon: "🛒",
     },
     {
       id: 2,
-      title: "Wide Selection",
-      description:
-        "Over 5,000 products across fresh, packaged, and household categories.",
-      icon: "📦",
+      title: "Affordable Prices",
+      description: "Compare prices and find offers across available products.",
+      icon: "৳",
     },
     {
       id: 3,
-      title: "Trusted Partners",
-      description:
-        "We work only with certified farmers and verified suppliers.",
-      icon: "✅",
+      title: "Fast Home Delivery",
+      description: "Choose a delivery address when placing your grocery order.",
+      icon: "🚚",
+    },
+    {
+      id: 4,
+      title: "Secure Payment System",
+      description: "Choose online payment or cash on delivery at checkout.",
+      icon: "🔒",
     },
   ];
 
@@ -63,7 +66,7 @@ export function WhyChooseUs() {
         </div>
 
         <motion.div
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"
           initial={reducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}

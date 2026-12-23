@@ -218,17 +218,17 @@ test("builds order filters and exposes only valid next and cancellation actions"
     }),
     `/api/manager/orders?page=3&limit=10&orderId=${"c".repeat(24)}&status=confirmed&paymentStatus=pending&paymentProvider=cod`,
   );
-  assert.equal(
-    availableManagerOrderActions(orderRecord).length,
-    0,
-  );
+  assert.deepEqual(availableManagerOrderActions(orderRecord), [
+    "processing",
+    "cancelled",
+  ]);
   assert.deepEqual(
     availableManagerOrderActions({
       status: "pending",
       paymentStatus: "pending",
       paymentProvider: "cod",
     }),
-    [],
+    ["confirmed", "cancelled"],
   );
   assert.deepEqual(
     availableManagerOrderActions({
@@ -252,7 +252,7 @@ test("builds order filters and exposes only valid next and cancellation actions"
       paymentStatus: "pending",
       paymentProvider: "cod",
     }),
-    [],
+    ["delivered"],
   );
   assert.deepEqual(
     availableManagerOrderActions({
@@ -268,7 +268,7 @@ test("builds order filters and exposes only valid next and cancellation actions"
       paymentStatus: "pending",
       paymentProvider: "sslcommerz",
     }),
-    [],
+    ["cancelled"],
   );
   assert.equal(
     managerOrderActionUnavailableMessage({
@@ -276,7 +276,7 @@ test("builds order filters and exposes only valid next and cancellation actions"
       paymentStatus: "pending",
       paymentProvider: "sslcommerz",
     }),
-    "Complete payment before manager actions are available. Unpaid orders are automatically cancelled after one hour.",
+    "Complete online payment before advancing the order. Unpaid online orders are automatically cancelled after one hour.",
   );
   assert.deepEqual(
     availableManagerOrderActions({

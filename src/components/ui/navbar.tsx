@@ -1,7 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { Menu, ShoppingCart, Sparkles } from "lucide-react";
+import Link from "next/link";
+import { ChevronDown, Menu, ShoppingCart, Sparkles } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -10,12 +11,108 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { useAuth } from "@/hooks/useAuth";
 import { authClient } from "@/lib/auth";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { api } from "@/lib/api";
+import type { Cart } from "@/lib/cart-checkout";
+import {
+  classifyDashboardProfile,
+  getDashboardRedirect,
+} from "@/lib/dashboard-routing";
 
 export function Navbar() {
   const { user, isAuthenticated, loading } = useAuth();
+  const [dashboardHref, setDashboardHref] = React.useState("/dashboard");
+  const [cartCount, setCartCount] = React.useState(0);
+  const [signOutError, setSignOutError] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    if (!isAuthenticated) {
+      setCartCount(0);
+      setDashboardHref("/dashboard");
+      return;
+    }
+
+    let cancelled = false;
+    const loadCartCount = () => {
+      api
+        .get<Cart | null>("/api/carts", { cache: "no-store" })
+        .then((cart) => {
+          if (!cancelled) {
+            setCartCount(
+              cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0,
+            );
+          }
+        })
+        .catch((error: unknown) => {
+          if (cancelled) return;
+          console.error("Could not load cart count:", error);
+          setCartCount(0);
+        });
+    };
+
+    api
+      .get<unknown>("/api/dashboard/me", { cache: "no-store" })
+      .then((profile) => {
+        if (cancelled) return;
+        const access = classifyDashboardProfile(profile);
+        setDashboardHref(getDashboardRedirect("/dashboard", access) ?? "/dashboard");
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) console.error("Could not load dashboard role:", error);
+      });
+
+    loadCartCount();
+    window.addEventListener("greenbasket:cart-updated", loadCartCount);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("greenbasket:cart-updated", loadCartCount);
+    };
+  }, [isAuthenticated]);
+
+  const signOut = async () => {
+    setSignOutError(null);
+    try {
+      const result = await authClient.signOut();
+      if (result.error) {
+        setSignOutError(result.error.message || "Unable to sign out.");
+        return;
+      }
+      window.location.href = "/sign-in";
+    } catch (error) {
+      setSignOutError(
+        error instanceof Error ? error.message : "Unable to sign out.",
+      );
+    }
+  };
+
+  const CartLink = ({ mobile = false }: { mobile?: boolean }) => (
+    <Link
+      href="/cart"
+      className={`relative inline-flex items-center gap-1.5 ${
+        mobile ? "py-2 px-4 text-gray-700 hover:bg-gray-100 rounded" : "text-gray-600 hover:text-green-600"
+      } transition-colors`}
+      aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
+    >
+      <ShoppingCart className="h-4 w-4" />
+      Cart
+      <span
+        aria-live="polite"
+        className="inline-flex min-w-5 items-center justify-center rounded-full bg-green-100 px-1.5 text-xs font-semibold text-green-800"
+      >
+        {cartCount}
+      </span>
+    </Link>
+  );
 
   if (loading) {
     return (
@@ -33,74 +130,80 @@ export function Navbar() {
       </div>
 
       <div className="hidden sm:flex items-center gap-6">
-        <a
+        <Link
           href="/"
           className="text-gray-600 hover:text-green-600 transition-colors"
         >
           Home
-        </a>
-        <a
+        </Link>
+        <Link
           href="/shop"
           className="text-gray-600 hover:text-green-600 transition-colors"
         >
           Shop
-        </a>
-        <a
+        </Link>
+        <Link
           href="/ai-assistant"
           className="inline-flex items-center gap-1.5 text-gray-600 hover:text-green-600 transition-colors"
         >
           <Sparkles className="h-4 w-4" />
           AI Assistant
-        </a>
-        <a
-          href="/cart"
-          className="inline-flex items-center gap-1.5 text-gray-600 hover:text-green-600 transition-colors"
-        >
-          <ShoppingCart className="h-4 w-4" />
-          Cart
-        </a>
+        </Link>
+        <CartLink />
 
         {isAuthenticated ? (
           <>
-            <a
-              href="/account/orders"
-              className="text-gray-600 hover:text-green-600 transition-colors"
-            >
+            <Link href={dashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
+              Dashboard
+            </Link>
+            <Link href="/account/orders" className="text-gray-600 hover:text-green-600 transition-colors">
               My orders
-            </a>
-            <a
-              href="/account/addresses"
-              className="text-gray-600 hover:text-green-600 transition-colors"
-            >
-              Addresses
-            </a>
-            <button
-              onClick={async () => {
-                await authClient.signOut();
-                window.location.href = "/sign-in";
-              }}
-              className="text-gray-600 hover:text-red-500 transition-colors"
-            >
-              Sign out
-            </button>
+            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="inline-flex items-center gap-1 text-gray-600 hover:text-green-600">
+                  {user?.name || "Profile"}
+                  <ChevronDown className="h-4 w-4" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end">
+                <DropdownMenuLabel>{user?.email || "My account"}</DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link href="/account/profile">Profile settings</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem asChild>
+                  <Link href="/account/addresses">Delivery addresses</Link>
+                </DropdownMenuItem>
+                <DropdownMenuItem onSelect={() => void signOut()}>
+                  Sign out
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </>
         ) : (
           <>
-            <a
+            <Link
               href="/sign-in"
               className="text-gray-600 hover:text-green-600 transition-colors"
             >
               Sign in
-            </a>
-            <a
+            </Link>
+            <Link
               href="/sign-up"
               className="text-gray-600 hover:text-green-600 transition-colors"
             >
               Sign up
-            </a>
+            </Link>
           </>
         )}
       </div>
+
+      {signOutError && (
+        <p role="alert" className="sr-only">
+          {signOutError}
+        </p>
+      )}
 
       {/* Mobile menu button */}
       <Sheet>
@@ -115,47 +218,50 @@ export function Navbar() {
             <BrandLogo imageClassName="h-14 w-auto object-contain" />
           </SheetHeader>
 
-          <SheetFooter className="pt-4 justify-end space-x-2">
-            <a
+          <SheetFooter className="pt-4 flex-col items-stretch gap-2">
+            <Link href="/" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+              Home
+            </Link>
+            <Link href="/shop" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+              Shop
+            </Link>
+            <Link
               href="/ai-assistant"
               className="inline-flex items-center gap-1.5 py-2 px-4 text-gray-700 hover:bg-gray-100 rounded"
             >
               <Sparkles className="h-4 w-4" />
               AI Assistant
-            </a>
-            <a
-              href="/cart"
-              className="inline-flex items-center gap-1.5 py-2 px-4 text-gray-700 hover:bg-gray-100 rounded"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              Cart
-            </a>
+            </Link>
+            <CartLink mobile />
             {isAuthenticated ? (
               <>
-                <button
-                  onClick={async () => {
-                    await authClient.signOut();
-                    window.location.href = "/sign-in";
-                  }}
-                  className="text-red-600 hover:text-red-800"
-                >
+                <Link href={dashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                  Dashboard
+                </Link>
+                <Link href="/account/profile" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                  Profile
+                </Link>
+                <Link href="/account/orders" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                  My orders
+                </Link>
+                <button onClick={() => void signOut()} className="text-red-600 hover:text-red-800">
                   Sign out
                 </button>
               </>
             ) : (
               <>
-                <a
+                <Link
                   href="/sign-in"
                   className="block py-2 px-4 hover:bg-gray-100"
                 >
                   Sign in
-                </a>
-                <a
+                </Link>
+                <Link
                   href="/sign-up"
                   className="block py-2 px-4 hover:bg-gray-100"
                 >
                   Sign up
-                </a>
+                </Link>
               </>
             )}
 

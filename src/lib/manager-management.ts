@@ -372,16 +372,20 @@ export function availableManagerOrderActions(order: {
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   paymentProvider: "sslcommerz" | "cod";
 }): ManagerOrderStatus[] {
-  if (order.paymentStatus !== "paid") return [];
+  const canAdvance =
+    order.paymentStatus === "paid" ||
+    (order.paymentProvider === "cod" && order.paymentStatus === "pending");
 
   const actions: ManagerOrderStatus[] = [];
   const nextStatus = NEXT_ORDER_STATUS[order.status];
 
-  if (nextStatus) {
+  if (nextStatus && canAdvance) {
     actions.push(nextStatus);
   }
   if (
-    CANCELLABLE_ORDER_STATUSES.includes(order.status) &&
+    (CANCELLABLE_ORDER_STATUSES.includes(order.status) ||
+      (order.status === "out_for_delivery" &&
+        order.paymentProvider === "sslcommerz")) &&
     order.paymentStatus !== "paid"
   ) {
     actions.push("cancelled");
@@ -394,8 +398,11 @@ export function managerOrderActionUnavailableMessage(order: {
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   paymentProvider: "sslcommerz" | "cod";
 }): string | undefined {
+  if (order.paymentProvider === "cod" && order.paymentStatus === "pending") {
+    return "Cash on delivery is collected when the order is delivered.";
+  }
   if (order.paymentStatus !== "paid") {
-    return "Complete payment before manager actions are available. Unpaid orders are automatically cancelled after one hour.";
+    return "Complete online payment before advancing the order. Unpaid online orders are automatically cancelled after one hour.";
   }
   if (order.status !== "out_for_delivery") return undefined;
   return undefined;

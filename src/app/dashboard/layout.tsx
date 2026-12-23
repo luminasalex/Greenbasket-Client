@@ -70,12 +70,14 @@ function linksForAccess(access: DashboardAccess): DashboardLink[] {
     return [
       { label: "Overview", href: "/dashboard/store", icon: LayoutDashboard },
       { label: "Products", href: "/dashboard/products", icon: Package },
+      { label: "My profile", href: "/account/profile", icon: UserRound },
     ];
   }
 
   if (access === "admin") {
     return [
       { label: "Overview", href: "/dashboard/admin", icon: LayoutDashboard },
+      { label: "My profile", href: "/account/profile", icon: UserRound },
     ];
   }
 

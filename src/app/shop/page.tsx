@@ -30,25 +30,32 @@ interface Product {
   images: ImageUrl[];
   isFeatured: boolean;
   unit: string;
-  category?: {
-    name: string;
-  };
+  categoryId?: string;
+}
+
+interface Category {
+  _id: string;
+  name: string;
 }
 
 export default function ShopPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const [searchInput, setSearchInput] = useState("");
   const [cartAction, setCartAction] = useState<{
     productId: string;
     type: "add" | "buy";
   } | null>(null);
   const [state, setState] = useState({
     products: [] as Product[],
-    categories: [] as string[],
+    categories: [] as Category[],
     selectedCategory: "",
     sortBy: "price-low",
+    searchQuery: "",
+    availability: "all" as "all" | "in-stock" | "out-of-stock",
     page: 1,
     total: 0,
+    totalPages: 0,
     isLoading: true,
     error: null as Error | null,
   });
@@ -59,24 +66,34 @@ export default function ShopPage() {
       try {
         const params = new URLSearchParams();
         if (state.selectedCategory)
-          params.append("category", state.selectedCategory);
+          params.append("categoryId", state.selectedCategory);
         if (state.sortBy) params.append("sortBy", state.sortBy);
+        if (state.searchQuery) params.append("search", state.searchQuery);
+        if (state.availability === "in-stock") params.append("minStock", "1");
+        if (state.availability === "out-of-stock") params.append("maxStock", "0");
         params.append("page", String(state.page));
+        params.append("limit", "12");
 
-        const data = await api.get<{
-          products: Product[]
-          categories: string[]
-          total: number
-        }>(`/api/products${params.toString() ? `?${params.toString()}` : ""}`)
+        const [data, categories] = await Promise.all([
+          api.get<{
+            products: Product[];
+            total: number;
+            totalPages: number;
+          }>(`/api/products?${params.toString()}`),
+          api.get<Category[]>("/api/categories", { cache: "no-store" }),
+        ]);
 
         setState((prev) => ({
           ...prev,
           products: data.products ?? [],
-          categories: data.categories ?? [],
+          categories: categories ?? [],
           selectedCategory: state.selectedCategory,
           sortBy: state.sortBy,
+          searchQuery: state.searchQuery,
+          availability: state.availability,
           page: state.page,
           total: data.total ?? 0,
+          totalPages: data.totalPages ?? 0,
           isLoading: false,
           error: null,
         }));
@@ -91,7 +108,13 @@ export default function ShopPage() {
     }
 
     loadProducts();
-  }, [state.selectedCategory, state.sortBy, state.page]);
+  }, [
+    state.selectedCategory,
+    state.sortBy,
+    state.searchQuery,
+    state.availability,
+    state.page,
+  ]);
 
   // Category filter change
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -107,6 +130,15 @@ export default function ShopPage() {
     setState((prev) => ({
       ...prev,
       sortBy: e.target.value as "price-low" | "price-high" | "name" | "newest",
+      page: 1,
+    }));
+  };
+
+  const handleSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setState((prev) => ({
+      ...prev,
+      searchQuery: searchInput.trim(),
       page: 1,
     }));
   };
@@ -210,7 +242,23 @@ export default function ShopPage() {
 
         {/* Filters Section */}
         <div className="mb-8 rounded-2xl border border-gray-100 p-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <form onSubmit={handleSearch} className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Search products
+              </label>
+              <div className="flex gap-2">
+                <input
+                  type="search"
+                  value={searchInput}
+                  onChange={(event) => setSearchInput(event.target.value)}
+                  maxLength={200}
+                  placeholder="Search groceries..."
+                  className="min-w-0 flex-1 rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400"
+                />
+                <Button type="submit">Search</Button>
+              </div>
+            </div>
             {/* Category Filter */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -224,13 +272,36 @@ export default function ShopPage() {
                 <option value="">All Categories</option>
                 {state.categories.map((cat) => (
                   <option
-                    key={cat}
-                    value={cat}
-                    selected={state.selectedCategory === cat}
+                    key={cat._id}
+                    value={cat._id}
                   >
-                    {cat}
+                    {cat.name}
                   </option>
                 ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Availability
+              </label>
+              <select
+                onChange={(e) =>
+                  setState((prev) => ({
+                    ...prev,
+                    availability: e.target.value as
+                      | "all"
+                      | "in-stock"
+                      | "out-of-stock",
+                    page: 1,
+                  }))
+                }
+                value={state.availability}
+                className="w-full rounded-md border border-gray-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-green-400"
+              >
+                <option value="all">All products</option>
+                <option value="in-stock">In stock</option>
+                <option value="out-of-stock">Out of stock</option>
               </select>
             </div>
 
@@ -250,7 +321,7 @@ export default function ShopPage() {
                 <option value="newest">Newest</option>
               </select>
             </div>
-          </div>
+          </form>
         </div>
 
         {/* Product Grid */}
@@ -289,9 +360,26 @@ export default function ShopPage() {
                     <h3 className="line-clamp-2 text-sm font-medium text-gray-900 mb-2">
                       {product.name}
                     </h3>
+                    {product.categoryId && (
+                      <p className="text-xs text-gray-500">
+                        Category:{" "}
+                        {state.categories.find(
+                          (category) => category._id === product.categoryId,
+                        )?.name ?? "Uncategorized"}
+                      </p>
+                    )}
 
                     <p className="text-sm text-gray-500 line-clamp-1">
                       {product.unit}
+                    </p>
+                    <p
+                      className={`mt-2 text-xs font-medium ${
+                        product.stock > 0 ? "text-green-700" : "text-red-600"
+                      }`}
+                    >
+                      {product.stock > 0
+                        ? `${product.stock} in stock`
+                        : "Out of stock"}
                     </p>
 
                     <div className="mt-3 flex items-baseline gap-1">
@@ -336,6 +424,14 @@ export default function ShopPage() {
                       : "Buy Now"}
                   </Button>
                 </div>
+                <div className="px-4 pb-4">
+                  <Link
+                    href={`/product/${encodeURIComponent(product.slug)}`}
+                    className="inline-flex min-h-10 w-full items-center justify-center rounded-md border border-green-600 px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50"
+                  >
+                    View Details
+                  </Link>
+                </div>
               </Card>
             );
           })}
@@ -358,7 +454,7 @@ export default function ShopPage() {
               Prev
             </Button>
             <span className="text-gray-600">
-              Page {state.page} of {Math.ceil(state.total / 12)}
+              Page {state.page} of {state.totalPages}
             </span>
             <Button
               variant="outline"
@@ -366,6 +462,7 @@ export default function ShopPage() {
               onClick={() =>
                 setState((prev) => ({ ...prev, page: prev.page + 1 }))
               }
+              disabled={state.page >= state.totalPages}
             >
               Next
             </Button>

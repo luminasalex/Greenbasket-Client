@@ -38,6 +38,7 @@ import {
   type Address,
   type Cart,
   type CheckoutResponse,
+  type PaymentProvider,
   type ProductSummary,
 } from "@/lib/cart-checkout";
 import {
@@ -56,7 +57,8 @@ export default function CheckoutPage() {
   );
   const [addresses, setAddresses] = useState<Address[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<string>("");
-  const paymentProvider = "sslcommerz";
+  const [paymentProvider, setPaymentProvider] =
+    useState<PaymentProvider>("sslcommerz");
 
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -162,7 +164,7 @@ export default function CheckoutPage() {
       // Never send prices, discounts, tax, or totals — backend is authoritative.
       const result = await api.post<
         CheckoutResponse,
-        { paymentProvider: "sslcommerz"; addressId: string }
+        { paymentProvider: PaymentProvider; addressId: string }
       >("/api/checkout", {
         paymentProvider,
         addressId: selectedAddressId,
@@ -176,6 +178,13 @@ export default function CheckoutPage() {
         throw new Error(
           "The checkout response did not contain an order ID. Contact support before retrying.",
         );
+      }
+
+      if (paymentProvider === "cod") {
+        router.push(
+          `/checkout/success?orderIds=${encodeURIComponent(orderIds.join(","))}`,
+        );
+        return;
       }
 
       const flow = createSandboxPaymentFlow(orderIds);
@@ -381,26 +390,59 @@ export default function CheckoutPage() {
                 <CardHeader>
                   <CardTitle className="text-xl">Payment Method</CardTitle>
                   <p className="text-xs text-gray-500">
-                    Online payment is required to confirm your order. Orders
+                    Choose cash on delivery or pay online. Only online orders
                     that remain unpaid for one hour are automatically cancelled.
                   </p>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="w-full rounded-lg border border-green-600 bg-green-50 p-4 flex items-start gap-3 ring-1 ring-green-600">
-                    <CreditCard className="h-5 w-5 text-green-700 mt-0.5 shrink-0" />
-                    <div className="flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-sm font-semibold text-gray-900">
-                          SSLCommerz
+                  <button
+                    type="button"
+                    aria-pressed={paymentProvider === "sslcommerz"}
+                    onClick={() => setPaymentProvider("sslcommerz")}
+                    className={`w-full rounded-lg border p-4 text-left ${
+                      paymentProvider === "sslcommerz"
+                        ? "border-green-600 bg-green-50 ring-1 ring-green-600"
+                        : "border-gray-200 bg-white hover:border-green-300"
+                    }`}
+                  >
+                    <span className="flex items-start gap-3">
+                      <CreditCard className="mt-0.5 h-5 w-5 shrink-0 text-green-700" />
+                      <span className="flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-semibold text-gray-900">
+                            Online payment (SSLCommerz)
+                          </span>
+                          <Badge variant="secondary">Sandbox / Test Mode</Badge>
                         </span>
-                        <Badge variant="secondary">Sandbox / Test Mode</Badge>
-                      </div>
-                      <p className="text-xs text-gray-600 mt-1">
-                        Online payment option in Sandbox/Test Mode only. Live
-                        payments are not supported.
-                      </p>
-                    </div>
-                  </div>
+                        <span className="mt-1 block text-xs text-gray-600">
+                          Complete payment within one hour to keep the order.
+                        </span>
+                      </span>
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={paymentProvider === "cod"}
+                    onClick={() => setPaymentProvider("cod")}
+                    className={`w-full rounded-lg border p-4 text-left ${
+                      paymentProvider === "cod"
+                        ? "border-green-600 bg-green-50 ring-1 ring-green-600"
+                        : "border-gray-200 bg-white hover:border-green-300"
+                    }`}
+                  >
+                    <span className="flex items-start gap-3">
+                      <ShoppingCart className="mt-0.5 h-5 w-5 shrink-0 text-green-700" />
+                      <span className="flex-1">
+                        <span className="text-sm font-semibold text-gray-900">
+                          Cash on Delivery (COD)
+                        </span>
+                        <span className="mt-1 block text-xs text-gray-600">
+                          Pay the delivery person when your order arrives. COD
+                          orders are not cancelled by the online-payment timer.
+                        </span>
+                      </span>
+                    </span>
+                  </button>
                 </CardContent>
               </Card>
 
@@ -530,10 +572,14 @@ export default function CheckoutPage() {
                   {isSubmitting ? (
                     <>
                       <Loader2 className="animate-spin" />
-                      Starting Sandbox Payment...
+                      {paymentProvider === "cod"
+                        ? "Placing COD Order..."
+                        : "Starting Sandbox Payment..."}
                     </>
                   ) : (
-                    "Place Order (Sandbox / Test Mode)"
+                    paymentProvider === "cod"
+                      ? "Place COD Order"
+                      : "Place Order (Sandbox / Test Mode)"
                   )}
                 </Button>
               </CardFooter>

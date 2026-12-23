@@ -18,6 +18,8 @@ interface Offer {
   title: string
   description: string
   discount: number
+  originalPrice: number
+  discountedPrice: number
   href: string
   image?: ImageUrl
 }
@@ -71,7 +73,9 @@ export function SpecialOffers() {
               title: p.name,
               description: `Save ${formatCurrency(savings)}`,
               discount: Math.max(1, Math.round((savings / p.comparePrice) * 100)),
-              href: `/products/${p.slug}`,
+              originalPrice: p.comparePrice,
+              discountedPrice: p.discountPrice,
+              href: `/product/${encodeURIComponent(p.slug)}`,
               image: p.images?.find(isHttpImageUrl),
             }
           })
@@ -127,10 +131,11 @@ export function SpecialOffers() {
               whileHover={reducedMotion ? undefined : { y: -4 }}
               className="bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-shadow"
             >
-              <Link
-                href={offer.href}
-                className="flex h-full flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
-              >
+              <div className="flex h-full flex-col">
+                <Link
+                  href={offer.href}
+                  className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600"
+                >
                 {offer.image ? (
                   <Image
                     src={offer.image}
@@ -157,9 +162,29 @@ export function SpecialOffers() {
                     <span className="text-lg font-bold text-green-600">
                       -{offer.discount}% Off
                     </span>
+                    <span className="text-xs text-gray-500">
+                      {offer.description}
+                    </span>
+                  </div>
+                  <div className="mt-2 flex items-baseline gap-2">
+                    <span className="font-semibold text-gray-900">
+                      {formatCurrency(offer.discountedPrice)}
+                    </span>
+                    <span className="text-sm text-gray-400 line-through">
+                      {formatCurrency(offer.originalPrice)}
+                    </span>
                   </div>
                 </div>
-              </Link>
+                </Link>
+                <div className="px-4 pb-4">
+                  <Link
+                    href={offer.href}
+                    className="inline-flex min-h-10 items-center justify-center rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-600 focus-visible:ring-offset-2"
+                  >
+                    Shop Now
+                  </Link>
+                </div>
+              </div>
             </motion.div>
           ))}
         </div>
