@@ -23,6 +23,7 @@ import {
 import { useAuth } from "@/hooks/useAuth";
 import { authClient } from "@/lib/auth";
 import { BrandLogo } from "@/components/ui/brand-logo";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { api } from "@/lib/api";
 import type { Cart } from "@/lib/cart-checkout";
 import {
@@ -82,6 +83,17 @@ export function Navbar() {
   const visibleCartCount = isAuthenticated ? cartCount : 0;
   const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
   const showCustomerLinks = !isAuthenticated || dashboardAccess === "customer";
+  const profileName = user?.name?.trim() || "Profile";
+  const profileInitials = profileName
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((part) => part[0]?.toUpperCase())
+    .join("") || "P";
+  const profileImage =
+    typeof user?.image === "string" && /^https?:\/\//i.test(user.image)
+      ? user.image
+      : undefined;
 
   React.useEffect(() => {
     if (!isAuthenticated) return;
@@ -142,6 +154,7 @@ export function Navbar() {
         setSignOutError(result.error.message || "Unable to sign out.");
         return;
       }
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.href = "/sign-in";
     } catch (error) {
       setSignOutError(
@@ -159,7 +172,7 @@ export function Navbar() {
 
   React.useEffect(() => {
     const query = navbarSearch.trim();
-    if (query.length < 2) {
+    if (query.length < 1) {
       queueMicrotask(() => {
         setSearchSuggestions([]);
         setShowSuggestions(false);
@@ -285,9 +298,17 @@ export function Navbar() {
                 <DropdownMenuTrigger asChild>
                   <button
                     type="button"
-                    className="inline-flex h-9 max-w-[10rem] items-center gap-1.5 rounded-lg border border-border bg-forest-50/70 px-3 text-sm font-medium text-foreground transition-colors hover:border-forest-300 hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="inline-flex h-10 max-w-[12rem] items-center gap-2 rounded-lg border border-border bg-forest-50/70 px-2.5 text-sm font-medium text-foreground transition-colors hover:border-forest-300 hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
-                    <span className="truncate">{user?.name || "Profile"}</span>
+                    <Avatar className="h-7 w-7">
+                      {profileImage && (
+                        <AvatarImage src={profileImage} alt="" />
+                      )}
+                      <AvatarFallback className="bg-primary text-[10px] font-bold text-primary-foreground">
+                        {profileInitials}
+                      </AvatarFallback>
+                    </Avatar>
+                    <span className="truncate">{profileName}</span>
                     <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
                   </button>
                 </DropdownMenuTrigger>

@@ -52,12 +52,14 @@ function ShopPageContent() {
     productId: string;
     type: "add" | "buy";
   } | null>(null);
+  const requestInFlight = useRef(false);
+  const loadMoreTriggered = useRef(false);
   const [state, setState] = useState({
     products: [] as Product[],
     categories: [] as Category[],
     selectedCategory: "",
     sortBy: "price-low",
-    searchQuery: "",
+    searchQuery: urlSearch,
     availability: "all" as "all" | "in-stock" | "out-of-stock",
     page: 1,
     total: 0,
@@ -69,14 +71,20 @@ function ShopPageContent() {
 
   useEffect(() => {
     setSearchInput(urlSearch);
+    loadMoreTriggered.current = false;
     setState((prev) => ({
       ...prev,
       searchQuery: urlSearch,
       page: 1,
+      products: [],
     }));
   }, [urlSearch]);
 
   useEffect(() => {
+    if (requestInFlight.current) return;
+    const controller = new AbortController();
+    requestInFlight.current = true;
+
     async function loadProducts() {
       const currentPage = state.page;
       setState((prev) => ({
@@ -101,7 +109,9 @@ function ShopPageContent() {
             products: Product[];
             total: number;
             totalPages: number;
-          }>(`/api/products?${params.toString()}`),
+          }>(`/api/products?${params.toString()}`, {
+            signal: controller.signal,
+          }),
           api.get<Category[]>("/api/categories", { cache: "no-store" }),
         ]);
 
@@ -131,7 +141,9 @@ function ShopPageContent() {
             error: null,
           };
         });
+        loadMoreTriggered.current = false;
       } catch (err) {
+        if (controller.signal.aborted) return;
         console.error("Failed to fetch shop products:", err);
         setState((prev) => ({
           ...prev,
@@ -139,10 +151,14 @@ function ShopPageContent() {
           isLoadingMore: false,
           error: err instanceof Error ? err : new Error("Unknown error"),
         }));
+        loadMoreTriggered.current = false;
+      } finally {
+        requestInFlight.current = false;
       }
     }
 
-    loadProducts();
+    void loadProducts();
+    return () => controller.abort();
   }, [
     state.selectedCategory,
     state.sortBy,
@@ -158,7 +174,12 @@ function ShopPageContent() {
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0]?.isIntersecting) {
+        if (
+          entries[0]?.isIntersecting &&
+          !requestInFlight.current &&
+          !loadMoreTriggered.current
+        ) {
+          loadMoreTriggered.current = true;
           setState((prev) =>
             prev.page < prev.totalPages
               ? { ...prev, page: prev.page + 1 }
