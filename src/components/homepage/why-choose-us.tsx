@@ -61,7 +61,7 @@ export function WhyChooseUs() {
   };
 
   return (
-    <section className="border-y border-border/70 bg-white py-7 md:py-11">
+    <section id="why-choose-us" className="scroll-mt-28 border-y border-border/70 bg-white py-7 md:py-11">
       <div className="gb-container">
         <div className="mx-auto mb-5 max-w-2xl text-center md:mb-8">
           <h2 className="font-display text-lg font-semibold tracking-tight text-foreground md:text-2xl">

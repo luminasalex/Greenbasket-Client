@@ -6,7 +6,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
-import { Search, ShoppingBasket } from "lucide-react";
+import { Search, ShoppingBasket, ShoppingCart } from "lucide-react";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
@@ -299,13 +299,12 @@ function ShopPageContent() {
                 </p>
               </div>
               <Skeleton className="mb-4 h-24 w-full rounded-xl md:mb-6 md:h-24" />
-              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 <Skeleton className="h-56 rounded-xl sm:h-72" />
                 <Skeleton className="h-56 rounded-xl sm:h-72" />
                 <Skeleton className="h-56 rounded-xl sm:h-72" />
                 <Skeleton className="h-56 rounded-xl sm:h-72" />
                 <Skeleton className="hidden h-72 rounded-xl xl:block" />
-                <Skeleton className="hidden h-72 rounded-xl 2xl:block" />
               </div>
             </div>
           </section>
@@ -585,7 +584,7 @@ function ShopPageContent() {
               </form>
             </div>
 
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {state.products.map((product) => {
                 const imageUrl = Array.isArray(product.images)
                   ? product.images.find(isHttpImageUrl)
@@ -614,24 +613,26 @@ function ShopPageContent() {
                 return (
                   <Card
                     key={product._id}
-                    className="group flex flex-col overflow-hidden transition-all duration-200 hover:-translate-y-0.5 hover:border-forest-300/80 hover:shadow-card-hover"
+                    className="group flex flex-col overflow-hidden rounded-xl border-border/80 bg-white shadow-card transition-all duration-200 hover:-translate-y-0.5 hover:border-forest-300/80 hover:shadow-card-hover"
                   >
                     <Link
                       href={`/product/${encodeURIComponent(product.slug)}`}
                       className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     >
-                      <div className="relative aspect-square w-full overflow-hidden bg-forest-50/70 sm:aspect-[4/3]">
+                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-white p-2">
                         {imageUrl ? (
-                          <Image
-                            src={imageUrl}
-                            alt={product.name}
-                            fill
-                            unoptimized
-                            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 18vw"
-                            className="object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
+                          <div className="relative h-full w-full overflow-hidden rounded-lg bg-forest-50/40">
+                            <Image
+                              src={imageUrl}
+                              alt={product.name}
+                              fill
+                              unoptimized
+                              sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 20vw"
+                              className="object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                          </div>
                         ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-forest-700/60 sm:gap-1.5">
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-lg bg-forest-50/60 text-forest-700/60">
                             <ShoppingBasket
                               className="h-6 w-6 sm:h-8 sm:w-8"
                               aria-hidden="true"
@@ -640,30 +641,30 @@ function ShopPageContent() {
                           </div>
                         )}
                         {discountPercent !== undefined && (
-                          <span className="absolute left-2 top-2 rounded-md bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm md:px-2 md:text-[11px]">
+                          <span className="absolute left-3 top-3 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-bold text-white shadow-sm md:text-[11px]">
                             -{discountPercent}%
                           </span>
                         )}
                         {lowStock && (
-                          <span className="absolute right-2 top-2 hidden rounded-md bg-amber-500/95 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm md:inline-block">
+                          <span className="absolute right-3 top-3 hidden rounded-md bg-amber-500/95 px-1.5 py-0.5 text-[10px] font-semibold text-white shadow-sm md:inline-block">
                             Low stock
                           </span>
                         )}
                       </div>
 
-                      <div className="flex flex-1 flex-col p-2.5 md:p-3.5">
-                        <h2 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground md:min-h-[2.5rem] md:text-sm md:leading-snug">
+                      <div className="flex flex-1 flex-col px-2.5 pb-2 pt-1 md:px-3.5 md:pb-2.5">
+                        <h2 className="line-clamp-2 text-[13px] font-semibold leading-snug text-foreground md:min-h-[2.4rem] md:text-sm">
                           {product.name}
                         </h2>
 
-                        <p className="mt-1 line-clamp-1 text-[10px] text-muted-foreground md:mt-1 md:text-xs">
+                        <p className="mt-0.5 line-clamp-1 text-[10px] text-muted-foreground md:text-xs">
                           {[categoryName, product.unit]
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
 
                         <p
-                          className={`mt-1 text-[10px] font-semibold tabular-nums md:mt-1.5 md:text-xs ${
+                          className={`mt-1 text-[10px] font-semibold tabular-nums md:text-xs ${
                             product.stock > 0
                               ? "text-forest-700"
                               : "text-destructive"
@@ -674,8 +675,8 @@ function ShopPageContent() {
                             : "Out of stock"}
                         </p>
 
-                        <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-2 tabular-nums md:gap-2 md:pt-2.5">
-                          <span className="text-sm font-bold text-primary md:text-base">
+                        <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-2 tabular-nums">
+                          <span className="text-base font-extrabold text-foreground md:text-[17px]">
                             {formatCurrency(prices.current)}
                           </span>
                           {prices.regular !== undefined && (
@@ -687,12 +688,11 @@ function ShopPageContent() {
                       </div>
                     </Link>
 
-                    <div className="border-t border-border/60 bg-background/40 p-2 md:p-3">
-                      <div className="grid grid-cols-2 gap-1.5 md:gap-2">
+                    <div className="px-2.5 pb-2.5 pt-1 md:px-3.5 md:pb-3.5">
+                      <div className="grid grid-cols-[1fr_auto] gap-1.5">
                         <Button
-                          variant="outline"
                           size="sm"
-                          className="h-8 whitespace-nowrap px-1.5 text-[11px] md:h-9 md:px-2 md:text-[11px] xl:text-xs"
+                          className="h-8 w-full gap-1.5 whitespace-nowrap rounded-lg bg-[#166534] px-2.5 text-[11px] font-semibold text-white hover:bg-[#14532D] md:h-9 md:text-xs"
                           onClick={() => handleCartAction(product, false)}
                           disabled={
                             authLoading ||
@@ -700,6 +700,7 @@ function ShopPageContent() {
                             product.stock <= 0
                           }
                         >
+                          <ShoppingCart className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                           {cartAction?.productId === product._id &&
                           cartAction.type === "add" ? (
                             "..."
@@ -711,8 +712,9 @@ function ShopPageContent() {
                           )}
                         </Button>
                         <Button
+                          variant="outline"
                           size="sm"
-                          className="h-8 whitespace-nowrap px-1.5 text-[11px] md:h-9 md:px-2 md:text-[11px] xl:text-xs"
+                          className="h-8 whitespace-nowrap rounded-lg border-forest-200 px-2.5 text-[11px] font-semibold text-[#166534] hover:bg-forest-50 md:h-9 md:text-xs"
                           onClick={() => handleCartAction(product, true)}
                           disabled={
                             authLoading ||
@@ -721,22 +723,11 @@ function ShopPageContent() {
                           }
                         >
                           {cartAction?.productId === product._id &&
-                          cartAction.type === "buy" ? (
-                            "..."
-                          ) : (
-                            <>
-                              <span className="sm:hidden">Buy</span>
-                              <span className="hidden sm:inline">Buy Now</span>
-                            </>
-                          )}
+                          cartAction.type === "buy"
+                            ? "..."
+                            : "Buy"}
                         </Button>
                       </div>
-                      <Link
-                        href={`/product/${encodeURIComponent(product.slug)}`}
-                        className="mt-1.5 inline-flex h-7 w-full items-center justify-center rounded-lg text-[11px] font-semibold text-primary transition-colors hover:bg-forest-50 hover:text-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:mt-1.5 md:h-8 md:text-xs"
-                      >
-                        View Details
-                      </Link>
                     </div>
                   </Card>
                 );

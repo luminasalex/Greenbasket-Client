@@ -57,7 +57,7 @@ export function SpecialOffers() {
               p.discountPrice !== undefined &&
               p.discountPrice < p.comparePrice,
           )
-          .slice(0, 6)
+          .slice(0, 5)
           .map((p) => {
             const savings = p.comparePrice - p.discountPrice
             return {
@@ -87,15 +87,14 @@ export function SpecialOffers() {
 
   if (isLoading) {
     return (
-      <section className="py-6 md:py-10">
+      <section id="special-offers" className="scroll-mt-28 py-5 md:py-7">
         <div className="gb-container">
-          <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-lg bg-forest-100/70 sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
-            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-lg bg-forest-100/70 sm:h-64 sm:w-auto sm:min-w-0 sm:rounded-xl" />
+          <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-2 sm:gap-3.5 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-xl bg-forest-100/70 sm:h-64 sm:w-auto sm:min-w-0" />
+            <div className="h-56 w-[46vw] min-w-[152px] shrink-0 animate-pulse rounded-xl bg-forest-100/70 sm:h-64 sm:w-auto sm:min-w-0" />
             <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 md:block" />
             <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 lg:block" />
             <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 xl:block" />
-            <div className="hidden h-64 animate-pulse rounded-xl bg-forest-100/70 2xl:block" />
           </div>
         </div>
       </section>
@@ -107,80 +106,83 @@ export function SpecialOffers() {
   }
 
   return (
-    <section className="py-6 md:border-y md:border-border/60 md:bg-gradient-to-br md:from-forest-50/75 md:via-white md:to-emerald-50/35 md:py-10">
+    <section
+      id="special-offers"
+      className="scroll-mt-28 py-5 md:border-y md:border-border/60 md:bg-gradient-to-br md:from-forest-50/75 md:via-white md:to-emerald-50/35 md:py-8"
+    >
       <div className="gb-container">
-        <div className="mb-4 flex items-end justify-between gap-3 md:mb-6">
-          <div>
-            <p className="hidden text-[11px] font-semibold uppercase tracking-[0.16em] text-primary md:block">
-              Value Deals
-            </p>
-            <h2 className="font-display text-lg font-semibold tracking-tight text-foreground md:mt-0.5 md:text-2xl">
+        <div className="mb-3.5 flex items-center justify-between gap-3 md:mb-5">
+          <div className="flex items-center gap-2.5">
+            <span
+              aria-hidden="true"
+              className="h-5 w-1 rounded-full bg-[#16803D] md:h-6"
+            />
+            <h2 className="font-display text-lg font-bold tracking-tight text-foreground md:text-[22px]">
               Special Offers
             </h2>
-            <p className="mt-0.5 text-xs text-muted-foreground md:mt-1 md:text-sm">
-              Current savings on popular pantry and fresh picks.
-            </p>
           </div>
           <Link
             href="/shop"
-            className="hidden shrink-0 whitespace-nowrap text-sm font-semibold text-primary transition-colors hover:text-forest-900 md:inline-block"
+            className="shrink-0 whitespace-nowrap text-xs font-semibold text-[#166534] transition-colors hover:text-forest-900 md:text-sm"
           >
             All deals →
           </Link>
         </div>
 
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:pb-0 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-2 sm:gap-3.5 sm:overflow-visible sm:pb-0 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
           {offers.map((offer, index) => (
             <motion.div
               key={offer.id}
-              initial={reducedMotion ? false : { opacity: 0, y: 12 }}
+              initial={reducedMotion ? false : { opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: reducedMotion ? 0 : 0.35,
-                delay: reducedMotion ? 0 : index * 0.05,
+                duration: reducedMotion ? 0 : 0.3,
+                delay: reducedMotion ? 0 : index * 0.04,
               }}
-              whileHover={reducedMotion ? undefined : { y: -3 }}
-              className="group w-[46vw] min-w-[152px] shrink-0 snap-start overflow-hidden rounded-lg border border-border/80 bg-card shadow-card transition-all hover:border-forest-300/80 hover:shadow-card-hover sm:w-auto sm:min-w-0 sm:rounded-xl"
+              whileHover={reducedMotion ? undefined : { y: -2 }}
+              className="group w-[46vw] min-w-[152px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/80 bg-white shadow-card transition-all hover:border-forest-300/80 hover:shadow-card-hover sm:w-auto sm:min-w-0"
             >
               <div className="flex h-full flex-col">
                 <Link
                   href={offer.href}
                   className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                 >
-                  <div className="relative aspect-square w-full overflow-hidden bg-forest-50/70 sm:aspect-[4/3]">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-white p-2">
                     {offer.image ? (
-                      <Image
-                        src={offer.image}
-                        alt={offer.title}
-                        fill
-                        unoptimized
-                        sizes="(max-width: 639px) 46vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 18vw"
-                        className="object-cover transition-transform duration-300 group-hover:scale-105"
-                      />
+                      <div className="relative h-full w-full overflow-hidden rounded-lg bg-forest-50/40">
+                        <Image
+                          src={offer.image}
+                          alt={offer.title}
+                          fill
+                          unoptimized
+                          sizes="(max-width: 639px) 46vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 20vw"
+                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                        />
+                      </div>
                     ) : (
-                      <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-forest-700/60 sm:gap-1.5">
+                      <div className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-lg bg-forest-50/60 text-forest-700/60">
                         <Tag className="h-6 w-6 sm:h-8 sm:w-8" aria-hidden="true" />
                         <span className="text-[10px] font-medium sm:text-xs">Special offer</span>
                       </div>
                     )}
-                    <span className="absolute left-2 top-2 rounded-md bg-destructive px-1.5 py-0.5 text-[10px] font-bold text-white shadow-sm md:px-2 md:text-[11px]">
+                    <span className="absolute left-3 top-3 rounded-md bg-destructive px-2 py-0.5 text-[10px] font-bold text-white shadow-sm md:text-[11px]">
                       -{offer.discount}% OFF
                     </span>
                   </div>
 
-                  <div className="flex flex-1 flex-col p-2.5 md:p-3.5">
-                    <div className="mb-1 flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums md:mb-1.5 md:text-[11px]">
-                      <span className="rounded bg-forest-50 px-1.5 py-0.5 text-primary">
+                  <div className="flex flex-1 flex-col px-2.5 pb-2 pt-1 md:px-3.5 md:pb-2.5">
+                    <div className="mb-1 flex items-center justify-between gap-1 text-[10px] font-semibold tabular-nums md:text-[11px]">
+                      <span className="rounded bg-forest-50 px-1.5 py-0.5 text-[#166534]">
                         {offer.description}
                       </span>
                     </div>
 
-                    <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground md:min-h-[2.5rem] md:text-sm md:leading-snug">
+                    <h3 className="line-clamp-2 text-[13px] font-semibold leading-snug text-foreground md:min-h-[2.4rem] md:text-sm">
                       {offer.title}
                     </h3>
 
-                    <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums md:gap-2 md:pt-2.5">
-                      <span className="text-sm font-bold text-primary md:text-base">
+                    <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-2 tabular-nums">
+                      <span className="text-base font-extrabold text-foreground md:text-[17px]">
                         {formatCurrency(offer.discountedPrice)}
                       </span>
                       <span className="text-[11px] text-muted-foreground line-through md:text-xs">
@@ -189,10 +191,10 @@ export function SpecialOffers() {
                     </div>
                   </div>
                 </Link>
-                <div className="border-t border-border/60 bg-background/40 p-2 md:p-3">
+                <div className="px-2.5 pb-2.5 pt-1 md:px-3.5 md:pb-3.5">
                   <Link
                     href={offer.href}
-                    className="inline-flex h-8 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-primary px-2.5 text-xs font-semibold text-primary-foreground shadow-sm transition-all hover:bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 md:h-9 md:gap-1.5 md:px-3 md:text-xs"
+                    className="inline-flex h-8 w-full items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#166534] px-2.5 text-xs font-semibold text-white shadow-sm transition-all hover:bg-[#14532D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-9"
                   >
                     Shop Now
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

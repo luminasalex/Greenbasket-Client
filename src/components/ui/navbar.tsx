@@ -6,10 +6,15 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   ChevronDown,
   Home,
+  Info,
   LayoutGrid,
   Menu,
+  PackageCheck,
   Search,
+  ShoppingBag,
   ShoppingCart,
+  Star,
+  Tag,
   User,
 } from "lucide-react";
 import {
@@ -40,6 +45,12 @@ import {
   type DashboardAccess,
 } from "@/lib/dashboard-routing";
 
+interface NavCategory {
+  id: string;
+  name: string;
+  slug: string;
+}
+
 function CartLink({
   cartCount,
   mobile = false,
@@ -47,28 +58,49 @@ function CartLink({
   cartCount: number;
   mobile?: boolean;
 }) {
+  if (mobile) {
+    return (
+      <Link
+        href="/cart"
+        className="relative inline-flex min-h-11 w-full items-center gap-2 whitespace-nowrap rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-all hover:bg-forest-50 hover:text-forest-900"
+        aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
+      >
+        <ShoppingCart className="h-4 w-4 shrink-0 text-primary" />
+        <span>Cart</span>
+        <span
+          aria-live="polite"
+          className={`inline-flex h-5 min-w-5 items-center justify-center rounded-md px-1.5 text-xs font-bold tabular-nums ${
+            cartCount > 0
+              ? "bg-primary text-primary-foreground"
+              : "border border-forest-200/70 bg-forest-50 text-forest-800"
+          }`}
+        >
+          {cartCount}
+        </span>
+      </Link>
+    );
+  }
+
   return (
     <Link
       href="/cart"
-      className={`relative inline-flex items-center gap-2 whitespace-nowrap shrink-0 text-sm font-medium transition-all ${
-        mobile
-          ? "min-h-11 w-full rounded-lg px-3.5 py-2.5 text-foreground hover:bg-forest-50 hover:text-forest-900"
-          : "h-10 rounded-xl border border-border/80 bg-white px-3 text-foreground shadow-sm hover:border-forest-300 hover:bg-forest-50/70 hover:text-primary"
-      }`}
+      className="relative inline-flex h-10 shrink-0 items-center gap-2.5 whitespace-nowrap rounded-xl px-3 text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
       aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
     >
-      <ShoppingCart className="h-4 w-4 shrink-0 text-primary" />
-      <span>Cart</span>
-      <span
-        aria-live="polite"
-        className={`inline-flex min-w-5 h-5 items-center justify-center rounded-md px-1.5 text-xs font-bold tabular-nums ${
-          cartCount > 0
-            ? "bg-primary text-primary-foreground"
-            : "bg-forest-50 text-forest-800 border border-forest-200/70"
-        }`}
-      >
-        {cartCount}
+      <span className="relative inline-flex">
+        <ShoppingCart className="h-5 w-5 shrink-0 text-white" />
+        <span
+          aria-live="polite"
+          className={`absolute -right-2.5 -top-2 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full px-1 text-[10px] font-bold tabular-nums shadow-sm ${
+            cartCount > 0
+              ? "bg-red-600 text-white"
+              : "bg-white/20 text-white/95"
+          }`}
+        >
+          {cartCount}
+        </span>
       </span>
+      <span className="font-semibold">Cart</span>
     </Link>
   );
 }
@@ -88,21 +120,40 @@ export function Navbar() {
   >([]);
   const [showSuggestions, setShowSuggestions] = React.useState(false);
   const [isSearching, setIsSearching] = React.useState(false);
+  const [navCategories, setNavCategories] = React.useState<NavCategory[]>([]);
 
   const visibleCartCount = isAuthenticated ? cartCount : 0;
   const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
   const showCustomerLinks = !isAuthenticated || dashboardAccess === "customer";
   const profileName = user?.name?.trim() || "Profile";
-  const profileInitials = profileName
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0]?.toUpperCase())
-    .join("") || "P";
+  const profileInitials =
+    profileName
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase())
+      .join("") || "P";
   const profileImage =
     typeof user?.image === "string" && /^https?:\/\//i.test(user.image)
       ? user.image
       : undefined;
+
+  React.useEffect(() => {
+    let cancelled = false;
+    api
+      .get<NavCategory[]>("/api/categories/fixed", { cache: "no-store" })
+      .then((cats) => {
+        if (!cancelled && Array.isArray(cats)) {
+          setNavCategories(cats);
+        }
+      })
+      .catch(() => {
+        // Silent fallback — dropdown still renders "All Products"
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   React.useEffect(() => {
     if (!isAuthenticated) return;
@@ -133,7 +184,9 @@ export function Navbar() {
         if (cancelled) return;
         const access = classifyDashboardProfile(profile);
         setDashboardAccess(access);
-        setDashboardHref(getDashboardRedirect("/dashboard", access) ?? "/dashboard");
+        setDashboardHref(
+          getDashboardRedirect("/dashboard", access) ?? "/dashboard",
+        );
         if (access === "customer") {
           cartCountListener = loadCartCount;
           loadCartCount();
@@ -150,7 +203,10 @@ export function Navbar() {
     return () => {
       cancelled = true;
       if (cartCountListener) {
-        window.removeEventListener("greenbasket:cart-updated", cartCountListener);
+        window.removeEventListener(
+          "greenbasket:cart-updated",
+          cartCountListener,
+        );
       }
     };
   }, [isAuthenticated]);
@@ -248,26 +304,44 @@ export function Navbar() {
 
   if (loading) {
     return (
-      <header className="relative z-40 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90 md:sticky md:top-0">
-        <div className="hidden border-b border-forest-900/10 bg-forest-950 text-forest-50/90 md:block">
-          <div className="gb-container flex h-7 items-center justify-between text-[11px] font-medium tracking-wide">
-            <p className="truncate">
-              Fresh farm-to-door groceries · Same-day local delivery &amp; Cash on Delivery
-            </p>
+      <header className="relative z-40 w-full bg-white md:sticky md:top-0 md:shadow-sm">
+        {/* Desktop top bar skeleton */}
+        <div className="bg-white md:bg-[#0B3B1E]">
+          <div className="gb-container flex h-12 items-center justify-between gap-4 md:h-[68px]">
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="md:hidden">
+                <BrandLogo imageClassName="h-8 w-auto object-contain" priority />
+              </div>
+              <div className="hidden md:flex items-center gap-2.5">
+                <BrandLogo
+                  className="inline-flex shrink-0 items-center rounded-xl bg-white px-2.5 py-1 shadow-sm"
+                  imageClassName="h-9 w-auto object-contain"
+                  priority
+                />
+                <span className="hidden xl:block text-[11px] font-medium text-emerald-100/80">
+                  Shop Smart. Live Better.
+                </span>
+              </div>
+            </div>
+            {isHomePage && (
+              <div className="hidden md:block flex-1 max-w-xl xl:max-w-2xl h-11 rounded-xl bg-white/20 animate-pulse" />
+            )}
+            <span className="text-xs text-muted-foreground md:text-sm md:text-emerald-100/80">
+              Loading...
+            </span>
           </div>
         </div>
-        <div className="gb-container flex h-12 items-center justify-between gap-4 md:h-[66px]">
-          <div className="flex items-center gap-5 shrink-0">
-            <BrandLogo imageClassName="h-8 w-auto object-contain sm:h-10 md:h-11" priority />
-            <div className="hidden lg:flex items-center gap-2 border-l border-border/80 pl-5 text-sm font-medium text-muted-foreground">
-              <span className="px-3 py-1.5">Home</span>
-              <span className="px-3 py-1.5">Shop</span>
+        {/* Desktop sub-nav strip skeleton */}
+        <div className="hidden border-b border-border/80 bg-white md:block">
+          <div className="gb-container flex h-11 items-center justify-between gap-4 text-sm text-muted-foreground">
+            <span className="inline-flex h-8 w-36 rounded-lg bg-forest-800/15" />
+            <div className="flex items-center gap-6">
+              <span>Home</span>
+              <span>Shop</span>
+              <span>Deals</span>
             </div>
+            <span className="inline-flex h-8 w-28 rounded-lg bg-forest-900/10" />
           </div>
-          {isHomePage && (
-            <div className="hidden md:block flex-1 max-w-xl xl:max-w-2xl h-11 rounded-xl bg-forest-50/70 animate-pulse" />
-          )}
-          <span className="text-xs text-muted-foreground md:text-sm">Loading...</span>
         </div>
       </header>
     );
@@ -275,71 +349,472 @@ export function Navbar() {
 
   return (
     <>
-      <header className="relative z-40 w-full border-b border-border/80 bg-white/95 shadow-[0_1px_12px_-4px_rgba(15,52,29,0.08)] backdrop-blur supports-[backdrop-filter]:bg-white/90 md:sticky md:top-0">
-        {/* Desktop utility strip */}
-        <div className="hidden border-b border-forest-900/10 bg-forest-950 text-forest-50/90 md:block">
-          <div className="gb-container flex h-7 items-center justify-between text-[11px] font-medium tracking-wide">
-            <p className="truncate">
-              Fresh farm-to-door groceries · Same-day local delivery &amp; Cash on Delivery
-            </p>
-            <div className="flex shrink-0 items-center gap-4">
+      <header className="relative z-40 w-full bg-white md:sticky md:top-0 md:shadow-[0_2px_16px_-6px_rgba(11,59,30,0.16)]">
+        {/* Primary bar: clean white on mobile (< md), deep forest emerald (#0B3B1E) on desktop (md+) */}
+        <div className="border-b border-border/80 bg-white md:border-b-0 md:bg-[#0B3B1E] md:text-white">
+          <nav
+            aria-label="Main navigation"
+            className="gb-container flex h-12 items-center justify-between gap-3 md:h-[68px] md:gap-5 lg:gap-7"
+          >
+            {/* Brand Lockup */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="md:hidden">
+                <BrandLogo
+                  imageClassName="h-8 w-auto object-contain sm:h-9"
+                  priority
+                />
+              </div>
+              <div className="hidden md:flex items-center gap-2.5">
+                <BrandLogo
+                  className="inline-flex shrink-0 items-center rounded-xl bg-white px-2.5 py-1 shadow-sm transition-transform hover:scale-[1.01]"
+                  imageClassName="h-9 w-auto object-contain"
+                  priority
+                />
+                <div className="hidden xl:flex flex-col leading-tight">
+                  <span className="text-[11px] font-medium tracking-wide text-emerald-100/85">
+                    Shop Smart. Live Better.
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Integrated Search Bar — ONLY on Homepage */}
+            {isHomePage && (
+              <form
+                onSubmit={submitNavbarSearch}
+                className="relative hidden md:flex flex-1 max-w-xl xl:max-w-2xl"
+                role="search"
+              >
+                <div className="flex h-11 w-full items-center overflow-hidden rounded-xl bg-white p-1 shadow-sm ring-1 ring-white/20 transition-all focus-within:ring-2 focus-within:ring-emerald-300">
+                  <input
+                    type="search"
+                    value={navbarSearch}
+                    onChange={(event) => setNavbarSearch(event.target.value)}
+                    maxLength={200}
+                    placeholder="Search for products..."
+                    aria-label="Search products"
+                    className="h-full min-w-0 flex-1 bg-transparent px-3.5 text-sm text-foreground placeholder:text-slate-400 outline-none"
+                    onFocus={() => {
+                      if (searchSuggestions.length > 0) setShowSuggestions(true);
+                    }}
+                  />
+                  <button
+                    type="submit"
+                    aria-label="Search"
+                    className="inline-flex h-9 w-11 shrink-0 items-center justify-center rounded-lg bg-[#16803D] text-white shadow-sm transition-colors hover:bg-[#146B33]"
+                  >
+                    <Search className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+                {showSuggestions && (
+                  <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-border/90 bg-white text-foreground shadow-card-hover">
+                    {isSearching ? (
+                      <p className="px-4 py-3 text-sm text-muted-foreground">
+                        Searching...
+                      </p>
+                    ) : searchSuggestions.length > 0 ? (
+                      <ul role="listbox" className="divide-y divide-border/60">
+                        {searchSuggestions.map((product) => (
+                          <li key={product.id}>
+                            <Link
+                              href={`/product/${encodeURIComponent(product.slug)}`}
+                              onClick={() => setShowSuggestions(false)}
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-forest-50"
+                            >
+                              {product.image ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={product.image}
+                                  alt=""
+                                  className="h-10 w-10 rounded-lg border border-border/60 object-cover"
+                                />
+                              ) : (
+                                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-50">
+                                  <Search className="h-4 w-4 text-forest-700" />
+                                </span>
+                              )}
+                              <span className="line-clamp-1 font-medium">
+                                {product.name}
+                              </span>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="px-4 py-3 text-sm text-muted-foreground">
+                        No matching products
+                      </p>
+                    )}
+                  </div>
+                )}
+              </form>
+            )}
+
+            {/* Desktop Right Actions */}
+            <div className="hidden md:flex items-center gap-3 lg:gap-4 shrink-0">
+              {isAuthenticated ? (
+                <>
+                  {dashboardAccess && dashboardAccess !== "customer" && (
+                    <Link
+                      href={visibleDashboardHref}
+                      className="whitespace-nowrap shrink-0 rounded-lg bg-white/10 px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+                    >
+                      Dashboard
+                    </Link>
+                  )}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger asChild>
+                      <button
+                        type="button"
+                        className="inline-flex h-10 max-w-[13rem] items-center gap-2 rounded-xl px-2.5 text-left text-sm font-medium text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40"
+                      >
+                        <Avatar className="h-7 w-7 border border-white/25">
+                          {profileImage && (
+                            <AvatarImage src={profileImage} alt="" />
+                          )}
+                          <AvatarFallback className="bg-[#16803D] text-[10px] font-bold text-white">
+                            {profileInitials}
+                          </AvatarFallback>
+                        </Avatar>
+                        <span className="flex flex-col leading-tight min-w-0">
+                          <span className="text-[10px] font-medium text-emerald-100/75">
+                            Account
+                          </span>
+                          <span className="truncate text-xs font-semibold text-white">
+                            {profileName}
+                          </span>
+                        </span>
+                        <ChevronDown className="h-3.5 w-3.5 shrink-0 text-emerald-100/80" />
+                      </button>
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end" className="w-56">
+                      <DropdownMenuLabel className="truncate font-medium text-foreground">
+                        {user?.email || "My account"}
+                      </DropdownMenuLabel>
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem asChild>
+                        <Link href="/account/profile" className="cursor-pointer">
+                          Profile settings
+                        </Link>
+                      </DropdownMenuItem>
+                      {dashboardAccess === "customer" && (
+                        <>
+                          <DropdownMenuItem asChild>
+                            <Link
+                              href="/account/orders"
+                              className="cursor-pointer"
+                            >
+                              My orders
+                            </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem asChild>
+                            <Link
+                              href="/account/addresses"
+                              className="cursor-pointer"
+                            >
+                              Delivery addresses
+                            </Link>
+                          </DropdownMenuItem>
+                        </>
+                      )}
+                      {dashboardAccess && dashboardAccess !== "customer" && (
+                        <DropdownMenuItem asChild>
+                          <Link
+                            href={visibleDashboardHref}
+                            className="cursor-pointer"
+                          >
+                            Dashboard
+                          </Link>
+                        </DropdownMenuItem>
+                      )}
+                      <DropdownMenuSeparator />
+                      <DropdownMenuItem
+                        onSelect={() => void signOut()}
+                        className="cursor-pointer text-red-700 focus:bg-red-50 focus:text-red-800"
+                      >
+                        Sign out
+                      </DropdownMenuItem>
+                    </DropdownMenuContent>
+                  </DropdownMenu>
+                </>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <Link
+                    href="/sign-in"
+                    className="inline-flex h-10 items-center gap-2 whitespace-nowrap rounded-xl px-2.5 text-white transition-colors hover:bg-white/10"
+                  >
+                    <User className="h-4.5 w-4.5 shrink-0 text-emerald-100" />
+                    <span className="flex flex-col leading-tight">
+                      <span className="text-[10px] font-medium text-emerald-100/75">
+                        Account
+                      </span>
+                      <span className="text-xs font-semibold text-white">
+                        Sign In
+                      </span>
+                    </span>
+                  </Link>
+                  <Link
+                    href="/sign-up"
+                    className="inline-flex h-9 items-center justify-center whitespace-nowrap rounded-lg bg-[#16803D] px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#199347]"
+                  >
+                    Sign Up
+                  </Link>
+                </div>
+              )}
+
+              {showCustomerLinks && <CartLink cartCount={visibleCartCount} />}
+            </div>
+
+            {signOutError && (
+              <p role="alert" className="sr-only">
+                {signOutError}
+              </p>
+            )}
+
+            {/* Mobile right actions (untouched compact UX) */}
+            <div className="flex items-center gap-1.5 md:hidden">
+              {showCustomerLinks && (
+                <Link
+                  href="/cart"
+                  aria-label={`Cart${visibleCartCount ? `, ${visibleCartCount} items` : ""}`}
+                  className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50"
+                >
+                  <ShoppingCart className="h-4 w-4" />
+                  {visibleCartCount > 0 && (
+                    <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground">
+                      {visibleCartCount}
+                    </span>
+                  )}
+                </Link>
+              )}
+              <Sheet>
+                <SheetTrigger asChild>
+                  <button
+                    type="button"
+                    aria-label="Open navigation menu"
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  >
+                    <Menu className="h-4.5 w-4.5" />
+                  </button>
+                </SheetTrigger>
+
+                <SheetContent className="flex w-[85vw] max-w-sm flex-col bg-white p-0 shadow-card-hover">
+                  <SheetHeader className="border-b border-border/80 px-5 py-4 pr-14 text-left">
+                    <BrandLogo imageClassName="h-10 w-auto object-contain" />
+                  </SheetHeader>
+
+                  <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
+                    <Link
+                      href="/"
+                      className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                    >
+                      Home
+                    </Link>
+                    <Link
+                      href="/shop"
+                      className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                    >
+                      Shop
+                    </Link>
+                    {showCustomerLinks && (
+                      <CartLink cartCount={visibleCartCount} mobile />
+                    )}
+
+                    <div className="my-2 h-px bg-border/80" />
+
+                    {isAuthenticated ? (
+                      <>
+                        <Link
+                          href={visibleDashboardHref}
+                          className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                        >
+                          Dashboard
+                        </Link>
+                        {dashboardAccess === "customer" && (
+                          <>
+                            <Link
+                              href="/account/orders"
+                              className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                            >
+                              My orders
+                            </Link>
+                            <Link
+                              href="/account/addresses"
+                              className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                            >
+                              Delivery addresses
+                            </Link>
+                          </>
+                        )}
+                        <Link
+                          href="/account/profile"
+                          className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
+                        >
+                          Profile
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => void signOut()}
+                          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
+                        >
+                          Sign out
+                        </button>
+                      </>
+                    ) : (
+                      <div className="flex flex-col gap-2 pt-1">
+                        <Link
+                          href="/sign-in"
+                          className="flex min-h-11 items-center justify-center rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-forest-50"
+                        >
+                          Sign in
+                        </Link>
+                        <Link
+                          href="/sign-up"
+                          className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900"
+                        >
+                          Sign up
+                        </Link>
+                      </div>
+                    )}
+                  </div>
+
+                  <SheetFooter className="border-t border-border/80 p-4">
+                    <SheetClose className="hidden sm:block text-sm text-muted-foreground hover:text-foreground">
+                      Close
+                    </SheetClose>
+                  </SheetFooter>
+                </SheetContent>
+              </Sheet>
+            </div>
+          </nav>
+        </div>
+
+        {/* Desktop Secondary Category & Nav Bar (md+) */}
+        <div className="hidden border-b border-border/80 bg-white md:block">
+          <div className="gb-container flex h-12 items-center justify-between gap-4">
+            {/* All Categories Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  className="inline-flex h-9 shrink-0 items-center gap-2 whitespace-nowrap rounded-lg bg-[#166534] px-3.5 text-[13px] font-semibold text-white shadow-sm transition-colors hover:bg-[#14532D] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Menu className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span>All Categories</span>
+                  <ChevronDown
+                    className="h-3.5 w-3.5 shrink-0 opacity-90"
+                    aria-hidden="true"
+                  />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="start"
+                className="max-h-80 w-60 overflow-y-auto"
+              >
+                <DropdownMenuItem asChild>
+                  <Link href="/shop" className="cursor-pointer font-semibold">
+                    Browse All Products
+                  </Link>
+                </DropdownMenuItem>
+                {navCategories.length > 0 && <DropdownMenuSeparator />}
+                {navCategories.map((category) => (
+                  <DropdownMenuItem key={category.id} asChild>
+                    <Link
+                      href={`/shop?fixedCategorySlug=${encodeURIComponent(category.slug)}`}
+                      className="cursor-pointer"
+                    >
+                      {category.name}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {/* Primary Links */}
+            <nav
+              aria-label="Category bar navigation"
+              className="flex items-center gap-5 lg:gap-8"
+            >
+              <Link
+                href="/"
+                className={`relative inline-flex h-12 items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold transition-colors ${
+                  isHomePage
+                    ? "text-[#14532D] after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-[#16803D]"
+                    : "text-foreground/80 hover:text-[#14532D]"
+                }`}
+              >
+                <Home className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Home</span>
+              </Link>
               <Link
                 href="/shop"
-                className="text-forest-100/85 transition-colors hover:text-white"
+                className={`relative inline-flex h-12 items-center gap-1.5 whitespace-nowrap text-[13px] font-semibold transition-colors ${
+                  pathname.startsWith("/shop")
+                    ? "text-[#14532D] after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-[#16803D]"
+                    : "text-foreground/80 hover:text-[#14532D]"
+                }`}
               >
-                All Products
+                <ShoppingBag
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Shop</span>
               </Link>
-              <span className="text-forest-700">|</span>
+              <Link
+                href="/#special-offers"
+                className="inline-flex h-12 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-foreground/80 transition-colors hover:text-[#14532D]"
+              >
+                <Tag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>Deals</span>
+              </Link>
+              <Link
+                href="/#why-choose-us"
+                className="hidden lg:inline-flex h-12 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium text-foreground/80 transition-colors hover:text-[#14532D]"
+              >
+                <Info className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                <span>About</span>
+              </Link>
               <Link
                 href="/account/orders"
-                className="text-forest-100/85 transition-colors hover:text-white"
+                className={`relative inline-flex h-12 items-center gap-1.5 whitespace-nowrap text-[13px] font-medium transition-colors ${
+                  pathname.startsWith("/account/orders")
+                    ? "text-[#14532D] font-semibold after:absolute after:inset-x-0 after:bottom-0 after:h-[2.5px] after:rounded-full after:bg-[#16803D]"
+                    : "text-foreground/80 hover:text-[#14532D]"
+                }`}
               >
-                Track Orders
+                <PackageCheck
+                  className="h-3.5 w-3.5 shrink-0"
+                  aria-hidden="true"
+                />
+                <span>Orders</span>
               </Link>
-            </div>
+            </nav>
+
+            {/* Right Special Offers Pill Button */}
+            <Link
+              href="/#special-offers"
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#0B3B1E] px-3.5 text-xs font-semibold text-white shadow-sm transition-colors hover:bg-[#14532D]"
+            >
+              <Star
+                className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                aria-hidden="true"
+              />
+              <span>Special Offers</span>
+            </Link>
           </div>
         </div>
 
-        <nav
-          aria-label="Main navigation"
-          className="gb-container flex h-12 items-center justify-between gap-3 md:h-[66px] md:gap-5 lg:gap-6"
-        >
-          <div className="flex items-center gap-5 shrink-0">
-            <BrandLogo imageClassName="h-8 w-auto object-contain sm:h-10 md:h-11" priority />
-            <div className="hidden lg:flex items-center gap-1 border-l border-border/80 pl-5">
-              <Link
-                href="/"
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                  isHomePage
-                    ? "bg-forest-50 text-primary font-semibold"
-                    : "text-foreground/80 hover:bg-forest-50/60 hover:text-primary"
-                }`}
-              >
-                Home
-              </Link>
-              <Link
-                href="/shop"
-                className={`rounded-lg px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors ${
-                  pathname.startsWith("/shop")
-                    ? "bg-forest-50 text-primary font-semibold"
-                    : "text-foreground/80 hover:bg-forest-50/60 hover:text-primary"
-                }`}
-              >
-                Shop
-              </Link>
-            </div>
-          </div>
-
-          {/* Desktop Integrated Search Bar — ONLY on Homepage */}
-          {isHomePage && (
+        {/* Mobile Search Bar — ONLY on Homepage */}
+        {isHomePage && (
+          <div className="border-t border-border/70 bg-white md:hidden">
             <form
               onSubmit={submitNavbarSearch}
-              className="relative hidden md:flex flex-1 max-w-xl xl:max-w-2xl"
+              className="gb-container flex gap-1.5 py-1.5"
               role="search"
             >
-              <div className="flex w-full items-center rounded-xl border border-forest-200/90 bg-forest-50/40 p-1 shadow-inner transition-all focus-within:border-primary focus-within:bg-white focus-within:ring-2 focus-within:ring-primary/15">
+              <div className="relative min-w-0 flex-1">
                 <Search
-                  className="pointer-events-none ml-2.5 h-4 w-4 shrink-0 text-muted-foreground"
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
                   aria-hidden="true"
                 />
                 <input
@@ -347,355 +822,65 @@ export function Navbar() {
                   value={navbarSearch}
                   onChange={(event) => setNavbarSearch(event.target.value)}
                   maxLength={200}
-                  placeholder="Search fresh produce, pantry staples, dairy..."
+                  placeholder="Search groceries, produce..."
                   aria-label="Search products"
-                  className="h-9 min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground placeholder:text-muted-foreground/80 outline-none"
+                  className="gb-field h-9 min-h-9 py-1.5 pl-8 pr-2.5 text-[13px]"
                   onFocus={() => {
                     if (searchSuggestions.length > 0) setShowSuggestions(true);
                   }}
                 />
-                <button
-                  type="submit"
-                  className="h-9 shrink-0 rounded-lg bg-primary px-4 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900"
-                >
-                  Search
-                </button>
-              </div>
-              {showSuggestions && (
-                <div className="absolute left-0 right-0 top-full z-50 mt-1.5 overflow-hidden rounded-xl border border-border/90 bg-white shadow-card-hover">
-                  {isSearching ? (
-                    <p className="px-4 py-3 text-sm text-muted-foreground">
-                      Searching...
-                    </p>
-                  ) : searchSuggestions.length > 0 ? (
-                    <ul role="listbox" className="divide-y divide-border/60">
-                      {searchSuggestions.map((product) => (
-                        <li key={product.id}>
-                          <Link
-                            href={`/product/${encodeURIComponent(product.slug)}`}
-                            onClick={() => setShowSuggestions(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground transition-colors hover:bg-forest-50"
-                          >
-                            {product.image ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={product.image}
-                                alt=""
-                                className="h-10 w-10 rounded-lg border border-border/60 object-cover"
-                              />
-                            ) : (
-                              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-50">
-                                <Search className="h-4 w-4 text-forest-700" />
+                {showSuggestions && (
+                  <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-xl border border-border/80 bg-white shadow-card-hover">
+                    {isSearching ? (
+                      <p className="px-4 py-3 text-sm text-muted-foreground">
+                        Searching...
+                      </p>
+                    ) : searchSuggestions.length > 0 ? (
+                      <ul role="listbox" className="divide-y divide-border/60">
+                        {searchSuggestions.map((product) => (
+                          <li key={product.id}>
+                            <Link
+                              href={`/product/${encodeURIComponent(product.slug)}`}
+                              onClick={() => setShowSuggestions(false)}
+                              className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-forest-50"
+                            >
+                              {product.image ? (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img
+                                  src={product.image}
+                                  alt=""
+                                  className="h-10 w-10 rounded-lg object-cover"
+                                />
+                              ) : (
+                                <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-50">
+                                  <Search className="h-4 w-4 text-forest-700" />
+                                </span>
+                              )}
+                              <span className="line-clamp-2 font-medium">
+                                {product.name}
                               </span>
-                            )}
-                            <span className="line-clamp-1 font-medium">{product.name}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="px-4 py-3 text-sm text-muted-foreground">
-                      No matching products
-                    </p>
-                  )}
-                </div>
-              )}
-            </form>
-          )}
-
-        <div className="hidden md:flex items-center gap-3 lg:gap-4 shrink-0">
-          <div className="flex lg:hidden items-center gap-4">
-            <Link
-              href="/"
-              className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
-            >
-              Home
-            </Link>
-            <Link
-              href="/shop"
-              className="whitespace-nowrap shrink-0 text-sm font-medium text-foreground/80 transition-colors hover:text-primary"
-            >
-              Shop
-            </Link>
-          </div>
-          {showCustomerLinks && <CartLink cartCount={visibleCartCount} />}
-
-          {isAuthenticated ? (
-            <>
-              <Link
-                href={visibleDashboardHref}
-                className="whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-forest-50/70 hover:text-primary"
-              >
-                Dashboard
-              </Link>
-              {dashboardAccess === "customer" && (
-                <Link
-                  href="/account/orders"
-                  className="whitespace-nowrap shrink-0 rounded-lg px-2.5 py-1.5 text-sm font-medium text-foreground/80 transition-colors hover:bg-forest-50/70 hover:text-primary"
-                >
-                  My orders
-                </Link>
-              )}
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <button
-                    type="button"
-                    className="inline-flex h-10 max-w-[12rem] items-center gap-2 rounded-xl border border-border bg-forest-50/60 px-2.5 text-sm font-medium text-foreground shadow-sm transition-all hover:border-forest-300 hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                  >
-                    <Avatar className="h-7 w-7">
-                      {profileImage && (
-                        <AvatarImage src={profileImage} alt="" />
-                      )}
-                      <AvatarFallback className="bg-primary text-[10px] font-bold text-primary-foreground">
-                        {profileInitials}
-                      </AvatarFallback>
-                    </Avatar>
-                    <span className="truncate">{profileName}</span>
-                    <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                  </button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end" className="w-56">
-                  <DropdownMenuLabel className="truncate font-medium text-foreground">
-                    {user?.email || "My account"}
-                  </DropdownMenuLabel>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem asChild>
-                    <Link href="/account/profile" className="cursor-pointer">
-                      Profile settings
-                    </Link>
-                  </DropdownMenuItem>
-                  {dashboardAccess === "customer" && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/account/addresses" className="cursor-pointer">
-                        Delivery addresses
-                      </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onSelect={() => void signOut()}
-                    className="cursor-pointer text-red-700 focus:bg-red-50 focus:text-red-800"
-                  >
-                    Sign out
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
-            </>
-          ) : (
-            <div className="flex items-center gap-2.5 pl-2 border-l border-border">
-              <Link
-                href="/sign-in"
-                className="whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-sm font-medium text-foreground/85 transition-colors hover:bg-forest-50 hover:text-primary"
-              >
-                Sign in
-              </Link>
-              <Link
-                href="/sign-up"
-                className="inline-flex h-9 items-center justify-center whitespace-nowrap shrink-0 rounded-xl bg-primary px-4 text-sm font-semibold text-primary-foreground shadow-sm transition-all hover:bg-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-              >
-                Sign up
-              </Link>
-            </div>
-          )}
-        </div>
-
-        {signOutError && (
-          <p role="alert" className="sr-only">
-            {signOutError}
-          </p>
-        )}
-
-        {/* Mobile menu button */}
-        <div className="flex items-center gap-1.5 md:hidden">
-          {showCustomerLinks && (
-            <Link
-              href="/cart"
-              aria-label={`Cart${visibleCartCount ? `, ${visibleCartCount} items` : ""}`}
-              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50"
-            >
-              <ShoppingCart className="h-4 w-4" />
-              {visibleCartCount > 0 && (
-                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground">
-                  {visibleCartCount}
-                </span>
-              )}
-            </Link>
-          )}
-          <Sheet>
-            <SheetTrigger asChild>
-              <button
-                type="button"
-                aria-label="Open navigation menu"
-                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Menu className="h-4.5 w-4.5" />
-              </button>
-            </SheetTrigger>
-
-            <SheetContent className="flex w-[85vw] max-w-sm flex-col bg-white p-0 shadow-card-hover">
-              <SheetHeader className="border-b border-border/80 px-5 py-4 pr-14 text-left">
-                <BrandLogo imageClassName="h-10 w-auto object-contain" />
-              </SheetHeader>
-
-              <div className="flex flex-1 flex-col gap-1 overflow-y-auto px-4 py-4">
-                <Link
-                  href="/"
-                  className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                >
-                  Home
-                </Link>
-                <Link
-                  href="/shop"
-                  className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                >
-                  Shop
-                </Link>
-                {showCustomerLinks && (
-                  <CartLink cartCount={visibleCartCount} mobile />
-                )}
-
-                <div className="my-2 h-px bg-border/80" />
-
-                {isAuthenticated ? (
-                  <>
-                    <Link
-                      href={visibleDashboardHref}
-                      className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                    >
-                      Dashboard
-                    </Link>
-                    {dashboardAccess === "customer" && (
-                      <>
-                        <Link
-                          href="/account/orders"
-                          className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                        >
-                          My orders
-                        </Link>
-                        <Link
-                          href="/account/addresses"
-                          className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                        >
-                          Delivery addresses
-                        </Link>
-                      </>
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <p className="px-4 py-3 text-sm text-muted-foreground">
+                        No matching products
+                      </p>
                     )}
-                    <Link
-                      href="/account/profile"
-                      className="flex min-h-11 items-center rounded-lg px-3.5 py-2.5 text-sm font-medium text-foreground transition-colors hover:bg-forest-50 hover:text-forest-900"
-                    >
-                      Profile
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => void signOut()}
-                      className="mt-2 flex min-h-11 w-full items-center justify-center rounded-lg border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm font-semibold text-red-700 transition-colors hover:bg-red-100"
-                    >
-                      Sign out
-                    </button>
-                  </>
-                ) : (
-                  <div className="flex flex-col gap-2 pt-1">
-                    <Link
-                      href="/sign-in"
-                      className="flex min-h-11 items-center justify-center rounded-lg border border-border bg-white px-4 py-2.5 text-sm font-semibold text-foreground transition-colors hover:bg-forest-50"
-                    >
-                      Sign in
-                    </Link>
-                    <Link
-                      href="/sign-up"
-                      className="flex min-h-11 items-center justify-center rounded-lg bg-primary px-4 py-2.5 text-sm font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-forest-900"
-                    >
-                      Sign up
-                    </Link>
                   </div>
                 )}
               </div>
-
-              <SheetFooter className="border-t border-border/80 p-4">
-                <SheetClose className="hidden sm:block text-sm text-muted-foreground hover:text-foreground">
-                  Close
-                </SheetClose>
-              </SheetFooter>
-            </SheetContent>
-          </Sheet>
-        </div>
-      </nav>
-      {/* Mobile Search Bar — ONLY on Homepage */}
-      {isHomePage && (
-        <div className="border-t border-border/70 bg-white md:hidden">
-          <form
-            onSubmit={submitNavbarSearch}
-            className="gb-container flex gap-1.5 py-1.5"
-            role="search"
-          >
-            <div className="relative min-w-0 flex-1">
-              <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={navbarSearch}
-                onChange={(event) => setNavbarSearch(event.target.value)}
-                maxLength={200}
-                placeholder="Search groceries, produce..."
-                aria-label="Search products"
-                className="gb-field h-9 min-h-9 py-1.5 pl-8 pr-2.5 text-[13px]"
-                onFocus={() => {
-                  if (searchSuggestions.length > 0) setShowSuggestions(true);
-                }}
-              />
-              {showSuggestions && (
-                <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-xl border border-border/80 bg-white shadow-card-hover">
-                  {isSearching ? (
-                    <p className="px-4 py-3 text-sm text-muted-foreground">
-                      Searching...
-                    </p>
-                  ) : searchSuggestions.length > 0 ? (
-                    <ul role="listbox" className="divide-y divide-border/60">
-                      {searchSuggestions.map((product) => (
-                        <li key={product.id}>
-                          <Link
-                            href={`/product/${encodeURIComponent(product.slug)}`}
-                            onClick={() => setShowSuggestions(false)}
-                            className="flex items-center gap-3 px-4 py-2.5 text-sm text-foreground hover:bg-forest-50"
-                          >
-                            {product.image ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={product.image}
-                                alt=""
-                                className="h-10 w-10 rounded-lg object-cover"
-                              />
-                            ) : (
-                              <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-forest-50">
-                                <Search className="h-4 w-4 text-forest-700" />
-                              </span>
-                            )}
-                            <span className="line-clamp-2 font-medium">{product.name}</span>
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="px-4 py-3 text-sm text-muted-foreground">
-                      No matching products
-                    </p>
-                  )}
-                </div>
-              )}
-            </div>
-            <button
-              type="submit"
-              className="h-9 shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
-            >
-              Search
-            </button>
-          </form>
-        </div>
-      )}
-    </header>
+              <button
+                type="submit"
+                className="h-9 shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground"
+              >
+                Search
+              </button>
+            </form>
+          </div>
+        )}
+      </header>
 
       {/* Mobile bottom tab bar for one-handed thumb navigation */}
       <nav
@@ -712,7 +897,7 @@ export function Navbar() {
             aria-current={pathname === "/" ? "page" : undefined}
             className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               pathname === "/"
-                ? "text-primary font-semibold"
+                ? "font-semibold text-primary"
                 : "text-muted-foreground active:text-primary"
             }`}
           >
@@ -724,7 +909,7 @@ export function Navbar() {
             aria-current={pathname.startsWith("/shop") ? "page" : undefined}
             className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
               pathname.startsWith("/shop")
-                ? "text-primary font-semibold"
+                ? "font-semibold text-primary"
                 : "text-muted-foreground active:text-primary"
             }`}
           >
@@ -738,7 +923,7 @@ export function Navbar() {
               aria-label={`Cart${visibleCartCount ? `, ${visibleCartCount} items` : ""}`}
               className={`relative flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
                 pathname.startsWith("/cart")
-                  ? "text-primary font-semibold"
+                  ? "font-semibold text-primary"
                   : "text-muted-foreground active:text-primary"
               }`}
             >
@@ -766,7 +951,7 @@ export function Navbar() {
               pathname.startsWith("/account") ||
               pathname.startsWith("/dashboard") ||
               pathname.startsWith("/sign-in")
-                ? "text-primary font-semibold"
+                ? "font-semibold text-primary"
                 : "text-muted-foreground active:text-primary"
             }`}
           >
