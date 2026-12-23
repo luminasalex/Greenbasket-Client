@@ -167,7 +167,7 @@ export function SupportAiChatbot() {
             animate="visible"
             exit="exit"
             style={{ transformOrigin: "bottom right" }}
-            className="fixed bottom-24 right-3 z-[70] flex h-[min(640px,calc(100vh-7rem))] w-[calc(100vw-1.5rem)] max-w-[390px] flex-col overflow-hidden rounded-[28px] border border-white/60 bg-white/90 shadow-[0_30px_80px_-20px_rgba(15,50,30,0.45)] ring-1 ring-black/5 backdrop-blur-2xl sm:right-5"
+            className="fixed bottom-[8.25rem] right-2.5 z-[70] flex h-[min(520px,calc(100vh-9.5rem))] w-[calc(100vw-1.25rem)] max-w-[390px] flex-col overflow-hidden rounded-2xl border border-white/60 bg-white/95 shadow-[0_30px_80px_-20px_rgba(15,50,30,0.45)] ring-1 ring-black/5 backdrop-blur-2xl md:bottom-24 md:right-5 md:h-[min(640px,calc(100vh-7rem))] md:w-[calc(100vw-1.5rem)] md:rounded-[28px] md:bg-white/90"
             aria-label="GreenBasket support chat"
           >
             {/* Header */}
@@ -401,7 +401,7 @@ export function SupportAiChatbot() {
         whileHover={{ scale: 1.06 }}
         whileTap={{ scale: 0.92 }}
         onClick={() => setOpen((current) => !current)}
-        className="fixed bottom-5 right-3 z-[70] flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-forest-600 via-primary to-forest-900 text-primary-foreground shadow-[0_18px_40px_-10px_rgba(15,60,35,0.6)] ring-4 ring-white/80 sm:right-5"
+        className="fixed bottom-[4.5rem] right-3 z-[70] flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-forest-600 via-primary to-forest-900 text-primary-foreground shadow-[0_14px_32px_-8px_rgba(15,60,35,0.55)] ring-2 ring-white/80 md:bottom-5 md:right-5 md:h-14 md:w-14 md:shadow-[0_18px_40px_-10px_rgba(15,60,35,0.6)] md:ring-4"
         aria-label={open ? "Close support chat" : "Open support chat"}
       >
         {!open && (
@@ -417,9 +417,9 @@ export function SupportAiChatbot() {
             className="flex"
           >
             {open ? (
-              <ChevronDown className="h-6 w-6" />
+              <ChevronDown className="h-5 w-5 md:h-6 md:w-6" />
             ) : (
-              <GreenBasketLogo className="h-8 w-8" />
+              <GreenBasketLogo className="h-7 w-7 md:h-8 md:w-8" />
             )}
           </motion.span>
         </AnimatePresence>

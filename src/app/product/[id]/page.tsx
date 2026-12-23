@@ -171,14 +171,14 @@ export default function ProductDetailPage() {
     return (
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
-        <main className="gb-container flex-1 py-10">
-          <div className="grid gap-8 lg:grid-cols-2">
-            <div className="aspect-[4/3] animate-pulse rounded-2xl bg-forest-100/70" />
-            <div className="space-y-4 rounded-2xl border border-border/80 bg-white p-8 shadow-card">
-              <div className="h-8 w-2/3 animate-pulse rounded-lg bg-forest-100/70" />
-              <div className="h-5 w-1/3 animate-pulse rounded-lg bg-forest-100/70" />
-              <div className="h-24 w-full animate-pulse rounded-lg bg-forest-100/70" />
-              <p className="text-sm text-muted-foreground">
+        <main className="gb-container flex-1 py-4 sm:py-10">
+          <div className="grid gap-4 sm:gap-8 lg:grid-cols-2">
+            <div className="aspect-[4/3] animate-pulse rounded-xl bg-forest-100/70 sm:rounded-2xl" />
+            <div className="space-y-3 rounded-xl border border-border/80 bg-white p-4 shadow-card sm:space-y-4 sm:rounded-2xl sm:p-8">
+              <div className="h-7 w-2/3 animate-pulse rounded-lg bg-forest-100/70 sm:h-8" />
+              <div className="h-4 w-1/3 animate-pulse rounded-lg bg-forest-100/70 sm:h-5" />
+              <div className="h-20 w-full animate-pulse rounded-lg bg-forest-100/70 sm:h-24" />
+              <p className="text-xs text-muted-foreground sm:text-sm">
                 Loading product details...
               </p>
             </div>
@@ -272,11 +272,11 @@ export default function ProductDetailPage() {
   if (product.discountPrice !== undefined) {
     priceElement = (
       <>
-        <span className="font-display text-3xl font-semibold text-primary tabular-nums">
+        <span className="font-display text-2xl font-semibold text-primary tabular-nums sm:text-3xl">
           {formatCurrency(product.discountPrice)}
         </span>
         {product.comparePrice !== undefined && (
-          <s className="text-lg text-muted-foreground line-through tabular-nums">
+          <s className="text-sm text-muted-foreground line-through tabular-nums sm:text-lg">
             {formatCurrency(product.comparePrice)}
           </s>
         )}
@@ -284,7 +284,7 @@ export default function ProductDetailPage() {
     )
   } else {
     priceElement = (
-      <span className="font-display text-3xl font-semibold text-primary tabular-nums">
+      <span className="font-display text-2xl font-semibold text-primary tabular-nums sm:text-3xl">
         {formatCurrency(product.price)}
       </span>
     )
@@ -293,22 +293,22 @@ export default function ProductDetailPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="flex-1 py-8 sm:py-12">
+      <main className="flex-1 py-4 sm:py-12">
         <div className="gb-container">
           <Link
             href="/shop"
-            className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-primary"
+            className="mb-3 inline-flex items-center gap-1 text-xs font-medium text-muted-foreground transition-colors hover:text-primary sm:mb-6 sm:gap-1.5 sm:text-sm"
           >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            <ArrowLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
             Back to Shop
           </Link>
 
-          <div className="grid items-start gap-8 lg:grid-cols-12">
+          <div className="grid items-start gap-4 sm:gap-8 lg:grid-cols-12">
             {/* Product Image Gallery */}
-            <div className="space-y-3 lg:col-span-7">
-              <div className="overflow-hidden rounded-2xl border border-border/80 bg-white p-3 shadow-card sm:p-4">
+            <div className="space-y-2.5 sm:space-y-3 lg:col-span-7">
+              <div className="overflow-hidden rounded-xl border border-border/80 bg-white p-2 shadow-card sm:rounded-2xl sm:p-4">
                 {primaryImageUrl ? (
-                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-forest-50/70">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-forest-50/70 sm:rounded-xl">
                     <Image
                       src={primaryImageUrl}
                       alt={product.name}
@@ -320,16 +320,16 @@ export default function ProductDetailPage() {
                     />
                   </div>
                 ) : (
-                  <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-xl bg-forest-50/70 text-forest-700/60">
-                    <ShoppingBasket className="h-10 w-10" aria-hidden="true" />
-                    <span className="text-sm font-medium">
+                  <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 rounded-lg bg-forest-50/70 text-forest-700/60 sm:rounded-xl">
+                    <ShoppingBasket className="h-9 w-9 sm:h-10 sm:w-10" aria-hidden="true" />
+                    <span className="text-xs font-medium sm:text-sm">
                       No image URLs available
                     </span>
                   </div>
                 )}
 
                 {imageUrls.length > 1 && (
-                  <div className="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
+                  <div className="mt-2 grid grid-cols-4 gap-2 sm:mt-3 sm:gap-3">
                     {imageUrls.map(function (img, idx) {
                       const thumbBorderClass =
                         idx === 0
@@ -339,7 +339,7 @@ export default function ProductDetailPage() {
                         <div
                           key={`${img}-${idx}`}
                           className={
-                            "relative aspect-square overflow-hidden rounded-lg border bg-forest-50/50 transition-all " +
+                            "relative aspect-square overflow-hidden rounded-md border bg-forest-50/50 transition-all sm:rounded-lg " +
                             thumbBorderClass
                           }
                         >
@@ -348,7 +348,7 @@ export default function ProductDetailPage() {
                             alt={product.name}
                             fill
                             unoptimized
-                            sizes="(max-width: 639px) 30vw, 15vw"
+                            sizes="(max-width: 639px) 22vw, 15vw"
                             className="object-cover"
                           />
                         </div>
@@ -360,19 +360,19 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Product Details */}
-            <div className="rounded-2xl border border-border/80 bg-white p-6 shadow-card sm:p-8 lg:col-span-5">
-              <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <div className="rounded-xl border border-border/80 bg-white p-4 shadow-card sm:rounded-2xl sm:p-8 lg:col-span-5">
+              <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-3xl">
                 {product.name}
               </h1>
 
               {product.unit && (
-                <p className="mt-1.5 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
                   {product.unit}
                 </p>
               )}
 
               {/* Price */}
-              <div className="mt-5 flex items-baseline gap-3">
+              <div className="mt-3 flex items-baseline gap-2.5 sm:mt-5 sm:gap-3">
                 {priceElement}
               </div>
 
@@ -380,14 +380,14 @@ export default function ProductDetailPage() {
               <div
                 className={
                   product.stock > 0
-                    ? "mt-5 inline-flex items-center gap-2 rounded-lg border border-forest-200 bg-forest-50 px-3 py-2 text-sm font-medium text-forest-800 tabular-nums"
-                    : "mt-5 inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
+                    ? "mt-3 inline-flex items-center gap-1.5 rounded-lg border border-forest-200 bg-forest-50 px-2.5 py-1.5 text-xs font-medium text-forest-800 tabular-nums sm:mt-5 sm:gap-2 sm:px-3 sm:py-2 sm:text-sm"
+                    : "mt-3 inline-flex items-center gap-1.5 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1.5 text-xs font-medium text-red-700 sm:mt-5 sm:gap-2 sm:px-3 sm:py-2 sm:text-sm"
                 }
               >
                 {product.stock > 0 ? (
-                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <CheckCircle2 className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                 ) : (
-                  <XCircle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <XCircle className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" aria-hidden="true" />
                 )}
                 <span>
                   {product.stock > 0
@@ -398,21 +398,21 @@ export default function ProductDetailPage() {
 
               {/* Description */}
               {product.description && (
-                <div className="mt-6 border-t border-border/70 pt-5">
-                  <h2 className="text-sm font-semibold text-foreground">
+                <div className="mt-4 border-t border-border/70 pt-3.5 sm:mt-6 sm:pt-5">
+                  <h2 className="text-xs font-semibold text-foreground sm:text-sm">
                     Description
                   </h2>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:mt-2 sm:text-sm">
                     {product.description}
                   </p>
                 </div>
               )}
 
               {/* Metadata */}
-              <div className="mt-6 space-y-2.5 border-t border-border/70 pt-5 text-sm">
+              <div className="mt-4 space-y-2 border-t border-border/70 pt-3.5 text-xs sm:mt-6 sm:space-y-2.5 sm:pt-5 sm:text-sm">
                 {product.categoryId && (
-                  <div className="flex items-center gap-2.5 text-muted-foreground">
-                    <Tag className="h-4 w-4 shrink-0 text-forest-700" aria-hidden="true" />
+                  <div className="flex items-center gap-2 text-muted-foreground sm:gap-2.5">
+                    <Tag className="h-3.5 w-3.5 shrink-0 text-forest-700 sm:h-4 sm:w-4" aria-hidden="true" />
                     <span>
                       Category:{" "}
                       <span className="font-medium text-foreground">
@@ -421,8 +421,8 @@ export default function ProductDetailPage() {
                     </span>
                   </div>
                 )}
-                <div className="flex items-center gap-2.5 text-muted-foreground">
-                  <Store className="h-4 w-4 shrink-0 text-forest-700" aria-hidden="true" />
+                <div className="flex items-center gap-2 text-muted-foreground sm:gap-2.5">
+                  <Store className="h-3.5 w-3.5 shrink-0 text-forest-700 sm:h-4 sm:w-4" aria-hidden="true" />
                   <span>
                     Store:{" "}
                     <span className="font-medium text-foreground">
@@ -433,12 +433,12 @@ export default function ProductDetailPage() {
               </div>
 
               {/* Cart actions */}
-              <div className="mt-7 border-t border-border/70 pt-6">
-                <div className="space-y-4">
-                  <div>
+              <div className="mt-4 border-t border-border/70 pt-4 sm:mt-7 sm:pt-6">
+                <div className="space-y-3 sm:space-y-4">
+                  <div className="flex items-center gap-3 sm:block">
                     <label
                       htmlFor="product-quantity"
-                      className="mb-1.5 block text-sm font-medium text-foreground"
+                      className="block text-xs font-medium text-foreground sm:mb-1.5 sm:text-sm"
                     >
                       Quantity
                     </label>
@@ -450,14 +450,15 @@ export default function ProductDetailPage() {
                       step="1"
                       value={quantity}
                       onChange={(event) => setQuantity(event.target.value)}
-                      className="gb-field max-w-[10rem] tabular-nums"
+                      className="gb-field h-9 max-w-[6rem] tabular-nums sm:h-11 sm:max-w-[10rem]"
                     />
                   </div>
 
-                  <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                     <Button
                       variant="default"
                       size="lg"
+                      className="h-10 px-3 text-xs sm:h-11 sm:px-6 sm:text-sm"
                       onClick={() => handleCartAction(false)}
                       disabled={
                         authLoading || cartAction !== null || product.stock <= 0
@@ -468,6 +469,7 @@ export default function ProductDetailPage() {
                     <Button
                       variant="outline"
                       size="lg"
+                      className="h-10 px-3 text-xs sm:h-11 sm:px-6 sm:text-sm"
                       onClick={() => handleCartAction(true)}
                       disabled={
                         authLoading || cartAction !== null || product.stock <= 0

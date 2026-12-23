@@ -48,9 +48,9 @@ export function NewsletterSection() {
 
   if (showSuccess) {
     return (
-      <section className="py-14">
+      <section className="py-6 sm:py-14">
         <div className="gb-container">
-          <div className="mx-auto max-w-md rounded-xl border border-forest-200 bg-forest-50 p-8 text-center shadow-card">
+          <div className="mx-auto max-w-md rounded-xl border border-forest-200 bg-forest-50 p-5 text-center shadow-card sm:p-8">
             <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-white text-primary ring-1 ring-forest-200">
               <svg
                 className="h-6 w-6"
@@ -78,17 +78,17 @@ export function NewsletterSection() {
   const baseDuration = reducedMotion ? 0 : 0.5;
 
   return (
-    <section className="py-14">
+    <section className="py-6 sm:py-14">
       <div className="gb-container">
-        <div className="mx-auto max-w-lg rounded-2xl border border-border/80 bg-white p-6 shadow-card sm:p-8">
-          <h2 className="font-display text-center text-2xl font-semibold tracking-tight text-foreground">
+        <div className="mx-auto max-w-lg rounded-xl border border-border/80 bg-white p-4 shadow-card sm:rounded-2xl sm:p-8">
+          <h2 className="font-display text-center text-lg font-semibold tracking-tight text-foreground sm:text-2xl">
             Get Updates &amp; Offers
           </h2>
-          <p className="mt-2 text-center text-sm text-muted-foreground">
+          <p className="mt-1 text-center text-xs text-muted-foreground sm:mt-2 sm:text-sm">
             Seasonal specials and fresh arrivals delivered to your inbox.
           </p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} className="mt-4 space-y-3 sm:mt-6 sm:space-y-4">
             <motion.div
               animate={{
                 opacity: reducedMotion ? 1 : 1,

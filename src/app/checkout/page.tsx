@@ -230,18 +230,18 @@ export default function CheckoutPage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="gb-container flex-1 py-8 sm:py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <main className="gb-container flex-1 py-5 sm:py-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Checkout
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
               Select your delivery address and payment method to complete your
               order.
             </p>
           </div>
-          <Button variant="outline" size="sm" asChild>
+          <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3" asChild>
             <Link href="/cart">Back to Cart</Link>
           </Button>
         </div>
@@ -318,28 +318,28 @@ export default function CheckoutPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3">
             {/* Left column: Address & Payment Method */}
-            <div className="space-y-6 lg:col-span-2">
+            <div className="space-y-4 sm:space-y-6 lg:col-span-2">
               {/* Delivery Address */}
               <Card>
-                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0">
-                  <div className="flex items-center gap-2.5">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-forest-50 text-primary">
-                      <MapPin className="h-4.5 w-4.5" aria-hidden="true" />
+                <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-2 space-y-0 p-4 pb-3 sm:p-6 sm:pb-6">
+                  <div className="flex items-center gap-2 sm:gap-2.5">
+                    <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-forest-50 text-primary sm:h-9 sm:w-9">
+                      <MapPin className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden="true" />
                     </div>
-                    <CardTitle className="font-display text-xl">
+                    <CardTitle className="font-display text-lg sm:text-xl">
                       Delivery Address
                     </CardTitle>
                   </div>
-                  <Button variant="link" size="sm" asChild>
+                  <Button variant="link" size="sm" className="h-auto p-0 text-xs sm:h-9 sm:px-3 sm:text-sm" asChild>
                     <Link href="/account/addresses">Manage Addresses</Link>
                   </Button>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="p-4 pt-0 sm:p-6 sm:pt-0">
                   {addresses.length === 0 ? (
-                    <div className="rounded-xl border border-dashed border-forest-200 bg-forest-50/40 p-6 text-center">
-                      <p className="mb-4 text-sm text-muted-foreground">
+                    <div className="rounded-xl border border-dashed border-forest-200 bg-forest-50/40 p-4 text-center sm:p-6">
+                      <p className="mb-3 text-xs text-muted-foreground sm:mb-4 sm:text-sm">
                         You do not have any saved delivery addresses yet. Add an
                         address in your account before placing an order.
                       </p>
@@ -350,7 +350,7 @@ export default function CheckoutPage() {
                       </Button>
                     </div>
                   ) : (
-                    <div className="grid gap-3 sm:grid-cols-2">
+                    <div className="grid gap-2.5 sm:grid-cols-2 sm:gap-3">
                       {addresses.map((address) => {
                         const isSelected = selectedAddressId === address._id;
                         return (
@@ -358,33 +358,33 @@ export default function CheckoutPage() {
                             key={address._id}
                             type="button"
                             onClick={() => setSelectedAddressId(address._id)}
-                            className={`rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                            className={`rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4 ${
                               isSelected
                                 ? "border-primary bg-forest-50/70 ring-1 ring-primary"
                                 : "border-border bg-white hover:border-forest-300"
                             }`}
                           >
-                            <div className="mb-1.5 flex items-center justify-between gap-2">
-                              <span className="text-sm font-semibold capitalize text-foreground">
+                            <div className="mb-1 flex items-center justify-between gap-2 sm:mb-1.5">
+                              <span className="text-xs font-semibold capitalize text-foreground sm:text-sm">
                                 {address.label}
                               </span>
                               {address.isDefault && (
-                                <Badge variant="secondary">Default</Badge>
+                                <Badge variant="secondary" className="text-[10px] sm:text-xs">Default</Badge>
                               )}
                             </div>
-                            <p className="text-sm font-medium text-foreground">
+                            <p className="text-xs font-medium text-foreground sm:text-sm">
                               {address.firstName} {address.lastName}
                             </p>
-                            <p className="mt-0.5 text-xs text-muted-foreground">
+                            <p className="mt-0.5 text-[11px] text-muted-foreground sm:text-xs">
                               {address.street}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground sm:text-xs">
                               {address.city}, {address.state} {address.zipCode}
                             </p>
-                            <p className="text-xs text-muted-foreground">
+                            <p className="text-[11px] text-muted-foreground sm:text-xs">
                               {address.country}
                             </p>
-                            <p className="mt-1.5 text-xs text-muted-foreground tabular-nums">
+                            <p className="mt-1 text-[11px] text-muted-foreground tabular-nums sm:mt-1.5 sm:text-xs">
                               Phone: {address.phone}
                             </p>
                           </button>
@@ -397,39 +397,39 @@ export default function CheckoutPage() {
 
               {/* Payment Method */}
               <Card>
-                <CardHeader>
-                  <CardTitle className="font-display text-xl">
+                <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-6">
+                  <CardTitle className="font-display text-lg sm:text-xl">
                     Payment Method
                   </CardTitle>
-                  <p className="text-xs leading-relaxed text-muted-foreground">
+                  <p className="text-[11px] leading-relaxed text-muted-foreground sm:text-xs">
                     Choose cash on delivery or pay online. Only online orders
                     that remain unpaid for one hour are automatically cancelled.
                   </p>
                 </CardHeader>
-                <CardContent className="space-y-3">
+                <CardContent className="space-y-2.5 p-4 pt-0 sm:space-y-3 sm:p-6 sm:pt-0">
                   <button
                     type="button"
                     aria-pressed={paymentProvider === "sslcommerz"}
                     onClick={() => setPaymentProvider("sslcommerz")}
-                    className={`w-full rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`w-full rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4 ${
                       paymentProvider === "sslcommerz"
                         ? "border-primary bg-forest-50/70 ring-1 ring-primary"
                         : "border-border bg-white hover:border-forest-300"
                     }`}
                   >
-                    <span className="flex items-start gap-3">
+                    <span className="flex items-start gap-2.5 sm:gap-3">
                       <CreditCard
-                        className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5"
                         aria-hidden="true"
                       />
                       <span className="flex-1">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="text-sm font-semibold text-foreground">
+                        <span className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                          <span className="text-xs font-semibold text-foreground sm:text-sm">
                             Online payment (SSLCommerz)
                           </span>
-                          <Badge variant="secondary">Sandbox / Test Mode</Badge>
+                          <Badge variant="secondary" className="text-[10px] sm:text-xs">Sandbox / Test Mode</Badge>
                         </span>
-                        <span className="mt-1 block text-xs text-muted-foreground">
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground sm:mt-1 sm:text-xs">
                           Complete payment within one hour to keep the order.
                         </span>
                       </span>
@@ -439,22 +439,22 @@ export default function CheckoutPage() {
                     type="button"
                     aria-pressed={paymentProvider === "cod"}
                     onClick={() => setPaymentProvider("cod")}
-                    className={`w-full rounded-xl border p-4 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
+                    className={`w-full rounded-xl border p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:p-4 ${
                       paymentProvider === "cod"
                         ? "border-primary bg-forest-50/70 ring-1 ring-primary"
                         : "border-border bg-white hover:border-forest-300"
                     }`}
                   >
-                    <span className="flex items-start gap-3">
+                    <span className="flex items-start gap-2.5 sm:gap-3">
                       <ShoppingCart
-                        className="mt-0.5 h-5 w-5 shrink-0 text-primary"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-primary sm:h-5 sm:w-5"
                         aria-hidden="true"
                       />
                       <span className="flex-1">
-                        <span className="text-sm font-semibold text-foreground">
+                        <span className="text-xs font-semibold text-foreground sm:text-sm">
                           Cash on Delivery (COD)
                         </span>
-                        <span className="mt-1 block text-xs text-muted-foreground">
+                        <span className="mt-0.5 block text-[11px] text-muted-foreground sm:mt-1 sm:text-xs">
                           Pay the delivery person when your order arrives. COD
                           orders are not cancelled by the online-payment timer.
                         </span>
@@ -466,12 +466,12 @@ export default function CheckoutPage() {
             </div>
 
             {/* Right column: Order Summary */}
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle className="font-display text-xl">
+            <Card className="lg:sticky lg:top-24">
+              <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-6">
+                <CardTitle className="font-display text-lg sm:text-xl">
                   Order Summary
                 </CardTitle>
-                <p className="text-xs text-muted-foreground tabular-nums">
+                <p className="text-[11px] text-muted-foreground tabular-nums sm:text-xs">
                   {summary.itemCount}{" "}
                   {summary.itemCount === 1 ? "item" : "items"}
                   {summary.storeCount > 1
@@ -479,8 +479,8 @@ export default function CheckoutPage() {
                     : ""}
                 </p>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="max-h-64 space-y-3 overflow-y-auto pr-1">
+              <CardContent className="space-y-3 p-4 pt-0 sm:space-y-4 sm:p-6 sm:pt-0">
+                <div className="max-h-56 space-y-2.5 overflow-y-auto pr-1 sm:max-h-64 sm:space-y-3">
                   {items.map((item) => {
                     const product = productsById.get(item.productId);
                     const imageUrl = getFirstValidImageUrl(product?.images);

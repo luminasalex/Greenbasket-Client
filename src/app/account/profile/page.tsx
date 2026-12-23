@@ -192,22 +192,22 @@ export default function CustomerProfilePage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-3 py-5 sm:px-6 sm:py-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
               My Profile
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
               View and update your personal account information.
             </p>
           </div>
           {profile?.role === "customer" && (
-            <div className="flex flex-wrap gap-2">
-              <Button variant="outline" size="sm" asChild>
+            <div className="flex flex-wrap gap-1.5 sm:gap-2">
+              <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3" asChild>
                 <Link href="/account/addresses">Addresses</Link>
               </Button>
-              <Button variant="outline" size="sm" asChild>
+              <Button variant="outline" size="sm" className="h-8 px-2.5 text-xs sm:h-9 sm:px-3" asChild>
                 <Link href="/account/orders">My Orders</Link>
               </Button>
             </div>
@@ -290,34 +290,34 @@ export default function CustomerProfilePage() {
           </Card>
         ) : profile ? (
           <Card className="overflow-hidden">
-            <CardHeader className="bg-background/50">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                <Avatar className="h-16 w-16 border border-forest-200">
+            <CardHeader className="bg-background/50 p-4 sm:p-6">
+              <div className="flex flex-row items-center gap-3 sm:gap-4">
+                <Avatar className="h-12 w-12 shrink-0 border border-forest-200 sm:h-16 sm:w-16">
                   {previewAvatarUrl && (
                     <AvatarImage
                       src={previewAvatarUrl}
                       alt={profile.name || "Profile avatar"}
                     />
                   )}
-                  <AvatarFallback className="bg-forest-50 text-lg font-semibold text-forest-800">
+                  <AvatarFallback className="bg-forest-50 text-base font-semibold text-forest-800 sm:text-lg">
                     {getInitials(profile.name, profile.email)}
                   </AvatarFallback>
                 </Avatar>
 
                 <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <CardTitle className="truncate font-display text-2xl">
+                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                    <CardTitle className="truncate font-display text-lg sm:text-2xl">
                       {profile.name}
                     </CardTitle>
-                    <Badge variant="secondary" className="capitalize">
+                    <Badge variant="secondary" className="text-[10px] capitalize sm:text-xs">
                       {profile.role.replaceAll("_", " ")}
                     </Badge>
                   </div>
-                  <CardDescription className="mt-1 truncate">
+                  <CardDescription className="mt-0.5 truncate text-xs sm:mt-1 sm:text-sm">
                     {profile.email}
                   </CardDescription>
                   {profile.phone && (
-                    <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                    <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums sm:mt-1 sm:text-xs">
                       Phone: {profile.phone}
                     </p>
                   )}
@@ -328,7 +328,7 @@ export default function CustomerProfilePage() {
             <Separator />
 
             <form onSubmit={(e) => void handleSubmit(e)}>
-              <CardContent className="space-y-5 pt-6">
+              <CardContent className="space-y-4 p-4 pt-4 sm:space-y-5 sm:p-6 sm:pt-6">
                 <div>
                   <label
                     htmlFor="profile-email"
@@ -419,7 +419,7 @@ export default function CustomerProfilePage() {
                 </div>
               </CardContent>
 
-              <CardFooter className="flex flex-wrap justify-between gap-3 border-t border-border/60 bg-background/40 pt-4">
+              <CardFooter className="flex flex-wrap justify-between gap-2 border-t border-border/60 bg-background/40 p-4 pt-3 sm:gap-3 sm:p-6 sm:pt-4">
                 <Button
                   type="button"
                   variant="outline"

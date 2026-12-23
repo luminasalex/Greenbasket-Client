@@ -285,24 +285,24 @@ function ShopPageContent() {
       <div className="flex min-h-screen flex-col bg-background text-foreground">
         <Navbar />
         <main className="flex-1">
-          <section className="py-10 sm:py-12">
+          <section className="py-5 sm:py-12">
             <div className="gb-container">
-              <div className="mb-8">
-                <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground">
+              <div className="mb-4 sm:mb-8">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-3xl">
                   Shop All Groceries
                 </h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">
+                <p className="mt-1 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
                   Loading available products...
                 </p>
               </div>
-              <Skeleton className="mb-8 h-28 w-full rounded-xl" />
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                <Skeleton className="h-80 rounded-xl" />
-                <Skeleton className="h-80 rounded-xl" />
-                <Skeleton className="h-80 rounded-xl" />
-                <Skeleton className="h-80 rounded-xl" />
-                <Skeleton className="h-80 rounded-xl" />
-                <Skeleton className="h-80 rounded-xl" />
+              <Skeleton className="mb-4 h-24 w-full rounded-xl sm:mb-8 sm:h-28" />
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+                <Skeleton className="h-56 rounded-xl sm:h-80" />
+                <Skeleton className="h-56 rounded-xl sm:h-80" />
+                <Skeleton className="h-56 rounded-xl sm:h-80" />
+                <Skeleton className="h-56 rounded-xl sm:h-80" />
+                <Skeleton className="h-56 rounded-xl sm:h-80" />
+                <Skeleton className="h-56 rounded-xl sm:h-80" />
               </div>
             </div>
           </section>
@@ -372,35 +372,87 @@ function ShopPageContent() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
       <main className="flex-1">
-        <section className="border-t border-border/70 py-10 sm:py-14">
+        <section className="border-t border-border/70 py-5 sm:py-14">
           <div className="gb-container">
-            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+            <div className="mb-3 flex flex-wrap items-end justify-between gap-2 sm:mb-8 sm:gap-4">
               <div>
-                <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+                <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
                   Shop All Groceries
                 </h1>
-                <p className="mt-1.5 text-sm text-muted-foreground tabular-nums">
+                <p className="mt-0.5 text-xs text-muted-foreground tabular-nums sm:mt-1.5 sm:text-sm">
                   Showing {state.products.length} of {state.total} products
                 </p>
               </div>
             </div>
 
-            <div className="mb-8 rounded-xl border border-border/80 bg-white p-5 shadow-card sm:p-6">
+            {state.categories.length > 0 && (
+              <div
+                aria-label="Quick category filter"
+                className="no-scrollbar -mx-3 mb-3 flex snap-x gap-1.5 overflow-x-auto px-3 pb-0.5 sm:hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() =>
+                    setState((prev) => ({
+                      ...prev,
+                      selectedCategory: "",
+                      selectedSubcategory: "",
+                      page: 1,
+                      isWaitingForLoadMore: false,
+                    }))
+                  }
+                  className={`shrink-0 snap-start rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                    state.selectedCategory === ""
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-white text-foreground"
+                  }`}
+                >
+                  All
+                </button>
+                {state.categories.map((cat) => {
+                  const active = state.selectedCategory === cat.slug;
+                  return (
+                    <button
+                      key={cat.id}
+                      type="button"
+                      onClick={() =>
+                        setState((prev) => ({
+                          ...prev,
+                          selectedCategory: cat.slug,
+                          selectedSubcategory: "",
+                          page: 1,
+                          isWaitingForLoadMore: false,
+                        }))
+                      }
+                      className={`shrink-0 snap-start rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        active
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-white text-foreground"
+                      }`}
+                    >
+                      {cat.name}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            <div className="mb-4 rounded-xl border border-border/80 bg-white p-3 shadow-card sm:mb-8 sm:p-6">
               <form
                 onSubmit={handleSearch}
-                className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5"
+                className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-5"
               >
-                <div className="min-w-0">
+                <div className="col-span-2 min-w-0 sm:col-span-1">
                   <label
                     htmlFor="shop-search"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:mb-1.5 sm:text-xs"
                   >
                     Search products
                   </label>
-                  <div className="flex gap-2">
+                  <div className="flex gap-1.5 sm:gap-2">
                     <div className="relative min-w-0 flex-1">
                       <Search
-                        className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+                        className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground sm:left-3 sm:h-4 sm:w-4"
                         aria-hidden="true"
                       />
                       <input
@@ -410,10 +462,13 @@ function ShopPageContent() {
                         onChange={(event) => setSearchInput(event.target.value)}
                         maxLength={200}
                         placeholder="Search groceries..."
-                        className="gb-field pl-9"
+                        className="gb-field h-9 pl-8 text-[13px] sm:h-11 sm:pl-9 sm:text-sm"
                       />
                     </div>
-                    <Button type="submit" className="h-11 shrink-0 px-4">
+                    <Button
+                      type="submit"
+                      className="h-9 shrink-0 px-3 text-xs sm:h-11 sm:px-4 sm:text-sm"
+                    >
                       Search
                     </Button>
                   </div>
@@ -422,7 +477,7 @@ function ShopPageContent() {
                 <div className="min-w-0">
                   <label
                     htmlFor="shop-subcategory"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:mb-1.5 sm:text-xs"
                   >
                     Subcategory
                   </label>
@@ -438,7 +493,7 @@ function ShopPageContent() {
                         isWaitingForLoadMore: false,
                       }))
                     }
-                    className="gb-select"
+                    className="gb-select h-9 text-xs sm:h-11 sm:text-sm"
                   >
                     <option value="">All subcategories</option>
                     {state.categories
@@ -454,7 +509,7 @@ function ShopPageContent() {
                 <div className="min-w-0">
                   <label
                     htmlFor="shop-category"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:mb-1.5 sm:text-xs"
                   >
                     Category
                   </label>
@@ -462,7 +517,7 @@ function ShopPageContent() {
                     id="shop-category"
                     onChange={handleCategoryChange}
                     value={state.selectedCategory}
-                    className="gb-select"
+                    className="gb-select h-9 text-xs sm:h-11 sm:text-sm"
                   >
                     <option value="">All Categories</option>
                     {state.categories.map((cat) => (
@@ -476,7 +531,7 @@ function ShopPageContent() {
                 <div className="min-w-0">
                   <label
                     htmlFor="shop-availability"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:mb-1.5 sm:text-xs"
                   >
                     Availability
                   </label>
@@ -494,7 +549,7 @@ function ShopPageContent() {
                       }))
                     }
                     value={state.availability}
-                    className="gb-select"
+                    className="gb-select h-9 text-xs sm:h-11 sm:text-sm"
                   >
                     <option value="all">All products</option>
                     <option value="in-stock">In stock</option>
@@ -505,7 +560,7 @@ function ShopPageContent() {
                 <div className="min-w-0">
                   <label
                     htmlFor="shop-sort"
-                    className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+                    className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-muted-foreground sm:mb-1.5 sm:text-xs"
                   >
                     Sort by
                   </label>
@@ -513,7 +568,7 @@ function ShopPageContent() {
                     id="shop-sort"
                     onChange={handleSortChange}
                     value={state.sortBy}
-                    className="gb-select"
+                    className="gb-select h-9 text-xs sm:h-11 sm:text-sm"
                   >
                     <option value="price-low">Price: Low to High</option>
                     <option value="price-high">Price: High to Low</option>
@@ -524,7 +579,7 @@ function ShopPageContent() {
               </form>
             </div>
 
-            <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
               {state.products.map((product) => {
                 const imageUrl = Array.isArray(product.images)
                   ? product.images.find(isHttpImageUrl)
@@ -549,40 +604,40 @@ function ShopPageContent() {
                       href={`/product/${encodeURIComponent(product.slug)}`}
                       className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
                     >
-                      <div className="relative aspect-[4/3] w-full overflow-hidden bg-forest-50/70">
+                      <div className="relative aspect-square w-full overflow-hidden bg-forest-50/70 sm:aspect-[4/3]">
                         {imageUrl ? (
                           <Image
                             src={imageUrl}
                             alt={product.name}
                             fill
                             unoptimized
-                            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 50vw, 33vw"
+                            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 50vw, 33vw"
                             className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />
                         ) : (
-                          <div className="flex h-full w-full flex-col items-center justify-center gap-1.5 text-forest-700/60">
+                          <div className="flex h-full w-full flex-col items-center justify-center gap-1 text-forest-700/60 sm:gap-1.5">
                             <ShoppingBasket
-                              className="h-8 w-8"
+                              className="h-6 w-6 sm:h-8 sm:w-8"
                               aria-hidden="true"
                             />
-                            <span className="text-xs font-medium">No image</span>
+                            <span className="text-[11px] font-medium sm:text-xs">No image</span>
                           </div>
                         )}
                       </div>
 
-                      <div className="flex flex-1 flex-col p-4 sm:p-5">
-                        <h2 className="line-clamp-2 text-base font-semibold leading-snug text-foreground">
+                      <div className="flex flex-1 flex-col p-2.5 sm:p-5">
+                        <h2 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground sm:text-base sm:leading-snug">
                           {product.name}
                         </h2>
 
-                        <p className="mt-1.5 line-clamp-1 text-xs text-muted-foreground">
+                        <p className="mt-1 line-clamp-1 text-[10px] text-muted-foreground sm:mt-1.5 sm:text-xs">
                           {[categoryName, product.unit]
                             .filter(Boolean)
                             .join(" · ")}
                         </p>
 
                         <p
-                          className={`mt-2 text-xs font-semibold tabular-nums ${
+                          className={`mt-1 text-[10px] font-semibold tabular-nums sm:mt-2 sm:text-xs ${
                             product.stock > 0
                               ? "text-forest-700"
                               : "text-destructive"
@@ -593,12 +648,12 @@ function ShopPageContent() {
                             : "Out of stock"}
                         </p>
 
-                        <div className="mt-auto flex items-baseline gap-2 pt-3 tabular-nums">
-                          <span className="text-lg font-bold text-primary">
+                        <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-2 tabular-nums sm:gap-2 sm:pt-3">
+                          <span className="text-sm font-bold text-primary sm:text-lg">
                             {formatCurrency(prices.current)}
                           </span>
                           {prices.regular !== undefined && (
-                            <span className="text-sm text-muted-foreground line-through">
+                            <span className="text-[11px] text-muted-foreground line-through sm:text-sm">
                               {formatCurrency(prices.regular)}
                             </span>
                           )}
@@ -606,12 +661,12 @@ function ShopPageContent() {
                       </div>
                     </Link>
 
-                    <div className="border-t border-border/60 bg-background/40 p-4">
-                      <div className="grid grid-cols-2 gap-2">
+                    <div className="border-t border-border/60 bg-background/40 p-2 sm:p-4">
+                      <div className="grid grid-cols-2 gap-1.5 sm:gap-2">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-10 whitespace-nowrap"
+                          className="h-8 whitespace-nowrap px-1.5 text-[11px] sm:h-10 sm:px-3 sm:text-xs"
                           onClick={() => handleCartAction(product, false)}
                           disabled={
                             authLoading ||
@@ -620,13 +675,18 @@ function ShopPageContent() {
                           }
                         >
                           {cartAction?.productId === product._id &&
-                          cartAction.type === "add"
-                            ? "Adding..."
-                            : "Add to Cart"}
+                          cartAction.type === "add" ? (
+                            "..."
+                          ) : (
+                            <>
+                              <span className="sm:hidden">Add</span>
+                              <span className="hidden sm:inline">Add to Cart</span>
+                            </>
+                          )}
                         </Button>
                         <Button
                           size="sm"
-                          className="h-10 whitespace-nowrap"
+                          className="h-8 whitespace-nowrap px-1.5 text-[11px] sm:h-10 sm:px-3 sm:text-xs"
                           onClick={() => handleCartAction(product, true)}
                           disabled={
                             authLoading ||
@@ -635,14 +695,19 @@ function ShopPageContent() {
                           }
                         >
                           {cartAction?.productId === product._id &&
-                          cartAction.type === "buy"
-                            ? "Adding..."
-                            : "Buy Now"}
+                          cartAction.type === "buy" ? (
+                            "..."
+                          ) : (
+                            <>
+                              <span className="sm:hidden">Buy</span>
+                              <span className="hidden sm:inline">Buy Now</span>
+                            </>
+                          )}
                         </Button>
                       </div>
                       <Link
                         href={`/product/${encodeURIComponent(product.slug)}`}
-                        className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg text-xs font-semibold text-primary transition-colors hover:bg-forest-50 hover:text-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        className="mt-1.5 inline-flex h-7 w-full items-center justify-center rounded-lg text-[11px] font-semibold text-primary transition-colors hover:bg-forest-50 hover:text-forest-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:mt-2 sm:h-9 sm:text-xs"
                       >
                         View Details
                       </Link>

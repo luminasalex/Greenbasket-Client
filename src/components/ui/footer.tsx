@@ -10,11 +10,11 @@ import { BrandLogo } from "@/components/ui/brand-logo";
 export function Footer() {
   return (
     <footer className="border-t border-border/80 bg-white text-foreground">
-      <div className="gb-container py-12">
-        <div className="flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
-          <div className="space-y-3">
-            <BrandLogo imageClassName="h-12 w-auto object-contain" />
-            <p className="max-w-sm text-sm leading-relaxed text-muted-foreground">
+      <div className="gb-container py-6 pb-20 md:py-12">
+        <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between md:gap-8">
+          <div className="space-y-2 md:space-y-3">
+            <BrandLogo imageClassName="h-9 w-auto object-contain md:h-12" />
+            <p className="max-w-sm text-xs leading-relaxed text-muted-foreground md:text-sm">
               Fresh everyday groceries, thoughtfully organized for simple local
               delivery and secure checkout.
             </p>
@@ -22,7 +22,7 @@ export function Footer() {
 
           <nav
             aria-label="Footer navigation"
-            className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-muted-foreground"
+            className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-medium text-muted-foreground md:gap-x-6 md:gap-y-3 md:text-sm"
           >
             <Link
               href="/"
@@ -59,7 +59,7 @@ export function Footer() {
           </nav>
         </div>
 
-        <div className="mt-8 flex flex-col gap-2 border-t border-border/70 pt-6 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-5 flex flex-col gap-1 border-t border-border/70 pt-4 text-[11px] text-muted-foreground sm:flex-row sm:items-center sm:justify-between md:mt-8 md:gap-2 md:pt-6 md:text-xs">
           <p>2026 GreenBasket · Online Grocery Marketplace</p>
           <p>Fresh produce &amp; pantry essentials delivered with care.</p>
         </div>

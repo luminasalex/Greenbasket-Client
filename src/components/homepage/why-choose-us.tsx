@@ -61,20 +61,20 @@ export function WhyChooseUs() {
   };
 
   return (
-    <section className="border-y border-border/70 bg-white py-14 sm:py-16">
+    <section className="border-y border-border/70 bg-white py-7 sm:py-16">
       <div className="gb-container">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <h2 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+        <div className="mx-auto mb-5 max-w-2xl text-center sm:mb-10">
+          <h2 className="font-display text-lg font-semibold tracking-tight text-foreground sm:text-3xl">
             Why Choose GreenBasket?
           </h2>
-          <p className="mt-3 text-sm leading-relaxed text-muted-foreground sm:text-base">
+          <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground sm:mt-3 sm:text-base">
             We&apos;re committed to providing the freshest groceries and finest
             service for your family&apos;s table.
           </p>
         </div>
 
         <motion.div
-          className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
           initial={reducedMotion ? false : { opacity: 0, y: 16 }}
           whileInView={reducedMotion ? undefined : { opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
@@ -85,19 +85,19 @@ export function WhyChooseUs() {
               key={reason.id}
               whileHover={reducedMotion ? undefined : { y: -2 }}
               transition={{ duration: reducedMotion ? 0 : 0.2 }}
-              className={`rounded-xl border border-border/80 bg-background/60 p-6 transition-all hover:border-forest-200 hover:bg-white hover:shadow-card ${
+              className={`rounded-lg border border-border/80 bg-background/60 p-3 transition-all hover:border-forest-200 hover:bg-white hover:shadow-card sm:rounded-xl sm:p-6 ${
                 reducedMotion ? "" : "group"
               }`}
             >
-              <div className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-forest-50 text-forest-800 ring-1 ring-forest-200/70 transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+              <div className="mb-2.5 inline-flex h-8 w-8 items-center justify-center rounded-lg bg-forest-50 text-forest-800 ring-1 ring-forest-200/70 transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:mb-4 sm:h-11 sm:w-11 sm:rounded-xl">
                 {renderIcon(reason.id)}
               </div>
 
-              <h3 className="text-base font-semibold leading-snug text-foreground">
+              <h3 className="text-xs font-semibold leading-snug text-foreground sm:text-base">
                 {reason.title}
               </h3>
 
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-1 text-[11px] leading-snug text-muted-foreground sm:mt-2 sm:text-sm sm:leading-relaxed">
                 {reason.description}
               </p>
             </motion.div>

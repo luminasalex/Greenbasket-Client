@@ -182,13 +182,13 @@ export default function CartPage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="gb-container flex-1 py-8 sm:py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <main className="gb-container flex-1 py-5 sm:py-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Shopping Cart
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
               Review your items before proceeding to checkout.
             </p>
           </div>
@@ -198,7 +198,7 @@ export default function CartPage() {
               size="sm"
               onClick={() => void handleClearCart()}
               disabled={isClearing || busyItemId !== null}
-              className="border-red-200 text-red-700 hover:bg-red-50 hover:text-red-800"
+              className="h-8 border-red-200 px-2.5 text-xs text-red-700 hover:bg-red-50 hover:text-red-800 sm:h-9 sm:px-3"
             >
               {isClearing ? (
                 <Loader2 className="animate-spin" />
@@ -285,9 +285,9 @@ export default function CartPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid items-start gap-6 lg:grid-cols-3">
+          <div className="grid items-start gap-4 sm:gap-6 lg:grid-cols-3">
             {/* Cart Items */}
-            <div className="space-y-4 lg:col-span-2">
+            <div className="space-y-3 sm:space-y-4 lg:col-span-2">
               {items.map((item) => {
                 const product = productsById.get(item.productId);
                 const imageUrl = getFirstValidImageUrl(product?.images);
@@ -307,9 +307,9 @@ export default function CartPage() {
                     key={item.productId}
                     className="overflow-hidden transition-shadow hover:shadow-card-hover"
                   >
-                    <CardContent className="p-4 sm:p-5">
-                      <div className="flex flex-col gap-4 sm:flex-row">
-                        <div className="flex h-32 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border/60 bg-forest-50/70 sm:h-28 sm:w-28">
+                    <CardContent className="p-3 sm:p-5">
+                      <div className="flex flex-row gap-3 sm:gap-4">
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border/60 bg-forest-50/70 sm:h-28 sm:w-28 sm:rounded-xl">
                           {imageUrl ? (
                             <Image
                               src={imageUrl}
@@ -320,28 +320,28 @@ export default function CartPage() {
                               className="h-full w-full object-cover"
                             />
                           ) : (
-                            <span className="text-xs font-medium text-forest-700/60">
+                            <span className="text-[10px] font-medium text-forest-700/60 sm:text-xs">
                               No image
                             </span>
                           )}
                         </div>
 
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-start justify-between gap-3">
+                          <div className="flex items-start justify-between gap-2 sm:gap-3">
                             <div className="min-w-0">
                               {product ? (
                                 <Link
                                   href={`/product/${product.slug}`}
-                                  className="line-clamp-2 text-base font-semibold leading-snug text-foreground transition-colors hover:text-primary"
+                                  className="line-clamp-2 text-sm font-semibold leading-snug text-foreground transition-colors hover:text-primary sm:text-base"
                                 >
                                   {product.name}
                                 </Link>
                               ) : (
-                                <p className="text-base font-semibold text-foreground">
+                                <p className="text-sm font-semibold text-foreground sm:text-base">
                                   Unavailable product
                                 </p>
                               )}
-                              <p className="mt-1 text-xs text-muted-foreground tabular-nums">
+                              <p className="mt-0.5 text-[11px] text-muted-foreground tabular-nums sm:mt-1 sm:text-xs">
                                 {product
                                   ? `${product.unit} · ${product.stock} in stock`
                                   : `Product ID: ${item.productId}`}
@@ -356,19 +356,19 @@ export default function CartPage() {
                               }
                               disabled={isBusy}
                               aria-label="Remove item"
-                              className="h-9 w-9 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600"
+                              className="h-7 w-7 shrink-0 text-muted-foreground hover:bg-red-50 hover:text-red-600 sm:h-9 sm:w-9"
                             >
                               {busyItemId === item.productId ? (
-                                <Loader2 className="animate-spin" />
+                                <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                               ) : (
-                                <Trash2 className="h-4 w-4" />
+                                <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                               )}
                             </Button>
                           </div>
 
                           {(isUnavailable || exceedsStock) && (
-                            <div className="mt-2.5">
-                              <Badge variant="destructive">
+                            <div className="mt-1.5 sm:mt-2.5">
+                              <Badge variant="destructive" className="text-[10px] sm:text-xs">
                                 {isUnavailable
                                   ? "Currently unavailable — remove to checkout"
                                   : `Only ${product.stock} left in stock`}
@@ -376,13 +376,13 @@ export default function CartPage() {
                             </div>
                           )}
 
-                          <div className="mt-4 flex flex-wrap items-center justify-between gap-4 border-t border-border/60 pt-3.5">
+                          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5 sm:mt-4 sm:gap-4 sm:pt-3.5">
                             {/* Quantity controls */}
                             <div className="inline-flex items-center rounded-lg border border-input bg-white p-0.5">
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-8 w-8 rounded-md"
+                                className="h-7 w-7 rounded-md sm:h-8 sm:w-8"
                                 onClick={() =>
                                   void handleUpdateQuantity(
                                     item.productId,
@@ -392,15 +392,15 @@ export default function CartPage() {
                                 disabled={isBusy || item.quantity <= 1}
                                 aria-label="Decrease quantity"
                               >
-                                <Minus className="h-3.5 w-3.5" />
+                                <Minus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                               </Button>
-                              <span className="min-w-[2.5rem] text-center text-sm font-semibold tabular-nums">
+                              <span className="min-w-[2rem] text-center text-xs font-semibold tabular-nums sm:min-w-[2.5rem] sm:text-sm">
                                 {item.quantity}
                               </span>
                               <Button
                                 variant="ghost"
                                 size="icon"
-                                className="h-8 w-8 rounded-md"
+                                className="h-7 w-7 rounded-md sm:h-8 sm:w-8"
                                 onClick={() =>
                                   void handleUpdateQuantity(
                                     item.productId,
@@ -414,7 +414,7 @@ export default function CartPage() {
                                 }
                                 aria-label="Increase quantity"
                               >
-                                <Plus className="h-3.5 w-3.5" />
+                                <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" />
                               </Button>
                             </div>
 
@@ -422,24 +422,24 @@ export default function CartPage() {
                             <div className="text-right tabular-nums">
                               {effectiveUnitPrice !== undefined ? (
                                 <>
-                                  <div className="flex items-baseline justify-end gap-2">
+                                  <div className="flex items-baseline justify-end gap-1.5 sm:gap-2">
                                     {hasDiscount && (
-                                      <span className="text-xs text-muted-foreground line-through">
+                                      <span className="text-[10px] text-muted-foreground line-through sm:text-xs">
                                         {formatCurrency(product.price)}
                                       </span>
                                     )}
-                                    <span className="text-xs text-muted-foreground">
+                                    <span className="text-[10px] text-muted-foreground sm:text-xs">
                                       {formatCurrency(effectiveUnitPrice)} each
                                     </span>
                                   </div>
-                                  <p className="text-base font-bold text-primary">
+                                  <p className="text-sm font-bold text-primary sm:text-base">
                                     {formatCurrency(
                                       effectiveUnitPrice * item.quantity,
                                     )}
                                   </p>
                                 </>
                               ) : (
-                                <p className="text-xs text-muted-foreground">
+                                <p className="text-[11px] text-muted-foreground sm:text-xs">
                                   Price confirmed at checkout
                                 </p>
                               )}
@@ -454,17 +454,17 @@ export default function CartPage() {
             </div>
 
             {/* Summary Sidebar */}
-            <Card className="sticky top-24">
-              <CardHeader>
-                <CardTitle className="font-display text-xl">
+            <Card className="lg:sticky lg:top-24">
+              <CardHeader className="p-4 pb-3 sm:p-6 sm:pb-6">
+                <CardTitle className="font-display text-lg sm:text-xl">
                   Order Summary
                 </CardTitle>
-                <p className="text-xs text-muted-foreground tabular-nums">
+                <p className="text-[11px] text-muted-foreground tabular-nums sm:text-xs">
                   Estimated from live product prices ({summary.itemCount}{" "}
                   {summary.itemCount === 1 ? "item" : "items"})
                 </p>
               </CardHeader>
-              <CardContent className="space-y-3 text-sm tabular-nums">
+              <CardContent className="space-y-2.5 p-4 pt-0 text-xs tabular-nums sm:space-y-3 sm:p-6 sm:pt-0 sm:text-sm">
                 <div className="flex justify-between text-muted-foreground">
                   <span>Subtotal</span>
                   <span className="font-medium text-foreground">

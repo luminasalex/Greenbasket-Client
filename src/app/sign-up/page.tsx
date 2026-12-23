@@ -104,14 +104,14 @@ export default function SignUpPage() {
   };
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-forest-50/70 via-background to-background px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-border/80 bg-card p-6 shadow-card sm:p-8">
-        <div className="mb-6 flex flex-col items-start">
-          <BrandLogo className="mb-5" imageClassName="h-16 w-auto object-contain" priority />
-          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-forest-50/70 via-background to-background px-3 py-6 sm:px-4 sm:py-10">
+      <div className="w-full max-w-md rounded-2xl border border-border/80 bg-card p-5 shadow-card sm:p-8">
+        <div className="mb-5 flex flex-col items-start sm:mb-6">
+          <BrandLogo className="mb-4 sm:mb-5" imageClassName="h-12 w-auto object-contain sm:h-16" priority />
+          <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
             Create account
           </h1>
-          <p className="mt-1.5 text-sm text-muted-foreground">
+          <p className="mt-1 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
             Join GreenBasket today
           </p>
         </div>

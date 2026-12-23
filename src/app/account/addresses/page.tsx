@@ -257,19 +257,19 @@ export default function AddressesPage() {
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6 sm:py-10">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3 py-5 sm:px-6 sm:py-10">
+        <div className="mb-4 flex flex-wrap items-end justify-between gap-3 sm:mb-8 sm:gap-4">
           <div>
-            <h1 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+            <h1 className="font-display text-xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Saved Addresses
             </h1>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 text-xs text-muted-foreground sm:mt-1.5 sm:text-sm">
               Manage your delivery addresses for faster checkout.
             </p>
           </div>
           {isAuthenticated && (
-            <Button onClick={openAddDialog}>
-              <Plus />
+            <Button size="sm" className="h-8 px-3 text-xs sm:h-10 sm:px-4 sm:text-sm" onClick={openAddDialog}>
+              <Plus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
               Add Address
             </Button>
           )}
@@ -365,7 +365,7 @@ export default function AddressesPage() {
             </CardFooter>
           </Card>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {addresses.map((address) => {
               const isBusy = busyAddressId === address._id;
               return (
@@ -377,23 +377,23 @@ export default function AddressesPage() {
                       : "transition-shadow hover:shadow-card-hover"
                   }
                 >
-                  <CardHeader className="pb-3">
+                  <CardHeader className="p-3.5 pb-2 sm:p-6 sm:pb-3">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-forest-50 text-primary">
-                          <MapPin className="h-4 w-4" aria-hidden="true" />
+                        <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-forest-50 text-primary sm:h-8 sm:w-8">
+                          <MapPin className="h-3.5 w-3.5 sm:h-4 sm:w-4" aria-hidden="true" />
                         </span>
-                        <CardTitle className="text-base capitalize">
+                        <CardTitle className="text-sm capitalize sm:text-base">
                           {address.label}
                         </CardTitle>
                       </div>
                       {address.isDefault && (
-                        <Badge variant="secondary">Default</Badge>
+                        <Badge variant="secondary" className="text-[10px] sm:text-xs">Default</Badge>
                       )}
                     </div>
                   </CardHeader>
 
-                  <CardContent className="space-y-1 text-sm text-muted-foreground">
+                  <CardContent className="space-y-0.5 p-3.5 pt-0 text-xs text-muted-foreground sm:space-y-1 sm:p-6 sm:pt-0 sm:text-sm">
                     <p className="font-semibold text-foreground">
                       {address.firstName} {address.lastName}
                     </p>
@@ -402,23 +402,24 @@ export default function AddressesPage() {
                       {address.city}, {address.state} {address.zipCode}
                     </p>
                     <p>{address.country}</p>
-                    <p className="pt-1.5 text-xs tabular-nums">
+                    <p className="pt-1 text-[11px] tabular-nums sm:pt-1.5 sm:text-xs">
                       Phone: {address.phone}
                     </p>
                   </CardContent>
 
-                  <CardFooter className="flex flex-wrap gap-2 border-t border-border/60 bg-background/40 pt-3">
+                  <CardFooter className="flex flex-wrap gap-1.5 border-t border-border/60 bg-background/40 p-3 pt-2.5 sm:gap-2 sm:p-6 sm:pt-3">
                     {!address.isDefault && (
                       <Button
                         variant="outline"
                         size="sm"
+                        className="h-8 px-2.5 text-xs sm:h-9 sm:px-3"
                         disabled={isBusy}
                         onClick={() => void handleSetDefault(address._id)}
                       >
                         {isBusy ? (
-                          <Loader2 className="animate-spin" />
+                          <Loader2 className="h-3.5 w-3.5 animate-spin sm:h-4 sm:w-4" />
                         ) : (
-                          <Star />
+                          <Star className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                         )}
                         Set Default
                       </Button>
@@ -426,10 +427,11 @@ export default function AddressesPage() {
                     <Button
                       variant="outline"
                       size="sm"
+                      className="h-8 px-2.5 text-xs sm:h-9 sm:px-3"
                       disabled={isBusy}
                       onClick={() => openEditDialog(address)}
                     >
-                      <Pencil />
+                      <Pencil className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       Edit
                     </Button>
                     <Button
@@ -437,9 +439,9 @@ export default function AddressesPage() {
                       size="sm"
                       disabled={isBusy}
                       onClick={() => setDeleteTarget(address)}
-                      className="text-red-700 hover:bg-red-50 hover:text-red-800"
+                      className="h-8 px-2.5 text-xs text-red-700 hover:bg-red-50 hover:text-red-800 sm:h-9 sm:px-3"
                     >
-                      <Trash2 />
+                      <Trash2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                       Delete
                     </Button>
                   </CardFooter>

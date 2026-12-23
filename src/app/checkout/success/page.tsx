@@ -195,17 +195,17 @@ function OrderSuccessContent() {
   }
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-4 sm:space-y-6">
       <Card className="border-forest-200 bg-forest-50/90">
-        <CardContent className="flex flex-col items-start gap-4 p-6 sm:flex-row sm:items-center">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
-            <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
+        <CardContent className="flex flex-row items-start gap-3 p-4 sm:items-center sm:gap-4 sm:p-6">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground sm:h-12 sm:w-12">
+            <CheckCircle2 className="h-5 w-5 sm:h-6 sm:w-6" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-display text-2xl font-semibold text-forest-950 sm:text-3xl">
+            <h1 className="font-display text-xl font-semibold text-forest-950 sm:text-3xl">
               Order Placed Successfully!
             </h1>
-            <p className="mt-1 text-sm leading-relaxed text-forest-800">
+            <p className="mt-0.5 text-xs leading-relaxed text-forest-800 sm:mt-1 sm:text-sm">
               Thank you for shopping with GreenBasket.{" "}
               {orders.every((order) => order.paymentProvider === "cod")
                 ? "Pay the delivery person when your order arrives. You can track its status below."
@@ -219,19 +219,19 @@ function OrderSuccessContent() {
 
       {orders.map((order) => (
         <Card key={order._id}>
-          <CardHeader className="space-y-2 border-b border-border/60 bg-background/40">
+          <CardHeader className="space-y-2 border-b border-border/60 bg-background/40 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <CardTitle className="text-lg font-semibold">
+              <CardTitle className="break-all text-base font-semibold sm:text-lg">
                 Order #{order._id}
               </CardTitle>
-              <div className="flex flex-wrap items-center gap-2">
-                <Badge className="capitalize">
+              <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <Badge className="text-[10px] capitalize sm:text-xs">
                   {order.status.replaceAll("_", " ")}
                 </Badge>
-                <Badge variant="outline" className="capitalize">
+                <Badge variant="outline" className="text-[10px] capitalize sm:text-xs">
                   Payment: {order.paymentStatus}
                 </Badge>
-                <Badge variant="secondary">
+                <Badge variant="secondary" className="text-[10px] sm:text-xs">
                   {order.paymentProvider === "sslcommerz"
                     ? "SSLCommerz (Sandbox / Test Mode)"
                     : "Cash on Delivery (COD)"}
@@ -239,7 +239,7 @@ function OrderSuccessContent() {
                 <PaymentNowButton order={order} />
               </div>
             </div>
-            <p className="text-xs text-muted-foreground">
+            <p className="text-[11px] text-muted-foreground sm:text-xs">
               Placed on{" "}
               {new Date(order.createdAt).toLocaleString("en-US", {
                 dateStyle: "medium",
@@ -248,7 +248,7 @@ function OrderSuccessContent() {
             </p>
           </CardHeader>
 
-          <CardContent className="space-y-5 pt-5">
+          <CardContent className="space-y-4 p-4 pt-4 sm:space-y-5 sm:p-6 sm:pt-5">
             {order.paymentProvider === "sslcommerz" && (
               <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-xs leading-relaxed text-sky-900">
                 SSLCommerz is configured in Sandbox/Test Mode. No live payment
@@ -369,7 +369,7 @@ export default function CheckoutSuccessPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <Navbar />
-      <main className="gb-container flex-1 py-10 sm:py-12">
+      <main className="gb-container flex-1 py-5 sm:py-12">
         <Suspense
           fallback={
             <div className="mx-auto max-w-3xl space-y-6">

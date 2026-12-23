@@ -2,8 +2,16 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ChevronDown, Menu, Search, ShoppingCart } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import {
+  ChevronDown,
+  Home,
+  LayoutGrid,
+  Menu,
+  Search,
+  ShoppingCart,
+  User,
+} from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -66,6 +74,7 @@ function CartLink({
 }
 
 export function Navbar() {
+  const pathname = usePathname();
   const router = useRouter();
   const { user, isAuthenticated, loading } = useAuth();
   const [dashboardHref, setDashboardHref] = React.useState("/dashboard");
@@ -237,24 +246,25 @@ export function Navbar() {
 
   if (loading) {
     return (
-      <header className="sticky top-0 z-40 h-16 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
+      <header className="relative z-40 h-12 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 md:sticky md:top-0 md:h-16">
         <div className="gb-container flex h-full items-center justify-between gap-4">
-          <BrandLogo imageClassName="h-10 w-auto object-contain" priority />
-          <span className="text-sm text-muted-foreground">Loading...</span>
+          <BrandLogo imageClassName="h-8 w-auto object-contain md:h-10" priority />
+          <span className="text-xs text-muted-foreground md:text-sm">Loading...</span>
         </div>
       </header>
     );
   }
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <nav
-        aria-label="Main navigation"
-        className="gb-container flex h-16 items-center justify-between gap-4 lg:gap-8"
-      >
-        <div className="flex items-center shrink-0">
-          <BrandLogo imageClassName="h-10 sm:h-11 w-auto object-contain" priority />
-        </div>
+    <>
+      <header className="relative z-40 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85 md:sticky md:top-0">
+        <nav
+          aria-label="Main navigation"
+          className="gb-container flex h-12 items-center justify-between gap-3 md:h-16 md:gap-4 lg:gap-8"
+        >
+          <div className="flex items-center shrink-0">
+            <BrandLogo imageClassName="h-8 w-auto object-contain sm:h-10 md:h-11" priority />
+          </div>
 
         <div className="hidden md:flex items-center gap-6 lg:gap-7">
           <Link
@@ -357,16 +367,16 @@ export function Navbar() {
         )}
 
         {/* Mobile menu button */}
-        <div className="flex items-center gap-2 md:hidden">
+        <div className="flex items-center gap-1.5 md:hidden">
           {showCustomerLinks && (
             <Link
               href="/cart"
               aria-label={`Cart${visibleCartCount ? `, ${visibleCartCount} items` : ""}`}
-              className="relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50"
+              className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50"
             >
               <ShoppingCart className="h-4 w-4" />
               {visibleCartCount > 0 && (
-                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-md bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground">
+                <span className="absolute -right-1 -top-1 inline-flex h-4 min-w-4 items-center justify-center rounded-md bg-primary px-1 text-[10px] font-bold tabular-nums text-primary-foreground">
                   {visibleCartCount}
                 </span>
               )}
@@ -377,9 +387,9 @@ export function Navbar() {
               <button
                 type="button"
                 aria-label="Open navigation menu"
-                className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-foreground transition-colors hover:bg-forest-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
-                <Menu className="h-5 w-5" />
+                <Menu className="h-4.5 w-4.5" />
               </button>
             </SheetTrigger>
 
@@ -475,12 +485,12 @@ export function Navbar() {
       <div className="border-t border-border/70 bg-white">
         <form
           onSubmit={submitNavbarSearch}
-          className="gb-container flex gap-2 py-2.5"
+          className="gb-container flex gap-1.5 py-1.5 md:gap-2 md:py-2.5"
           role="search"
         >
           <div className="relative min-w-0 flex-1">
             <Search
-              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted-foreground md:left-3 md:h-4 md:w-4"
               aria-hidden="true"
             />
             <input
@@ -488,9 +498,9 @@ export function Navbar() {
               value={navbarSearch}
               onChange={(event) => setNavbarSearch(event.target.value)}
               maxLength={200}
-              placeholder="Search products..."
+              placeholder="Search groceries, produce..."
               aria-label="Search products"
-              className="gb-field h-10 pl-9"
+              className="gb-field h-9 min-h-9 py-1.5 pl-8 pr-2.5 text-[13px] md:h-10 md:min-h-10 md:py-2 md:pl-9 md:pr-3.5 md:text-sm"
               onFocus={() => {
                 if (searchSuggestions.length > 0) setShowSuggestions(true);
               }}
@@ -537,12 +547,94 @@ export function Navbar() {
           </div>
           <button
             type="submit"
-            className="h-10 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+            className="h-9 shrink-0 rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground md:h-10 md:px-4 md:text-sm"
           >
             Search
           </button>
         </form>
       </div>
     </header>
+
+      {/* Mobile bottom tab bar for one-handed thumb navigation */}
+      <nav
+        aria-label="Mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-border/80 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden"
+      >
+        <div
+          className={`grid h-14 items-center ${
+            showCustomerLinks ? "grid-cols-4" : "grid-cols-3"
+          }`}
+        >
+          <Link
+            href="/"
+            aria-current={pathname === "/" ? "page" : undefined}
+            className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+              pathname === "/"
+                ? "text-primary font-semibold"
+                : "text-muted-foreground active:text-primary"
+            }`}
+          >
+            <Home className="h-[19px] w-[19px]" aria-hidden="true" />
+            <span className="whitespace-nowrap">Home</span>
+          </Link>
+          <Link
+            href="/shop"
+            aria-current={pathname.startsWith("/shop") ? "page" : undefined}
+            className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+              pathname.startsWith("/shop")
+                ? "text-primary font-semibold"
+                : "text-muted-foreground active:text-primary"
+            }`}
+          >
+            <LayoutGrid className="h-[19px] w-[19px]" aria-hidden="true" />
+            <span className="whitespace-nowrap">Shop</span>
+          </Link>
+          {showCustomerLinks && (
+            <Link
+              href="/cart"
+              aria-current={pathname.startsWith("/cart") ? "page" : undefined}
+              aria-label={`Cart${visibleCartCount ? `, ${visibleCartCount} items` : ""}`}
+              className={`relative flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+                pathname.startsWith("/cart")
+                  ? "text-primary font-semibold"
+                  : "text-muted-foreground active:text-primary"
+              }`}
+            >
+              <span className="relative inline-flex">
+                <ShoppingCart className="h-[19px] w-[19px]" aria-hidden="true" />
+                {visibleCartCount > 0 && (
+                  <span className="absolute -right-2 -top-1.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-1 text-[9px] font-bold tabular-nums text-primary-foreground">
+                    {visibleCartCount}
+                  </span>
+                )}
+              </span>
+              <span className="whitespace-nowrap">Cart</span>
+            </Link>
+          )}
+          <Link
+            href={isAuthenticated ? visibleDashboardHref : "/sign-in"}
+            aria-current={
+              pathname.startsWith("/account") ||
+              pathname.startsWith("/dashboard") ||
+              pathname.startsWith("/sign-in")
+                ? "page"
+                : undefined
+            }
+            className={`flex h-full flex-col items-center justify-center gap-0.5 text-[10px] font-medium transition-colors ${
+              pathname.startsWith("/account") ||
+              pathname.startsWith("/dashboard") ||
+              pathname.startsWith("/sign-in")
+                ? "text-primary font-semibold"
+                : "text-muted-foreground active:text-primary"
+            }`}
+          >
+            <User className="h-[19px] w-[19px]" aria-hidden="true" />
+            <span className="whitespace-nowrap">
+              {isAuthenticated ? "Account" : "Sign in"}
+            </span>
+          </Link>
+        </div>
+      </nav>
+    </>
   );
 }

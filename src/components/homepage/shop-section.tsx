@@ -46,68 +46,79 @@ export function ShopSection() {
   }, []);
 
   return (
-    <section className="border-t border-border/70 py-12 sm:py-14">
+    <section className="border-t border-border/70 py-6 sm:py-14">
       <div className="gb-container">
-        <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.18em] text-primary">
+        <div className="mb-4 flex items-end justify-between gap-3 sm:mb-8 sm:flex-wrap sm:gap-4">
+          <div className="min-w-0">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-primary sm:text-xs sm:tracking-[0.18em]">
               Shop
             </p>
-            <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+            <h2 className="mt-0.5 font-display text-lg font-semibold tracking-tight text-foreground sm:mt-1 sm:text-3xl">
               Explore Groceries
             </h2>
-            <p className="mt-1.5 text-sm text-muted-foreground">
+            <p className="mt-0.5 line-clamp-1 text-xs text-muted-foreground sm:mt-1.5 sm:line-clamp-none sm:text-sm">
               Featured products are shown above; this section includes the rest of the catalog.
             </p>
           </div>
-          <Button asChild variant="outline">
-            <Link href="/shop">View all products</Link>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="h-8 shrink-0 whitespace-nowrap px-2.5 text-xs sm:h-10 sm:px-4 sm:text-sm"
+          >
+            <Link href="/shop">
+              <span className="sm:hidden">View all</span>
+              <span className="hidden sm:inline">View all products</span>
+            </Link>
           </Button>
         </div>
 
         {isLoading ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {Array.from({ length: SHOP_SECTION_PRODUCT_LIMIT }, (_, index) => (
-              <Skeleton key={index} className="h-80 rounded-xl" />
+              <Skeleton key={index} className="h-52 rounded-lg sm:h-80 sm:rounded-xl" />
             ))}
           </div>
         ) : products.length > 0 ? (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {products.map((product) => {
               const imageUrl = product.images?.find(isHttpImageUrl);
               const prices = getProductCardPrices(product);
               return (
                 <article
                   key={product.id}
-                  className="group overflow-hidden rounded-xl border border-border/80 bg-card shadow-card"
+                  className="group flex flex-col overflow-hidden rounded-lg border border-border/80 bg-card shadow-card sm:rounded-xl"
                 >
-                  <Link href={`/product/${encodeURIComponent(product.slug)}`}>
-                    <div className="relative aspect-[4/3] overflow-hidden bg-forest-50/70">
+                  <Link
+                    href={`/product/${encodeURIComponent(product.slug)}`}
+                    className="flex flex-1 flex-col"
+                  >
+                    <div className="relative aspect-square overflow-hidden bg-forest-50/70 sm:aspect-[4/3]">
                       {imageUrl ? (
                         <Image
                           src={imageUrl}
                           alt={product.name}
                           fill
                           unoptimized
-                          sizes="(max-width:639px) 100vw, (max-width:1023px) 50vw, 33vw"
+                          sizes="(max-width:639px) 50vw, (max-width:1023px) 50vw, 33vw"
                           className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
                       ) : (
                         <div className="flex h-full items-center justify-center text-forest-700/60">
-                          <ShoppingBasket className="h-8 w-8" />
+                          <ShoppingBasket className="h-6 w-6 sm:h-8 sm:w-8" />
                         </div>
                       )}
                     </div>
-                    <div className="p-4">
-                      <h3 className="line-clamp-2 text-base font-semibold text-foreground">
+                    <div className="flex flex-1 flex-col p-2.5 sm:p-4">
+                      <h3 className="line-clamp-2 text-[13px] font-semibold leading-tight text-foreground sm:text-base sm:leading-normal">
                         {product.name}
                       </h3>
-                      <div className="mt-3 flex items-baseline gap-2 tabular-nums">
-                        <span className="text-lg font-bold text-primary">
+                      <div className="mt-auto flex flex-wrap items-baseline gap-1.5 pt-1.5 tabular-nums sm:gap-2 sm:pt-3">
+                        <span className="text-sm font-bold text-primary sm:text-lg">
                           {formatCurrency(prices.current)}
                         </span>
                         {prices.regular !== undefined && (
-                          <span className="text-sm text-muted-foreground line-through">
+                          <span className="text-[11px] text-muted-foreground line-through sm:text-sm">
                             {formatCurrency(prices.regular)}
                           </span>
                         )}
@@ -119,7 +130,7 @@ export function ShopSection() {
             })}
           </div>
         ) : (
-          <p className="rounded-xl border border-border/80 bg-white p-8 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border border-border/80 bg-white p-6 text-center text-xs text-muted-foreground sm:p-8 sm:text-sm">
             No shop products are available right now.
           </p>
         )}
