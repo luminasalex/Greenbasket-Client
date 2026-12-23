@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/use-toast";
@@ -20,6 +20,7 @@ export function PaymentNowButton({
   >;
 }) {
   const [isStarting, setIsStarting] = useState(false);
+  const initiationStarted = useRef(false);
 
   if (
     order.paymentStatus !== "pending" ||
@@ -30,7 +31,8 @@ export function PaymentNowButton({
   }
 
   const handlePaymentNow = async () => {
-    if (isStarting) return;
+    if (initiationStarted.current) return;
+    initiationStarted.current = true;
     setIsStarting(true);
 
     try {
@@ -43,14 +45,22 @@ export function PaymentNowButton({
       });
       window.location.assign(initiation.checkoutUrl);
     } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : "";
+      const description =
+        /\b409\b|already (?:been )?attempted|already in progress/i.test(
+          errorMessage,
+        )
+          ? "We couldn't confirm the previous payment session. Check your order status before trying again."
+          : getApiErrorMessage(
+              error,
+              "Please try again or check your order status.",
+            );
       toast({
         title: "Unable to start payment",
-        description: getApiErrorMessage(
-          error,
-          "Please try again or check your order status.",
-        ),
+        description,
         variant: "destructive",
       });
+      initiationStarted.current = false;
       setIsStarting(false);
     }
   };
