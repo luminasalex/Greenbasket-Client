@@ -33,6 +33,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useAuth } from "@/hooks/useAuth";
 import { api } from "@/lib/api";
 import { formatCurrency, getApiErrorMessage } from "@/lib/cart-checkout";
+import { getProductCardPrices } from "@/lib/product-pricing";
 import {
   classifyDashboardProfile,
   type DashboardAccess,
@@ -208,10 +209,22 @@ function ProductRecommendations({
                     <p className="text-xs text-muted-foreground">
                       Per {product.unit}
                     </p>
-                    <div className="mt-auto flex flex-wrap items-center justify-between gap-2 pt-1.5">
-                      <span className="text-sm font-bold tabular-nums text-primary">
-                        {formatCurrency(product.discountPrice ?? product.price)}
-                      </span>
+                    <div className="mt-auto flex flex-wrap items-baseline justify-between gap-2 pt-1.5">
+                      {(() => {
+                        const prices = getProductCardPrices(product);
+                        return (
+                          <div className="flex items-baseline gap-2 tabular-nums">
+                            <span className="text-sm font-bold text-primary">
+                              {formatCurrency(prices.current)}
+                            </span>
+                            {prices.regular !== undefined && (
+                              <span className="text-xs text-muted-foreground line-through">
+                                {formatCurrency(prices.regular)}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })()}
                       <Badge variant="outline" className="tabular-nums">
                         {product.stock} in stock
                       </Badge>

@@ -21,6 +21,7 @@ import {
   type CartMutationResponse,
 } from "@/lib/cart-checkout";
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url";
+import { getProductCardPrices } from "@/lib/product-pricing";
 
 interface Product {
   _id: string;
@@ -409,7 +410,7 @@ export default function ShopPage() {
                 const imageUrl = Array.isArray(product.images)
                   ? product.images.find(isHttpImageUrl)
                   : undefined;
-                const displayPrice = product.discountPrice ?? product.price;
+                const prices = getProductCardPrices(product);
                 const categoryName = product.categoryId
                   ? (state.categories.find(
                       (category) => category._id === product.categoryId,
@@ -471,14 +472,13 @@ export default function ShopPage() {
 
                         <div className="mt-auto flex items-baseline gap-2 pt-3 tabular-nums">
                           <span className="text-lg font-bold text-primary">
-                            {formatCurrency(displayPrice)}
+                            {formatCurrency(prices.current)}
                           </span>
-                          {product.discountPrice !== undefined &&
-                            product.comparePrice !== undefined && (
-                              <span className="text-sm text-muted-foreground line-through">
-                                {formatCurrency(product.comparePrice)}
-                              </span>
-                            )}
+                          {prices.regular !== undefined && (
+                            <span className="text-sm text-muted-foreground line-through">
+                              {formatCurrency(prices.regular)}
+                            </span>
+                          )}
                         </div>
                       </div>
                     </Link>

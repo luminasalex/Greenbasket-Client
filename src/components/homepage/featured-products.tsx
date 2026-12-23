@@ -21,19 +21,14 @@ import {
   parseHomepageProducts,
   type HomepageProduct,
 } from "@/lib/homepage-products"
+import { getProductCardPrices } from "@/lib/product-pricing"
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL
 
 // Returns the price to charge, plus the original price if the item is on sale.
 function getPrices(p: HomepageProduct): { current: number; original?: number } {
-  if (
-    p.discountPrice !== undefined &&
-    p.comparePrice !== undefined &&
-    p.discountPrice < p.comparePrice
-  ) {
-    return { current: p.discountPrice, original: p.comparePrice }
-  }
-  return { current: p.price }
+  const prices = getProductCardPrices(p)
+  return { current: prices.current, original: prices.regular }
 }
 
 export function FeaturedProducts() {
