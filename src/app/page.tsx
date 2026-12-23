@@ -4,6 +4,7 @@ import { FeaturedProducts } from "@/components/homepage/featured-products";
 import { SpecialOffers } from "@/components/homepage/special-offers";
 import { WhyChooseUs } from "@/components/homepage/why-choose-us";
 import { CategoriesSection } from "@/components/homepage/categories-section";
+import { ShopSection } from "@/components/homepage/shop-section";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 
@@ -16,6 +17,9 @@ export default function HomePage() {
       <main className="flex-1">
         {/* Hero Slider */}
         <HeroSlider />
+
+        {/* Shop */}
+        <ShopSection />
 
         {/* Featured Products */}
         <FeaturedProducts />

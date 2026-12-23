@@ -1,12 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import Image from "next/image";
-import { ChevronLeft, ChevronRight, Search, ShoppingBasket } from "lucide-react";
+import { Search, ShoppingBasket } from "lucide-react";
 import { Navbar } from "@/components/ui/navbar";
 import { Footer } from "@/components/ui/footer";
 import { Button } from "@/components/ui/button";
@@ -42,10 +42,13 @@ interface Category {
   name: string;
 }
 
-export default function ShopPage() {
+function ShopPageContent() {
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const urlSearch = searchParams.get("search")?.trim() ?? "";
   const { isAuthenticated, loading: authLoading } = useAuth();
-  const [searchInput, setSearchInput] = useState("");
+  const [searchInput, setSearchInput] = useState(urlSearch);
+  const loadMoreRef = useRef<HTMLDivElement | null>(null);
   const [cartAction, setCartAction] = useState<{
     productId: string;
     type: "add" | "buy";
@@ -61,12 +64,28 @@ export default function ShopPage() {
     total: 0,
     totalPages: 0,
     isLoading: true,
+    isLoadingMore: false,
     error: null as Error | null,
   });
 
   useEffect(() => {
+    setSearchInput(urlSearch);
+    setState((prev) => ({
+      ...prev,
+      searchQuery: urlSearch,
+      page: 1,
+    }));
+  }, [urlSearch]);
+
+  useEffect(() => {
     async function loadProducts() {
-      setState((prev) => ({ ...prev, isLoading: true }));
+      const currentPage = state.page;
+      setState((prev) => ({
+        ...prev,
+        isLoading: currentPage === 1,
+        isLoadingMore: currentPage > 1,
+        error: null,
+      }));
       try {
         const params = new URLSearchParams();
         if (state.selectedCategory)
@@ -75,8 +94,8 @@ export default function ShopPage() {
         if (state.searchQuery) params.append("search", state.searchQuery);
         if (state.availability === "in-stock") params.append("minStock", "1");
         if (state.availability === "out-of-stock") params.append("maxStock", "0");
-        params.append("page", String(state.page));
-        params.append("limit", "12");
+        params.append("page", String(currentPage));
+        params.append("limit", "15");
 
         const [data, categories] = await Promise.all([
           api.get<{
@@ -87,25 +106,38 @@ export default function ShopPage() {
           api.get<Category[]>("/api/categories", { cache: "no-store" }),
         ]);
 
-        setState((prev) => ({
-          ...prev,
-          products: data.products ?? [],
-          categories: categories ?? [],
-          selectedCategory: state.selectedCategory,
-          sortBy: state.sortBy,
-          searchQuery: state.searchQuery,
-          availability: state.availability,
-          page: state.page,
-          total: data.total ?? 0,
-          totalPages: data.totalPages ?? 0,
-          isLoading: false,
-          error: null,
-        }));
+        setState((prev) => {
+          const incoming = data.products ?? [];
+          const combined =
+            currentPage === 1
+              ? incoming
+              : [...prev.products, ...incoming].filter(
+                  (product, index, products) =>
+                    products.findIndex((item) => item._id === product._id) ===
+                    index,
+                );
+          return {
+            ...prev,
+            products: combined,
+            categories: categories ?? [],
+            selectedCategory: state.selectedCategory,
+            sortBy: state.sortBy,
+            searchQuery: state.searchQuery,
+            availability: state.availability,
+            page: currentPage,
+            total: data.total ?? 0,
+            totalPages: data.totalPages ?? 0,
+            isLoading: false,
+            isLoadingMore: false,
+            error: null,
+          };
+        });
       } catch (err) {
         console.error("Failed to fetch shop products:", err);
         setState((prev) => ({
           ...prev,
           isLoading: false,
+          isLoadingMore: false,
           error: err instanceof Error ? err : new Error("Unknown error"),
         }));
       }
@@ -119,6 +151,27 @@ export default function ShopPage() {
     state.availability,
     state.page,
   ]);
+
+  useEffect(() => {
+    const target = loadMoreRef.current;
+    if (!target || state.isLoading || state.isLoadingMore) return;
+    if (state.page >= state.totalPages) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting) {
+          setState((prev) =>
+            prev.page < prev.totalPages
+              ? { ...prev, page: prev.page + 1 }
+              : prev,
+          );
+        }
+      },
+      { rootMargin: "300px 0px" },
+    );
+    observer.observe(target);
+    return () => observer.disconnect();
+  }, [state.isLoading, state.isLoadingMore, state.page, state.totalPages]);
 
   // Category filter change
   const handleCategoryChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -145,11 +198,6 @@ export default function ShopPage() {
       searchQuery: searchInput.trim(),
       page: 1,
     }));
-  };
-
-  // Page change
-  const handlePageChange = (newPage: number) => {
-    setState((prev) => ({ ...prev, page: newPage }));
   };
 
   const handleCartAction = async (product: Product, buyNow: boolean) => {
@@ -216,6 +264,20 @@ export default function ShopPage() {
         </main>
         <Footer />
       </div>
+    );
+  }
+
+  export default function ShopPage() {
+    return (
+      <React.Suspense
+        fallback={
+          <div className="flex min-h-screen items-center justify-center">
+            <Skeleton className="h-64 w-full max-w-5xl rounded-xl" />
+          </div>
+        }
+      >
+        <ShopPageContent />
+      </React.Suspense>
     );
   }
 
@@ -529,41 +591,19 @@ export default function ShopPage() {
               })}
             </div>
 
-            {/* Pagination */}
-            {state.total > 0 && (
-              <div className="mt-10 flex items-center justify-center gap-3">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-10 gap-1"
-                  onClick={() =>
-                    setState((prev) => ({
-                      ...prev,
-                      page: Math.max(1, prev.page - 1),
-                    }))
-                  }
-                  disabled={state.page <= 1}
-                >
-                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-                  Prev
-                </Button>
-                <span className="px-2 text-sm font-medium text-muted-foreground tabular-nums">
-                  Page {state.page} of {state.totalPages}
-                </span>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="h-10 gap-1"
-                  onClick={() =>
-                    setState((prev) => ({ ...prev, page: prev.page + 1 }))
-                  }
-                  disabled={state.page >= state.totalPages}
-                >
-                  Next
-                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
-                </Button>
-              </div>
-            )}
+            <div ref={loadMoreRef} className="mt-8 text-center">
+              {state.isLoadingMore ? (
+                <p className="text-sm text-muted-foreground">Loading more products...</p>
+              ) : state.page < state.totalPages ? (
+                <p className="text-sm text-muted-foreground">Scroll to load more</p>
+              ) : (
+                state.total > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    All {state.total} products loaded
+                  </p>
+                )
+              )}
+            </div>
           </div>
         </section>
       </main>

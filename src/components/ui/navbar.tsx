@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { ChevronDown, Menu, ShoppingCart, Sparkles } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ChevronDown, Menu, Search, ShoppingCart, Sparkles } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -64,12 +65,14 @@ function CartLink({
 }
 
 export function Navbar() {
+  const router = useRouter();
   const { user, isAuthenticated, loading } = useAuth();
   const [dashboardHref, setDashboardHref] = React.useState("/dashboard");
   const [cartCount, setCartCount] = React.useState(0);
   const [dashboardAccess, setDashboardAccess] =
     React.useState<DashboardAccess | null>(null);
   const [signOutError, setSignOutError] = React.useState<string | null>(null);
+  const [navbarSearch, setNavbarSearch] = React.useState("");
 
   const visibleCartCount = isAuthenticated ? cartCount : 0;
   const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
@@ -140,6 +143,12 @@ export function Navbar() {
         error instanceof Error ? error.message : "Unable to sign out.",
       );
     }
+  };
+
+  const submitNavbarSearch = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const query = navbarSearch.trim();
+    router.push(query ? `/shop?search=${encodeURIComponent(query)}` : "/shop");
   };
 
   if (loading) {
@@ -385,6 +394,35 @@ export function Navbar() {
           </Sheet>
         </div>
       </nav>
+      <div className="border-t border-border/70 bg-white">
+        <form
+          onSubmit={submitNavbarSearch}
+          className="gb-container flex gap-2 py-2.5"
+          role="search"
+        >
+          <div className="relative min-w-0 flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={navbarSearch}
+              onChange={(event) => setNavbarSearch(event.target.value)}
+              maxLength={200}
+              placeholder="Search products..."
+              aria-label="Search products"
+              className="gb-field h-10 pl-9"
+            />
+          </div>
+          <button
+            type="submit"
+            className="h-10 shrink-0 rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground"
+          >
+            Search
+          </button>
+        </form>
+      </div>
     </header>
   );
 }
