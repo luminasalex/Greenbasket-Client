@@ -63,14 +63,23 @@ function notifyCartMutation(path: string, method: string): void {
  *   // Manual request with custom options
  *   const data = await api.raw("GET", "/api/products", { cache: "no-store" })
  */
+function resolveApiUrl(baseURL: string, path: string): string {
+  if (baseURL) {
+    return new URL(`${baseURL}${path}`).toString()
+  }
+  if (typeof window !== "undefined") {
+    return new URL(path, window.location.origin).toString()
+  }
+  return path
+}
+
 export const api = {
   /** Base URL for all API requests */
   baseURL: process.env.NEXT_PUBLIC_API_URL ?? "",
 
   /** GET request with JSON response */
   async get<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const url = new URL(`${this.baseURL}${path}`)
-    const response = await fetch(url.toString(), {
+    const response = await fetch(resolveApiUrl(this.baseURL, path), {
       credentials: "include",
       headers: {
         "Content-Type": "application/json",
@@ -94,8 +103,7 @@ export const api = {
 
   /** POST request with JSON body */
   async post<T, B>(path: string, body: B, init: RequestInit = {}): Promise<T> {
-    const url = new URL(`${this.baseURL}${path}`)
-    const response = await fetch(url.toString(), {
+    const response = await fetch(resolveApiUrl(this.baseURL, path), {
       method: "POST",
       credentials: "include",
       headers: {
@@ -122,8 +130,7 @@ export const api = {
 
   /** PUT request with JSON body */
   async put<T, B>(path: string, body: B, init: RequestInit = {}): Promise<T> {
-    const url = new URL(`${this.baseURL}${path}`)
-    const response = await fetch(url.toString(), {
+    const response = await fetch(resolveApiUrl(this.baseURL, path), {
       method: "PUT",
       credentials: "include",
       headers: {
@@ -150,8 +157,7 @@ export const api = {
 
   /** PATCH request with JSON body */
   async patch<T, B>(path: string, body: B, init: RequestInit = {}): Promise<T> {
-    const url = new URL(`${this.baseURL}${path}`)
-    const response = await fetch(url.toString(), {
+    const response = await fetch(resolveApiUrl(this.baseURL, path), {
       method: "PATCH",
       credentials: "include",
       headers: {
@@ -178,8 +184,7 @@ export const api = {
 
   /** DELETE request */
   async del<T>(path: string, init: RequestInit = {}): Promise<T> {
-    const url = new URL(`${this.baseURL}${path}`)
-    const response = await fetch(url.toString(), {
+    const response = await fetch(resolveApiUrl(this.baseURL, path), {
       method: "DELETE",
       credentials: "include",
       ...init,
@@ -201,14 +206,13 @@ export const api = {
 
   /** Manual request - use when you need custom options (cache, etc.) */
   async raw(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, init: RequestInit = {}): Promise<any> {
-    const url = new URL(`${this.baseURL}${path}`)
     const options: RequestInit = {
       method,
       credentials: "include",
       ...init,
     }
 
-    const response = await fetch(url.toString(), options)
+    const response = await fetch(resolveApiUrl(this.baseURL, path), options)
 
     if (!response.ok) {
       throw await getHttpError(response)

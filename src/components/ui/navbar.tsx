@@ -29,16 +29,44 @@ import {
   getDashboardRedirect,
 } from "@/lib/dashboard-routing";
 
+function CartLink({
+  cartCount,
+  mobile = false,
+}: {
+  cartCount: number;
+  mobile?: boolean;
+}) {
+  return (
+    <Link
+      href="/cart"
+      className={`relative inline-flex items-center gap-1.5 ${
+        mobile ? "py-2 px-4 text-gray-700 hover:bg-gray-100 rounded" : "text-gray-600 hover:text-green-600"
+      } transition-colors`}
+      aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
+    >
+      <ShoppingCart className="h-4 w-4" />
+      Cart
+      <span
+        aria-live="polite"
+        className="inline-flex min-w-5 items-center justify-center rounded-full bg-green-100 px-1.5 text-xs font-semibold text-green-800"
+      >
+        {cartCount}
+      </span>
+    </Link>
+  );
+}
+
 export function Navbar() {
   const { user, isAuthenticated, loading } = useAuth();
   const [dashboardHref, setDashboardHref] = React.useState("/dashboard");
   const [cartCount, setCartCount] = React.useState(0);
   const [signOutError, setSignOutError] = React.useState<string | null>(null);
 
+  const visibleCartCount = isAuthenticated ? cartCount : 0;
+  const visibleDashboardHref = isAuthenticated ? dashboardHref : "/dashboard";
+
   React.useEffect(() => {
     if (!isAuthenticated) {
-      setCartCount(0);
-      setDashboardHref("/dashboard");
       return;
     }
 
@@ -95,25 +123,6 @@ export function Navbar() {
     }
   };
 
-  const CartLink = ({ mobile = false }: { mobile?: boolean }) => (
-    <Link
-      href="/cart"
-      className={`relative inline-flex items-center gap-1.5 ${
-        mobile ? "py-2 px-4 text-gray-700 hover:bg-gray-100 rounded" : "text-gray-600 hover:text-green-600"
-      } transition-colors`}
-      aria-label={`Cart${cartCount ? `, ${cartCount} items` : ""}`}
-    >
-      <ShoppingCart className="h-4 w-4" />
-      Cart
-      <span
-        aria-live="polite"
-        className="inline-flex min-w-5 items-center justify-center rounded-full bg-green-100 px-1.5 text-xs font-semibold text-green-800"
-      >
-        {cartCount}
-      </span>
-    </Link>
-  );
-
   if (loading) {
     return (
       <div className="flex h-16 w-full items-center justify-center gap-3">
@@ -149,11 +158,11 @@ export function Navbar() {
           <Sparkles className="h-4 w-4" />
           AI Assistant
         </Link>
-        <CartLink />
+        <CartLink cartCount={visibleCartCount} />
 
         {isAuthenticated ? (
           <>
-            <Link href={dashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
+            <Link href={visibleDashboardHref} className="text-gray-600 hover:text-green-600 transition-colors">
               Dashboard
             </Link>
             <Link href="/account/orders" className="text-gray-600 hover:text-green-600 transition-colors">
@@ -232,10 +241,10 @@ export function Navbar() {
               <Sparkles className="h-4 w-4" />
               AI Assistant
             </Link>
-            <CartLink mobile />
+            <CartLink cartCount={visibleCartCount} mobile />
             {isAuthenticated ? (
               <>
-                <Link href={dashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
+                <Link href={visibleDashboardHref} className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">
                   Dashboard
                 </Link>
                 <Link href="/account/profile" className="py-2 px-4 text-gray-700 hover:bg-gray-100 rounded">

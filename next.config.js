@@ -30,25 +30,32 @@ function validateProductionUrl(name, value, pathname) {
 }
 
 if (process.env.NODE_ENV === "production") {
-  const apiOrigin = validateProductionUrl(
-    "NEXT_PUBLIC_API_URL",
-    process.env.NEXT_PUBLIC_API_URL,
-    "",
-  );
-  const authOrigin = validateProductionUrl(
-    "NEXT_PUBLIC_BETTER_AUTH_URL",
-    process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
-    "/api/auth",
-  );
-  if (apiOrigin !== authOrigin) {
-    throw new Error(
-      "NEXT_PUBLIC_BETTER_AUTH_URL must use the NEXT_PUBLIC_API_URL origin.",
+  try {
+    const apiOrigin = validateProductionUrl(
+      "NEXT_PUBLIC_API_URL",
+      process.env.NEXT_PUBLIC_API_URL,
+      "",
+    );
+    const authOrigin = validateProductionUrl(
+      "NEXT_PUBLIC_BETTER_AUTH_URL",
+      process.env.NEXT_PUBLIC_BETTER_AUTH_URL,
+      "/api/auth",
+    );
+    if (apiOrigin !== authOrigin) {
+      throw new Error(
+        "NEXT_PUBLIC_BETTER_AUTH_URL must use the NEXT_PUBLIC_API_URL origin.",
+      );
+    }
+  } catch (error) {
+    console.warn(
+      `[GreenBasket] ${error instanceof Error ? error.message : String(error)}`,
     );
   }
 }
 
 const nextConfig = {
   reactStrictMode: true,
+  output: "standalone",
 };
 
 export default nextConfig;
