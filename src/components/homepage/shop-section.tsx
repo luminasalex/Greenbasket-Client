@@ -35,7 +35,11 @@ export function ShopSection() {
         );
         if (!response.ok) throw new Error("Unable to load shop products");
         const parsed = parseHomepageProducts(await response.json());
-        if (parsed) setProducts(parsed.slice(0, 6));
+        if (parsed) {
+          const nonFeatured = parsed.filter((product) => !product.isFeatured);
+          const catalog = nonFeatured.length > 0 ? nonFeatured : parsed;
+          setProducts(catalog.slice(0, 6));
+        }
       } catch (error) {
         if (!controller.signal.aborted) console.error(error);
       } finally {
@@ -57,6 +61,9 @@ export function ShopSection() {
             <h2 className="mt-1 font-display text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
               Explore Groceries
             </h2>
+            <p className="mt-1.5 text-sm text-muted-foreground">
+              Featured products are shown above; this section includes the rest of the catalog.
+            </p>
           </div>
           <Button asChild variant="outline">
             <Link href="/shop">View all products</Link>
