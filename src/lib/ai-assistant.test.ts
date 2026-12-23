@@ -3,6 +3,8 @@ import test from "node:test";
 import {
   buildCatalogSearchPath,
   buildChatMessages,
+  createAssistantFallback,
+  getAssistantFallbackReason,
   parseBoundedInteger,
   parseCatalogProducts,
   parseDietaryRestrictions,
@@ -57,11 +59,31 @@ test("validates actual AI responses and excludes inactive or out-of-stock produc
     parseGeminiTextResponse({
       text: "  Use seasonal vegetables. ",
       model: "gemini-test",
+      source: "gemini",
+      fallbackReason: null,
     }),
-    { text: "Use seasonal vegetables.", model: "gemini-test" },
+    {
+      text: "Use seasonal vegetables.",
+      model: "gemini-test",
+      source: "gemini",
+      fallbackReason: null,
+    },
   );
   assert.throws(() =>
-    parseGeminiTextResponse({ text: "", model: "gemini-test" }),
+    parseGeminiTextResponse({
+      text: "",
+      model: "gemini-test",
+      source: "gemini",
+      fallbackReason: null,
+    }),
+  );
+  assert.throws(() =>
+    parseGeminiTextResponse({
+      text: "Not marked as a fallback",
+      model: "gemini-test",
+      source: "fallback",
+      fallbackReason: null,
+    }),
   );
 
   const products = parseCatalogProducts({
@@ -105,6 +127,34 @@ test("validates actual AI responses and excludes inactive or out-of-stock produc
   assert.deepEqual(products[0]?.images, [
     "https://images.example.test/apples.jpg",
   ]);
+});
+
+test("builds localized, explicitly marked fallbacks for failed AI requests", () => {
+  const englishFallback = createAssistantFallback(
+    "How should I store vegetables?",
+    "service_unavailable",
+  );
+  assert.equal(englishFallback.source, "fallback");
+  assert.equal(englishFallback.model, "fallback");
+  assert.equal(englishFallback.fallbackReason, "service_unavailable");
+  assert.match(englishFallback.text, /trouble processing your request/);
+
+  const bengaliFallback = createAssistantFallback("আমার পণ্য কোথায়?", "no_information");
+  assert.equal(bengaliFallback.source, "fallback");
+  assert.match(bengaliFallback.text, /[\u0980-\u09FF]/);
+
+  assert.equal(
+    getAssistantFallbackReason(new Error("API error [504]: timed out")),
+    "timeout",
+  );
+  assert.equal(
+    getAssistantFallbackReason(new Error("API error [429]: rate limited")),
+    "rate_limit",
+  );
+  assert.equal(
+    getAssistantFallbackReason(new Error("API error [500]: private server detail")),
+    "service_unavailable",
+  );
 });
 
 test("builds a bounded catalog search URL", () => {

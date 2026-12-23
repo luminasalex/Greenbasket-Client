@@ -23,6 +23,7 @@ import { api } from "@/lib/api";
 import { formatCurrency, getApiErrorMessage } from "@/lib/cart-checkout";
 import { AdminAggregateCharts } from "./admin-charts";
 import { AdminManagement } from "./admin-management";
+import { BannerManagement } from "./banner-management";
 import {
   buildPaymentSummaryRows,
   buildUserSummaryRows,
@@ -565,6 +566,8 @@ export default function AdminDashboardPage() {
           <Skeleton className="h-80 rounded-lg" />
         </div>
       ) : null}
+
+      <BannerManagement />
 
       <AdminManagement
         adminProfileId={

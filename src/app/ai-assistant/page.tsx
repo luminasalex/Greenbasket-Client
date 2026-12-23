@@ -39,6 +39,8 @@ import {
 } from "@/lib/dashboard-routing";
 import {
   buildChatMessages,
+  createAssistantFallback,
+  getAssistantFallbackReason,
   parseBoundedInteger,
   parseDietaryRestrictions,
   parsePositiveQuantity,
@@ -70,6 +72,7 @@ interface ToolOption {
 
 interface ChatEntry extends AssistantMessage {
   id: string;
+  source?: GeminiTextResponse["source"];
 }
 
 interface TaskResult {
@@ -329,19 +332,35 @@ export default function AiAssistantPage() {
       text: submittedText,
     };
     setChatMessages((previous) => [...previous, userMessage]);
+    setChatInput("");
     try {
       const response = await requestChat(requestMessages);
-      setChatMessages((previous) => [
-        ...previous,
-        { id: nextMessageId(), role: "assistant", text: response.text },
-      ]);
-      setChatInput("");
-    } catch (requestError) {
+      const assistantMessage: ChatEntry = {
+        id: nextMessageId(),
+        role: "assistant",
+        text: response.text,
+        source: response.source,
+      };
       setChatMessages((previous) =>
-        previous.filter((message) => message.id !== userMessage.id),
+        previous.some((message) => message.id === assistantMessage.id)
+          ? previous
+          : [...previous, assistantMessage],
       );
-      setError(
-        getErrorMessage(requestError, "The assistant could not respond."),
+    } catch (requestError) {
+      const fallback = createAssistantFallback(
+        submittedText,
+        getAssistantFallbackReason(requestError),
+      );
+      const assistantMessage: ChatEntry = {
+        id: nextMessageId(),
+        role: "assistant",
+        text: fallback.text,
+        source: fallback.source,
+      };
+      setChatMessages((previous) =>
+        previous.some((message) => message.id === assistantMessage.id)
+          ? previous
+          : [...previous, assistantMessage],
       );
     } finally {
       finishRequest();
@@ -350,13 +369,19 @@ export default function AiAssistantPage() {
 
   const runTask = async (
     execute: () => Promise<TaskResult>,
-    fallback: string,
+    languageContext: string,
   ) => {
     if (!startRequest()) return;
     try {
       setTaskResult(await execute());
     } catch (requestError) {
-      setError(getErrorMessage(requestError, fallback));
+      setTaskResult({
+        response: createAssistantFallback(
+          languageContext,
+          getAssistantFallbackReason(requestError),
+        ),
+        products: [],
+      });
     } finally {
       finishRequest();
     }
@@ -381,7 +406,7 @@ export default function AiAssistantPage() {
         searchCatalogForRecommendations(query),
       ]);
       return { response, products };
-    }, "Unable to generate product suggestions right now.");
+    }, query);
   };
 
   const submitShoppingList = (event: FormEvent<HTMLFormElement>) => {
@@ -398,7 +423,7 @@ export default function AiAssistantPage() {
           response: await requestShoppingList(items, preferences),
           products: [],
         }),
-        "Unable to organize your shopping list right now.",
+        `${shoppingItemsText} ${shoppingPreferences}`,
       );
     } catch (validationError) {
       setError(
@@ -430,7 +455,7 @@ export default function AiAssistantPage() {
           }),
           products: [],
         }),
-        "Unable to create a meal plan right now.",
+        `${mealPreferences} ${dietaryRestrictionsText}`,
       );
     } catch (validationError) {
       setError(
@@ -462,7 +487,7 @@ export default function AiAssistantPage() {
           }),
           products: [],
         }),
-        "Unable to provide unit guidance right now.",
+        `${productName} ${question}`,
       );
     } catch (validationError) {
       setError(
@@ -686,6 +711,11 @@ export default function AiAssistantPage() {
                                 : "rounded-bl-sm border border-slate-200 bg-white text-slate-800"
                             }`}
                           >
+                            {message.source === "fallback" && (
+                              <p className="mb-1 text-xs font-medium text-amber-700">
+                                Fallback response
+                              </p>
+                            )}
                             {message.text}
                           </div>
                         </div>
@@ -1007,9 +1037,16 @@ export default function AiAssistantPage() {
                   </h3>
                   <div className="flex items-start gap-3 rounded-lg bg-emerald-50 p-4">
                     <Bot className="mt-0.5 h-5 w-5 shrink-0 text-emerald-800" />
-                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">
-                      {taskResult.response.text}
-                    </p>
+                    <div>
+                      {taskResult.response.source === "fallback" && (
+                        <p className="mb-1 text-xs font-medium text-amber-700">
+                          Fallback response (not generated by Gemini)
+                        </p>
+                      )}
+                      <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-800">
+                        {taskResult.response.text}
+                      </p>
+                    </div>
                   </div>
                   {tool === "recommendations" && (
                     <ProductRecommendations products={taskResult.products} />

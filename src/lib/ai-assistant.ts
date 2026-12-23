@@ -19,6 +19,76 @@ export interface AiCatalogProduct {
 export interface GeminiTextResponse {
   text: string;
   model: string;
+  source: "gemini" | "fallback";
+  fallbackReason: AiFallbackReason | null;
+}
+
+export type AiFallbackReason =
+  | "rate_limit"
+  | "service_unavailable"
+  | "timeout"
+  | "no_information"
+  | "incomplete_response"
+  | "unknown_information";
+
+const assistantFallbackMessages: Record<
+  AiFallbackReason,
+  { en: string; bn: string }
+> = {
+  rate_limit: {
+    en: "I'm receiving too many requests right now. Please try again in a moment.",
+    bn: "এই মুহূর্তে অনেক অনুরোধ আসছে। অনুগ্রহ করে একটু পরে আবার চেষ্টা করুন।",
+  },
+  service_unavailable: {
+    en: "I'm having a little trouble processing your request right now. Please try again in a moment. I'm still here to help!",
+    bn: "আপনার অনুরোধটি প্রক্রিয়া করতে আমার একটু সমস্যা হচ্ছে। অনুগ্রহ করে কিছুক্ষণ পরে আবার চেষ্টা করুন—আমি সাহায্য করতে এখানেই আছি!",
+  },
+  timeout: {
+    en: "I'm taking longer than expected to respond. Please try asking again in a moment.",
+    bn: "উত্তর দিতে প্রত্যাশার চেয়ে বেশি সময় লাগছে। অনুগ্রহ করে একটু পরে আবার জিজ্ঞাসা করুন।",
+  },
+  no_information: {
+    en: "I couldn't find enough reliable information to give you an accurate answer. Could you provide a little more context?",
+    bn: "সঠিক উত্তর দেওয়ার মতো যথেষ্ট নির্ভরযোগ্য তথ্য খুঁজে পাইনি। অনুগ্রহ করে আরও কিছু প্রেক্ষাপট দেবেন?",
+  },
+  incomplete_response: {
+    en: "I couldn't generate a complete answer for this question. Please try asking in a slightly different way.",
+    bn: "এই প্রশ্নের জন্য সম্পূর্ণ উত্তর তৈরি করতে পারিনি। অনুগ্রহ করে একটু ভিন্নভাবে আবার জিজ্ঞাসা করুন।",
+  },
+  unknown_information: {
+    en: "I'm not completely sure about this information, so I don't want to give you an incorrect answer.",
+    bn: "এই তথ্য সম্পর্কে আমি পুরোপুরি নিশ্চিত নই, তাই ভুল তথ্য দিতে চাই না।",
+  },
+};
+
+export function createAssistantFallback(
+  languageContext: string,
+  fallbackReason: AiFallbackReason,
+): GeminiTextResponse {
+  const isBengali = /[\u0980-\u09FF]/.test(languageContext);
+  return {
+    text: isBengali
+      ? assistantFallbackMessages[fallbackReason].bn
+      : assistantFallbackMessages[fallbackReason].en,
+    model: "fallback",
+    source: "fallback",
+    fallbackReason,
+  };
+}
+
+export function getAssistantFallbackReason(error: unknown): AiFallbackReason {
+  if (!(error instanceof Error)) return "service_unavailable";
+  if (/\[429\]|too many requests|rate limit/i.test(error.message)) {
+    return "rate_limit";
+  }
+  if (/\[504\]|timed? ?out|timeout/i.test(error.message)) return "timeout";
+  if (/\[404\]|no matching|not found/i.test(error.message)) {
+    return "no_information";
+  }
+  if (/invalid response|incomplete/i.test(error.message)) {
+    return "incomplete_response";
+  }
+  return "service_unavailable";
 }
 
 export interface ShoppingListItem {
@@ -119,6 +189,14 @@ export function parseBoundedInteger(
 }
 
 export function parseGeminiTextResponse(value: unknown): GeminiTextResponse {
+  const fallbackReasons: AiFallbackReason[] = [
+    "rate_limit",
+    "service_unavailable",
+    "timeout",
+    "no_information",
+    "incomplete_response",
+    "unknown_information",
+  ];
   if (
     typeof value !== "object" ||
     value === null ||
@@ -127,11 +205,24 @@ export function parseGeminiTextResponse(value: unknown): GeminiTextResponse {
     typeof value.text !== "string" ||
     typeof value.model !== "string" ||
     !value.text.trim() ||
-    !value.model.trim()
+    !value.model.trim() ||
+    !("source" in value) ||
+    (value.source !== "gemini" && value.source !== "fallback") ||
+    !("fallbackReason" in value) ||
+    (value.fallbackReason !== null &&
+      (typeof value.fallbackReason !== "string" ||
+        !fallbackReasons.includes(value.fallbackReason as AiFallbackReason))) ||
+    (value.source === "gemini" && value.fallbackReason !== null) ||
+    (value.source === "fallback" && value.fallbackReason === null)
   ) {
     throw new Error("The AI service returned an invalid response.");
   }
-  return { text: value.text.trim(), model: value.model.trim() };
+  return {
+    text: value.text.trim(),
+    model: value.model.trim(),
+    source: value.source,
+    fallbackReason: value.fallbackReason as AiFallbackReason | null,
+  };
 }
 
 export function parseCatalogProducts(value: unknown): AiCatalogProduct[] {
