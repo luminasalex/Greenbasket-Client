@@ -8,6 +8,7 @@ import { LayoutGrid } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { isHttpImageUrl, type ImageUrl } from "@/lib/image-url"
+import { getCategoryFallbackImage } from "@/lib/category-images"
 
 interface Category {
   id: string
@@ -18,7 +19,7 @@ interface Category {
 }
 
 /**
- * Categories section: compact warm-cream strip of white category tiles + "More" tile linking to /shop.
+ * Categories section: compact warm-cream strip of clean white category tiles + "More" tile linking to /shop.
  */
 export function CategoriesSection() {
   const reducedMotion = useReducedMotion()
@@ -62,12 +63,12 @@ export function CategoriesSection() {
     return (
       <section className="py-2.5 md:py-3.5">
         <div className="gb-container">
-          <div className="md:rounded-2xl md:border md:border-[#EAE4D3] md:bg-[#F5F2EA]/90 md:p-3.5">
+          <div className="md:rounded-2xl md:border md:border-[#EFE8D6] md:bg-[#FAF6EC] md:p-3.5">
             <div className="flex gap-2.5 overflow-hidden sm:grid sm:grid-cols-5 sm:gap-2.5 md:grid-cols-5 lg:grid-cols-8 xl:grid-cols-10">
               {Array.from({ length: 10 }, (_, idx) => (
                 <Skeleton
                   key={idx}
-                  className="h-24 w-[26vw] min-w-[96px] shrink-0 rounded-xl sm:h-[104px] sm:w-auto sm:min-w-0"
+                  className="h-24 w-[26vw] min-w-[96px] shrink-0 rounded-xl sm:h-[108px] sm:w-auto sm:min-w-0"
                 />
               ))}
             </div>
@@ -123,10 +124,11 @@ export function CategoriesSection() {
           </Link>
         </div>
 
-        <div className="md:rounded-2xl md:border md:border-[#EAE4D3] md:bg-[#F5F2EA] md:p-3.5">
+        <div className="md:rounded-2xl md:border md:border-[#EFE8D6] md:bg-[#FAF6EC] md:p-3.5">
           <div className="no-scrollbar flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 sm:grid sm:grid-cols-5 sm:gap-2.5 sm:overflow-visible sm:pb-0 lg:grid-cols-8 xl:grid-cols-10">
             {displayedCategories.map((category, index) => {
-              const img = category.image
+              const remoteImg = category.image && isHttpImageUrl(category.image) ? category.image : undefined
+              const fallbackImg = getCategoryFallbackImage(category.slug)
 
               return (
                 <motion.div
@@ -138,21 +140,29 @@ export function CategoriesSection() {
                     delay: reducedMotion ? 0 : index * 0.02,
                   }}
                   whileHover={reducedMotion ? undefined : { y: -2 }}
-                  className="group w-[26vw] min-w-[94px] shrink-0 snap-start overflow-hidden rounded-xl border border-border/70 bg-white shadow-sm transition-all hover:border-forest-300 hover:shadow-card sm:w-auto sm:min-w-0"
+                  className="group w-[26vw] min-w-[94px] shrink-0 snap-start overflow-hidden rounded-xl border border-[#EFE8D6]/90 bg-white shadow-[0_1px_4px_rgba(15,52,29,0.04)] transition-all hover:border-forest-300 hover:shadow-card sm:w-auto sm:min-w-0"
                 >
                   <Link
                     href={`/shop?fixedCategorySlug=${encodeURIComponent(category.slug)}`}
-                    className="flex h-full flex-col items-center justify-between p-2 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:p-2.5"
+                    className="flex h-full flex-col items-center justify-between px-2 py-2.5 text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:px-2.5 md:py-3"
                   >
-                    <div className="relative mb-1.5 aspect-square w-14 overflow-hidden rounded-lg bg-forest-50/60 md:h-14 md:w-14">
-                      {img && isHttpImageUrl(img) ? (
+                    <div className="relative mb-1.5 h-14 w-14 overflow-hidden rounded-lg bg-white md:h-16 md:w-16">
+                      {remoteImg ? (
                         <Image
-                          src={img}
+                          src={remoteImg}
                           alt={category.name}
                           fill
                           unoptimized
                           sizes="80px"
-                          className="object-cover transition-transform duration-300 group-hover:scale-105"
+                          className="object-contain transition-transform duration-300 group-hover:scale-105"
+                        />
+                      ) : fallbackImg ? (
+                        <Image
+                          src={fallbackImg}
+                          alt={category.name}
+                          fill
+                          sizes="80px"
+                          className="object-contain transition-transform duration-300 group-hover:scale-105"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-forest-700/65">
@@ -161,7 +171,7 @@ export function CategoriesSection() {
                       )}
                     </div>
 
-                    <h3 className="line-clamp-2 min-h-[2rem] text-[11px] font-semibold leading-tight text-foreground md:text-xs">
+                    <h3 className="line-clamp-2 flex min-h-[2rem] items-center justify-center text-[11px] font-semibold leading-tight text-foreground md:text-xs">
                       {category.name}
                     </h3>
                   </Link>
@@ -172,12 +182,17 @@ export function CategoriesSection() {
             {/* More tile linking to full /shop catalog */}
             <Link
               href="/shop"
-              className="group flex w-[26vw] min-w-[94px] shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-xl border border-border/70 bg-white p-2 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-card sm:w-auto sm:min-w-0 md:p-2.5"
+              className="group flex w-[26vw] min-w-[94px] shrink-0 snap-start flex-col items-center justify-between rounded-xl border border-[#EFE8D6]/90 bg-white px-2 py-2.5 text-center shadow-[0_1px_4px_rgba(15,52,29,0.04)] transition-all hover:-translate-y-0.5 hover:border-forest-300 hover:shadow-card sm:w-auto sm:min-w-0 md:px-2.5 md:py-3"
             >
-              <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-forest-50 text-[#166534] transition-colors group-hover:bg-[#166534] group-hover:text-white md:h-14 md:w-14">
-                <LayoutGrid className="h-6 w-6" aria-hidden="true" />
+              <span className="mb-1.5 flex h-14 w-14 items-center justify-center md:h-16 md:w-16">
+                <span className="grid grid-cols-2 gap-1 transition-transform duration-300 group-hover:scale-105">
+                  <span className="h-3.5 w-3.5 rounded-[4px] bg-[#16803D]" />
+                  <span className="h-3.5 w-3.5 rounded-[4px] bg-[#16803D]" />
+                  <span className="h-3.5 w-3.5 rounded-[4px] bg-[#16803D]" />
+                  <span className="h-3.5 w-3.5 rounded-[4px] bg-[#16803D]" />
+                </span>
               </span>
-              <span className="text-[11px] font-semibold text-foreground md:text-xs">
+              <span className="flex min-h-[2rem] items-center justify-center text-[11px] font-semibold text-foreground md:text-xs">
                 More
               </span>
             </Link>
